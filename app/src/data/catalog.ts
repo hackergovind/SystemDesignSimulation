@@ -1,0 +1,421 @@
+import { C4Level, LandscapeState, ObjectKind } from '../types';
+
+export interface ObjectKindMeta {
+  kind: ObjectKind;
+  label: string;
+  level: C4Level;
+  accent: string;
+  border: string;
+  badgeBg: string;
+  defaultWidth: number;
+  defaultHeight: number;
+}
+
+export const OBJECT_KINDS: ObjectKindMeta[] = [
+  // Level 1
+  { kind: 'person', label: 'Person', level: 1, accent: '#38bdf8', border: '#0284c7', badgeBg: 'rgba(56,189,248,0.14)', defaultWidth: 204, defaultHeight: 114 },
+  { kind: 'bot', label: 'Bot', level: 1, accent: '#a78bfa', border: '#7c3aed', badgeBg: 'rgba(167,139,250,0.14)', defaultWidth: 204, defaultHeight: 114 },
+  { kind: 'system', label: 'System', level: 1, accent: '#73e5f6', border: '#27cde9', badgeBg: 'rgba(115,229,246,0.12)', defaultWidth: 228, defaultHeight: 124 },
+  { kind: 'group', label: 'Group', level: 1, accent: '#adb3b3', border: '#595f61', badgeBg: 'rgba(173,179,179,0.08)', defaultWidth: 460, defaultHeight: 300 },
+  // Level 2
+  { kind: 'webapp', label: 'Web App', level: 2, accent: '#60a5fa', border: '#2563eb', badgeBg: 'rgba(96,165,250,0.14)', defaultWidth: 216, defaultHeight: 118 },
+  { kind: 'api', label: 'API', level: 2, accent: '#34d399', border: '#059669', badgeBg: 'rgba(52,211,153,0.14)', defaultWidth: 216, defaultHeight: 118 },
+  { kind: 'database', label: 'Database', level: 2, accent: '#fbbf24', border: '#d97706', badgeBg: 'rgba(251,191,36,0.14)', defaultWidth: 208, defaultHeight: 118 },
+  { kind: 'bucket', label: 'Bucket', level: 2, accent: '#fb923c', border: '#ea580c', badgeBg: 'rgba(251,146,60,0.14)', defaultWidth: 208, defaultHeight: 118 },
+  { kind: 'app', label: 'App', level: 2, accent: '#818cf8', border: '#4f46e5', badgeBg: 'rgba(129,140,248,0.14)', defaultWidth: 216, defaultHeight: 118 },
+  // Level 3
+  { kind: 'controller', label: 'Controller', level: 3, accent: '#2dd4bf', border: '#0d9488', badgeBg: 'rgba(45,212,191,0.14)', defaultWidth: 202, defaultHeight: 108 },
+  { kind: 'library', label: 'Library', level: 3, accent: '#f472b6', border: '#db2777', badgeBg: 'rgba(244,114,182,0.14)', defaultWidth: 202, defaultHeight: 108 },
+  { kind: 'event', label: 'Event', level: 3, accent: '#facc15', border: '#ca8a04', badgeBg: 'rgba(250,204,21,0.14)', defaultWidth: 202, defaultHeight: 108 },
+  { kind: 'uiview', label: 'UI View', level: 3, accent: '#38bdf8', border: '#0284c7', badgeBg: 'rgba(56,189,248,0.14)', defaultWidth: 202, defaultHeight: 108 },
+  { kind: 'client', label: 'Client', level: 3, accent: '#c084fc', border: '#9333ea', badgeBg: 'rgba(192,132,252,0.14)', defaultWidth: 202, defaultHeight: 108 },
+];
+
+export const KIND_MAP: Record<ObjectKind, ObjectKindMeta> = OBJECT_KINDS.reduce(
+  (acc, item) => {
+    acc[item.kind] = item;
+    return acc;
+  },
+  {} as Record<ObjectKind, ObjectKindMeta>
+);
+
+export const INITIAL_LANDSCAPE: LandscapeState = {
+  name: 'Blogwoman',
+  version: 'latest',
+  objects: [],
+  connections: [],
+  diagrams: [
+    {
+      id: 'diag-context-1',
+      name: 'Context Diagram',
+      level: 1,
+      domain: 'Default domain',
+      description: '',
+      lastEdited: '18th Dec 2026',
+      pinned: true,
+      placements: [],
+      comments: [],
+      flows: [],
+    },
+  ],
+  drafts: [],
+  adrs: [],
+  teams: [
+    {
+      id: 'team-platform',
+      name: 'Platform Core',
+      color: '#27cde9',
+      members: ['Kecome'],
+      description: 'Owns core publishing APIs, caching, and infrastructure.',
+    },
+    {
+      id: 'team-editorial',
+      name: 'Editorial',
+      color: '#00d492',
+      members: ['Kecome'],
+      description: 'Owns authoring tools and publishing workflows.',
+    },
+  ],
+  history: [
+    {
+      id: 'hist-1',
+      actor: 'Kecome',
+      action: 'created diagram',
+      target: 'Context Diagram',
+      timestamp: '18th Dec 2026, 22:30',
+    },
+  ],
+  activeDraftId: null,
+};
+
+export const SAMPLE_LANDSCAPE_PATCH: Pick<
+  LandscapeState,
+  'objects' | 'connections' | 'diagrams' | 'drafts' | 'adrs' | 'teams'
+> = {
+  teams: [
+    {
+      id: 'team-platform',
+      name: 'Platform Core',
+      color: '#27cde9',
+      members: ['Kecome', 'Asha R.'],
+      description: 'Owns core publishing APIs, caching, and database reliability.',
+    },
+    {
+      id: 'team-editorial',
+      name: 'Editorial',
+      color: '#00d492',
+      members: ['Kecome', 'Maya S.'],
+      description: 'Owns CMS studio, review workflows, and SEO.',
+    },
+    {
+      id: 'team-growth',
+      name: 'Growth',
+      color: '#a78bfa',
+      members: ['Dev K.'],
+      description: 'Owns newsletters, analytics, and reader retention.',
+    },
+  ],
+  objects: [
+    {
+      id: 'obj-reader',
+      name: 'Blog Reader',
+      kind: 'person',
+      level: 1,
+      description: 'Reads articles, leaves comments, and subscribes to weekly digests.',
+      status: 'live',
+      tags: ['External'],
+      technology: ['Web Browser'],
+      teamId: 'team-growth',
+      links: [],
+      updatedAt: '18th Dec 2026',
+    },
+    {
+      id: 'obj-author',
+      name: 'Editorial Author',
+      kind: 'person',
+      level: 1,
+      description: 'Drafts, schedules, and publishes editorial stories.',
+      status: 'live',
+      tags: ['Internal'],
+      technology: ['Admin Studio'],
+      teamId: 'team-editorial',
+      links: [],
+      updatedAt: '18th Dec 2026',
+    },
+    {
+      id: 'obj-blogwoman',
+      name: 'Blogwoman Platform',
+      kind: 'system',
+      level: 1,
+      description: 'Core publishing platform delivering articles, media, and subscriptions.',
+      status: 'live',
+      tags: ['Core', 'C4-L1'],
+      technology: ['Next.js', 'Node.js', 'PostgreSQL'],
+      teamId: 'team-platform',
+      links: [{ label: 'Production App', url: 'https://blogwoman.example.com' }],
+      updatedAt: '18th Dec 2026',
+    },
+    {
+      id: 'obj-cdn',
+      name: 'Cloudflare CDN & WAF',
+      kind: 'system',
+      level: 1,
+      description: 'Edge caching, DDoS protection, and Turnstile bot mitigation.',
+      status: 'live',
+      tags: ['Infrastructure', 'External'],
+      technology: ['Cloudflare'],
+      teamId: 'team-platform',
+      links: [],
+      updatedAt: '18th Dec 2026',
+    },
+    {
+      id: 'obj-mail',
+      name: 'Newsletter Service',
+      kind: 'system',
+      level: 1,
+      description: 'Dispatches transactional emails and weekly digest campaigns.',
+      status: 'live',
+      tags: ['External', 'Messaging'],
+      technology: ['Resend', 'SMTP'],
+      teamId: 'team-growth',
+      links: [],
+      updatedAt: '18th Dec 2026',
+    },
+    // Level 2 inside Blogwoman Platform
+    {
+      id: 'obj-web',
+      name: 'Next.js Web App',
+      kind: 'webapp',
+      level: 2,
+      parentObjectId: 'obj-blogwoman',
+      description: 'SSR public blog frontend and SEO sitemap generator.',
+      status: 'live',
+      tags: ['Frontend'],
+      technology: ['Next.js', 'React', 'Tailwind'],
+      teamId: 'team-platform',
+      links: [],
+      updatedAt: '18th Dec 2026',
+    },
+    {
+      id: 'obj-api',
+      name: 'Content API',
+      kind: 'api',
+      level: 2,
+      parentObjectId: 'obj-blogwoman',
+      description: 'REST/GraphQL service managing posts, authors, and subscriptions.',
+      status: 'live',
+      tags: ['Backend'],
+      technology: ['Node.js', 'Fastify'],
+      teamId: 'team-platform',
+      links: [],
+      updatedAt: '18th Dec 2026',
+    },
+    {
+      id: 'obj-db',
+      name: 'Primary Database',
+      kind: 'database',
+      level: 2,
+      parentObjectId: 'obj-blogwoman',
+      description: 'Stores articles, users, comments, and newsletter subscribers.',
+      status: 'live',
+      tags: ['Storage'],
+      technology: ['PostgreSQL'],
+      teamId: 'team-platform',
+      links: [],
+      updatedAt: '18th Dec 2026',
+    },
+    {
+      id: 'obj-bucket',
+      name: 'Media Bucket',
+      kind: 'bucket',
+      level: 2,
+      parentObjectId: 'obj-blogwoman',
+      description: 'Stores cover images, videos, and editorial uploads.',
+      status: 'future',
+      tags: ['Storage'],
+      technology: ['Cloudflare R2'],
+      teamId: 'team-editorial',
+      links: [],
+      updatedAt: '18th Dec 2026',
+    },
+  ],
+  connections: [
+    {
+      id: 'conn-1',
+      sourceId: 'obj-reader',
+      targetId: 'obj-blogwoman',
+      label: 'Reads stories & subscribes',
+      description: 'HTTPS requests for articles and RSS/newsletter signup.',
+      technology: ['HTTPS', 'REST'],
+      direction: 'one-way',
+      status: 'live',
+      tags: ['Public'],
+    },
+    {
+      id: 'conn-2',
+      sourceId: 'obj-author',
+      targetId: 'obj-blogwoman',
+      label: 'Publishes drafts & media',
+      description: 'Authenticated editorial publishing workflow.',
+      technology: ['HTTPS', 'GraphQL'],
+      direction: 'one-way',
+      status: 'live',
+      tags: ['Auth'],
+    },
+    {
+      id: 'conn-3',
+      sourceId: 'obj-blogwoman',
+      targetId: 'obj-cdn',
+      label: 'Serves cached assets',
+      description: 'Static images and edge-cached HTML.',
+      technology: ['CDN'],
+      direction: 'two-way',
+      status: 'live',
+      tags: ['Edge'],
+    },
+    {
+      id: 'conn-4',
+      sourceId: 'obj-blogwoman',
+      targetId: 'obj-mail',
+      label: 'Dispatches digest emails',
+      description: 'Async webhook on new post publish.',
+      technology: ['JSON/HTTPS'],
+      direction: 'one-way',
+      status: 'live',
+      tags: ['Async'],
+    },
+    // L2 connections
+    {
+      id: 'conn-l2-1',
+      sourceId: 'obj-web',
+      targetId: 'obj-api',
+      label: 'Fetches posts',
+      description: 'Server-side fetch for published posts.',
+      technology: ['REST'],
+      direction: 'one-way',
+      status: 'live',
+      tags: ['Internal'],
+    },
+    {
+      id: 'conn-l2-2',
+      sourceId: 'obj-api',
+      targetId: 'obj-db',
+      label: 'Reads/writes records',
+      description: 'Pooled SQL queries via Prisma.',
+      technology: ['TCP', 'SQL'],
+      direction: 'two-way',
+      status: 'live',
+      tags: ['Internal'],
+    },
+    {
+      id: 'conn-l2-3',
+      sourceId: 'obj-api',
+      targetId: 'obj-bucket',
+      label: 'Stores cover images',
+      description: 'Presigned S3-compatible uploads.',
+      technology: ['S3 API'],
+      direction: 'one-way',
+      status: 'future',
+      tags: ['Media'],
+    },
+  ],
+  diagrams: [
+    {
+      id: 'diag-context-1',
+      name: 'Context Diagram',
+      level: 1,
+      domain: 'Default domain',
+      description: 'High-level system context for the Blogwoman publishing platform.',
+      lastEdited: '18th Dec 2026',
+      pinned: true,
+      placements: [
+        { objectId: 'obj-reader', x: 140, y: 210, width: 210, height: 118 },
+        { objectId: 'obj-author', x: 140, y: 400, width: 210, height: 118 },
+        { objectId: 'obj-blogwoman', x: 500, y: 290, width: 248, height: 136 },
+        { objectId: 'obj-cdn', x: 890, y: 200, width: 224, height: 122 },
+        { objectId: 'obj-mail', x: 890, y: 400, width: 224, height: 122 },
+      ],
+      comments: [
+        {
+          id: 'cmt-1',
+          x: 625,
+          y: 260,
+          author: 'Kecome',
+          text: 'Double-check whether Turnstile validation should be shown on the Reader -> CDN edge.',
+          createdAt: '18th Dec 2026',
+          resolved: false,
+          replies: [
+            {
+              id: 'rep-1',
+              author: 'Asha R.',
+              text: 'Agreed—let us capture that in the L2 App diagram too.',
+              createdAt: 'Just now',
+            },
+          ],
+        },
+      ],
+      flows: [
+        {
+          id: 'flow-publish',
+          name: 'Publish & Notify Readers',
+          description: 'End-to-end flow when an author publishes a new article.',
+          steps: [
+            { id: 'step-1', connectionId: 'conn-2', description: 'Author publishes article', order: 1 },
+            { id: 'step-2', connectionId: 'conn-3', description: 'Warm edge cache on CDN', order: 2 },
+            { id: 'step-3', connectionId: 'conn-4', description: 'Trigger subscriber digest', order: 3 },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'diag-app-blogwoman',
+      name: 'Blogwoman Platform — Apps',
+      level: 2,
+      domain: 'Default domain',
+      parentObjectId: 'obj-blogwoman',
+      description: 'Container/App breakdown inside Blogwoman Platform.',
+      lastEdited: '18th Dec 2026',
+      pinned: false,
+      placements: [
+        { objectId: 'obj-web', x: 160, y: 250, width: 220, height: 120 },
+        { objectId: 'obj-api', x: 490, y: 250, width: 220, height: 120 },
+        { objectId: 'obj-db', x: 820, y: 170, width: 215, height: 118 },
+        { objectId: 'obj-bucket', x: 820, y: 340, width: 215, height: 118 },
+      ],
+      comments: [],
+      flows: [
+        {
+          id: 'flow-read',
+          name: 'Article Read Path',
+          description: 'Reader fetches a published article via SSR.',
+          steps: [
+            { id: 'fs-1', connectionId: 'conn-l2-1', description: 'Web App requests article JSON', order: 1 },
+            { id: 'fs-2', connectionId: 'conn-l2-2', description: 'API queries PostgreSQL', order: 2 },
+          ],
+        },
+      ],
+    },
+  ],
+  drafts: [
+    {
+      id: 'draft-1',
+      name: 'Move media storage to R2',
+      status: 'open',
+      author: 'Kecome',
+      createdAt: '18th Dec 2026',
+      description: 'Proposes adding Cloudflare R2 bucket and presigned upload API.',
+    },
+  ],
+  adrs: [
+    {
+      id: 'adr-1',
+      title: 'ADR-001: Use Cloudflare CDN & WAF in front of Next.js',
+      status: 'accepted',
+      context: 'Editorial spikes cause high origin CPU load and bot traffic on comment endpoints.',
+      decision: 'Route all public traffic through Cloudflare edge cache and Turnstile verification.',
+      consequences: 'Lower origin latency and reduced compute cost; cache purge webhook required on publish.',
+      relatedObjectIds: ['obj-blogwoman', 'obj-cdn'],
+      updatedAt: '18th Dec 2026',
+    },
+  ],
+};

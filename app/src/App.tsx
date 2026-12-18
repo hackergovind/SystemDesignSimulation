@@ -1,0 +1,1027 @@
+import { useEffect, useRef, useState } from 'react';
+import { BottomToolbar } from './components/BottomToolbar';
+import { ComponentLibraryDrawer } from './components/ComponentLibraryDrawer';
+import { DiagramCanvas } from './components/DiagramCanvas';
+import {
+  ExportModal,
+  McpModal,
+  PromptModal,
+  SearchModal,
+  ShareModal,
+  ShortcutsModal,
+} from './components/EditorModals';
+import { FloatingNav } from './components/FloatingNav';
+import { ObjectInspector } from './components/ObjectInspector';
+import { OnboardingChecklist } from './components/OnboardingChecklist';
+import { OverviewShell } from './components/OverviewShell';
+import { INITIAL_LANDSCAPE, KIND_MAP, SAMPLE_LANDSCAPE_PATCH } from './data/catalog';
+import { validateDiagramGraph, type SvgRegistryEntry } from './data/svgRegistry';
+import {
+  ActiveFilters,
+  AppView,
+  ChecklistState,
+  Diagram,
+  LandscapeState,
+  ModelObject,
+  ObjectKind,
+  SvgRuntimeState,
+} from './types';
+
+const STORAGE_KEY = 'icepanel-clone-landscape-v2';
+
+const EMPTY_FILTERS: ActiveFilters = {
+  query: '',
+  tags: [],
+  technologies: [],
+  statuses: [],
+  teamIds: [],
+};
+
+const nowLabel = () => {
+  const d = new Date();
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+};
+
+export function App() {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  const [landscape, setLandscape] = useState<LandscapeState>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.diagrams) && parsed.diagrams.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore invalid storage
+    }
+    return INITIAL_LANDSCAPE;
+  });
+
+  const [undoStack, setUndoStack] = useState<LandscapeState[]>([]);
+  const [redoStack, setRedoStack] = useState<LandscapeState[]>([]);
+
+  const [activeDiagramId, setActiveDiagramId] = useState<string>(landscape.diagrams[0].id);
+  const [view, setView] = useState<AppView>('editor');
+  const [navHistory, setNavHistory] = useState<{ view: AppView; diagramId: string }[]>([
+    { view: 'editor', diagramId: landscape.diagrams[0].id },
+  ]);
+  const [navIdx, setNavIdx] = useState(0);
+
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
+  const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null);
+  const [filters, setFilters] = useState<ActiveFilters>(EMPTY_FILTERS);
+  const [activeFlowId, setActiveFlowId] = useState<string | null>(null);
+  const [activeFlowStepIndex, setActiveFlowStepIndex] = useState<number | null>(null);
+  const [commentMode, setCommentMode] = useState(false);
+
+  const [showChecklist, setShowChecklist] = useState(true);
+  const [checklist, setChecklist] = useState<ChecklistState>({
+    firstDiagram: true,
+    firstObject: false,
+    firstConnection: false,
+    zoomIntoObject: false,
+    addDetails: false,
+    connectMcp: false,
+  });
+
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [promptModalOpen, setPromptModalOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
+  const [mcpModalOpen, setMcpModalOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(true);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(landscape));
+    } catch {
+      // ignore quota
+    }
+  }, [landscape]);
+
+  const commit = (
+    updater: (state: LandscapeState) => LandscapeState,
+    log?: { action: string; target: string }
+  ) => {
+    setUndoStack((u) => [...u.slice(-24), landscape]);
+    setRedoStack([]);
+    setLandscape((prev) => {
+      const next = updater(prev);
+      if (!log) return next;
+      return {
+        ...next,
+        history: [
+          {
+            id: `hist-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            actor: 'Kecome',
+            action: log.action,
+            target: log.target,
+            timestamp: nowLabel(),
+          },
+          ...next.history.slice(0, 49),
+        ],
+      };
+    });
+  };
+
+  const handleUndo = () => {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack((u) => u.slice(0, -1));
+    setRedoStack((r) => [...r, landscape]);
+    setLandscape(prev);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((r) => r.slice(0, -1));
+    setUndoStack((u) => [...u, landscape]);
+    setLandscape(next);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchModalOpen((v) => !v);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !isInput) {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+        return;
+      }
+      if (e.key === 'Escape') {
+        setSearchModalOpen(false);
+        setPromptModalOpen(false);
+        setShareModalOpen(false);
+        setExportModalOpen(false);
+        setShortcutsModalOpen(false);
+        setMcpModalOpen(false);
+        setCommentMode(false);
+        return;
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && !isInput) {
+        if (selectedObjectId) {
+          removeFromActiveDiagram(selectedObjectId);
+        } else if (selectedConnectionId) {
+          deleteConnection(selectedConnectionId);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
+  const activeDiagram =
+    landscape.diagrams.find((d) => d.id === activeDiagramId) ?? landscape.diagrams[0];
+
+  const navigateTo = (nextView: AppView, nextDiagramId: string, flowId?: string) => {
+    const nextHist = navHistory.slice(0, navIdx + 1);
+    nextHist.push({ view: nextView, diagramId: nextDiagramId });
+    setNavHistory(nextHist);
+    setNavIdx(nextHist.length - 1);
+    setView(nextView);
+    setActiveDiagramId(nextDiagramId);
+    setSelectedObjectId(null);
+    setSelectedConnectionId(null);
+    setActiveFlowId(flowId ?? null);
+    setActiveFlowStepIndex(flowId ? 0 : null);
+  };
+
+  const addObjectToDiagram = (x: number, y: number, kind: ObjectKind = 'system', customName?: string) => {
+    const meta = KIND_MAP[kind];
+    const objId = `obj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newObj: ModelObject = {
+      id: objId,
+      name: customName ?? `New ${meta.label}`,
+      kind,
+      level: meta.level,
+      description: '',
+      status: 'live',
+      tags: [],
+      technology: [],
+      links: [],
+      updatedAt: 'Today',
+    };
+    commit(
+      (s) => ({
+        ...s,
+        objects: [...s.objects, newObj],
+        diagrams: s.diagrams.map((d) =>
+          d.id === activeDiagram.id
+            ? {
+                ...d,
+                placements: [
+                  ...d.placements,
+                  {
+                    objectId: objId,
+                    x,
+                    y,
+                    width: meta.defaultWidth,
+                    height: meta.defaultHeight,
+                  },
+                ],
+              }
+            : d
+        ),
+      }),
+      { action: 'added object', target: newObj.name }
+    );
+    setSelectedObjectId(objId);
+    setSelectedConnectionId(null);
+    setChecklist((c) => ({ ...c, firstObject: true }));
+  };
+
+  const graphValidation = validateDiagramGraph(
+    activeDiagram,
+    landscape.objects,
+    landscape.connections
+  );
+
+  const handleAddSvgNode = (entry: SvgRegistryEntry) => {
+    const objId = `svg-${entry.slug}-${Date.now().toString(36)}`;
+    const count = activeDiagram.placements.length;
+    const x = 410 + (count % 3) * 265;
+    const y = 130 + Math.floor(count / 3) * 185;
+    const kind: ObjectKind =
+      entry.category === 'database'
+        ? 'database'
+        : entry.category === 'storage'
+        ? 'bucket'
+        : entry.category === 'traffic'
+        ? 'api'
+        : entry.group === 'ai-ml'
+        ? 'bot'
+        : 'system';
+
+    const newObj: ModelObject = {
+      id: objId,
+      name: entry.name,
+      kind,
+      level: 2,
+      description: entry.subtitle,
+      status: 'live',
+      tags: [entry.group, entry.category, entry.mode],
+      technology: [entry.categoryLabel, entry.mode === 'executable' ? 'Sim' : 'Design-Only'],
+      links: [],
+      updatedAt: 'Today',
+      svgSlug: entry.slug,
+      runtimeState: 'active',
+      nodeMode: entry.mode,
+      inPortType: entry.ports.inputs[0]?.dataType,
+      outPortType: entry.ports.outputs[0]?.dataType,
+      registryCategory: entry.categoryLabel,
+      registryGroup: entry.group,
+      accentColor: entry.accent,
+    };
+
+    commit(
+      (s) => ({
+        ...s,
+        objects: [...s.objects, newObj],
+        diagrams: s.diagrams.map((d) =>
+          d.id === activeDiagram.id
+            ? {
+                ...d,
+                placements: [
+                  ...d.placements,
+                  { objectId: objId, x, y, width: 240, height: 160 },
+                ],
+              }
+            : d
+        ),
+      }),
+      { action: 'added SVG node', target: entry.name }
+    );
+    setSelectedObjectId(objId);
+    setSelectedConnectionId(null);
+    setChecklist((c) => ({ ...c, firstObject: true }));
+  };
+
+  const handleSetAllSvgStates = (state: SvgRuntimeState) => {
+    const placedIds = new Set(activeDiagram.placements.map((p) => p.objectId));
+    commit(
+      (s) => ({
+        ...s,
+        objects: s.objects.map((o) =>
+          placedIds.has(o.id) && o.svgSlug ? { ...o, runtimeState: state } : o
+        ),
+      }),
+      { action: `set SVG nodes ${state}`, target: activeDiagram.name }
+    );
+  };
+
+  const removeFromActiveDiagram = (objectId: string) => {
+    const obj = landscape.objects.find((o) => o.id === objectId);
+    commit(
+      (s) => ({
+        ...s,
+        diagrams: s.diagrams.map((d) =>
+          d.id === activeDiagram.id
+            ? { ...d, placements: d.placements.filter((p) => p.objectId !== objectId) }
+            : d
+        ),
+      }),
+      obj ? { action: 'removed from diagram', target: obj.name } : undefined
+    );
+    setSelectedObjectId(null);
+  };
+
+  const deleteModelObject = (objectId: string) => {
+    const obj = landscape.objects.find((o) => o.id === objectId);
+    commit(
+      (s) => ({
+        ...s,
+        objects: s.objects.filter((o) => o.id !== objectId),
+        connections: s.connections.filter(
+          (c) => c.sourceId !== objectId && c.targetId !== objectId
+        ),
+        diagrams: s.diagrams.map((d) => ({
+          ...d,
+          placements: d.placements.filter((p) => p.objectId !== objectId),
+        })),
+      }),
+      obj ? { action: 'deleted object', target: obj.name } : undefined
+    );
+    setSelectedObjectId(null);
+  };
+
+  const deleteConnection = (connId: string) => {
+    commit(
+      (s) => ({
+        ...s,
+        connections: s.connections.filter((c) => c.id !== connId),
+      }),
+      { action: 'deleted connection', target: connId }
+    );
+    setSelectedConnectionId(null);
+  };
+
+  const handleZoomIntoObject = (objectId: string) => {
+    const existing = landscape.diagrams.find((d) => d.parentObjectId === objectId);
+    if (existing) {
+      navigateTo('editor', existing.id);
+      setChecklist((c) => ({ ...c, zoomIntoObject: true }));
+      return;
+    }
+    const obj = landscape.objects.find((o) => o.id === objectId);
+    if (!obj || obj.level >= 3) return;
+    const newDiag: Diagram = {
+      id: `diag-${Date.now()}`,
+      name: `${obj.name} — ${obj.level === 1 ? 'Apps' : 'Components'}`,
+      level: (obj.level + 1) as 2 | 3,
+      domain: 'Default domain',
+      parentObjectId: obj.id,
+      description: `Drill-down diagram inside ${obj.name}`,
+      lastEdited: 'Today',
+      placements: [],
+      comments: [],
+      flows: [],
+    };
+    commit(
+      (s) => ({ ...s, diagrams: [...s.diagrams, newDiag] }),
+      { action: 'created child diagram', target: newDiag.name }
+    );
+    navigateTo('editor', newDiag.id);
+    setChecklist((c) => ({ ...c, zoomIntoObject: true }));
+  };
+
+  const handleLoadSample = () => {
+    commit(
+      (s) => ({
+        ...s,
+        ...SAMPLE_LANDSCAPE_PATCH,
+      }),
+      { action: 'loaded sample', target: 'Blogwoman C4 Architecture (L1 + L2)' }
+    );
+    setActiveDiagramId(SAMPLE_LANDSCAPE_PATCH.diagrams[0].id);
+    setView('editor');
+    setZoom(0.95);
+    setPan({ x: 10, y: 10 });
+    setChecklist((c) => ({
+      ...c,
+      firstObject: true,
+      firstConnection: true,
+      addDetails: true,
+      zoomIntoObject: true,
+    }));
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(landscape, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${landscape.name.toLowerCase()}-landscape.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportSvg = () => {
+    const placed = activeDiagram.placements
+      .map((p) => ({ p, o: landscape.objects.find((obj) => obj.id === p.objectId) }))
+      .filter((x): x is { p: typeof activeDiagram.placements[number]; o: ModelObject } => Boolean(x.o));
+    const width = 1280;
+    const height = 720;
+    const rects = placed
+      .map(({ p, o }) => {
+        const meta = KIND_MAP[o.kind];
+        return `<g transform="translate(${p.x},${p.y})">
+          <rect width="${p.width}" height="${p.height}" rx="12" fill="#161717" stroke="${meta.border}" stroke-width="2"/>
+          <text x="14" y="26" fill="${meta.accent}" font-family="sans-serif" font-size="11" font-weight="700">${meta.label.toUpperCase()}</text>
+          <text x="14" y="52" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="600">${o.name}</text>
+          <text x="14" y="74" fill="#adb3b3" font-family="sans-serif" font-size="11">${o.technology.join(', ')}</text>
+        </g>`;
+      })
+      .join('\n');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+      <rect width="100%" height="100%" fill="#1f2121"/>
+      ${rects}
+    </svg>`;
+    const blob = new Blob([svg], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeDiagram.name.toLowerCase().replace(/\s+/g, '-')}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const selectedObject = landscape.objects.find((o) => o.id === selectedObjectId) ?? null;
+  const selectedConnection =
+    landscape.connections.find((c) => c.id === selectedConnectionId) ?? null;
+
+  return (
+    <div className="w-screen h-screen bg-rock-900 text-rock-100 overflow-hidden relative">
+      {view === 'overview' ? (
+        <OverviewShell
+          landscape={landscape}
+          onOpenDiagram={(id, flowId) => navigateTo('editor', id, flowId)}
+          onCreateDiagram={(name, level) => {
+            const newDiag: Diagram = {
+              id: `diag-${Date.now()}`,
+              name,
+              level,
+              domain: 'Default domain',
+              description: '',
+              lastEdited: 'Today',
+              placements: [],
+              comments: [],
+              flows: [],
+            };
+            commit(
+              (s) => ({ ...s, diagrams: [...s.diagrams, newDiag] }),
+              { action: 'created diagram', target: name }
+            );
+            navigateTo('editor', newDiag.id);
+          }}
+          onTogglePinDiagram={(id) =>
+            commit((s) => ({
+              ...s,
+              diagrams: s.diagrams.map((d) => (d.id === id ? { ...d, pinned: !d.pinned } : d)),
+            }))
+          }
+          onLoadSample={handleLoadSample}
+          onDeleteObject={deleteModelObject}
+          onCreateDraft={(name) =>
+            commit(
+              (s) => ({
+                ...s,
+                drafts: [
+                  {
+                    id: `draft-${Date.now()}`,
+                    name,
+                    status: 'open',
+                    author: 'Kecome',
+                    createdAt: 'Today',
+                    description: '',
+                  },
+                  ...s.drafts,
+                ],
+              }),
+              { action: 'created draft', target: name }
+            )
+          }
+          onUpdateDraftStatus={(id, status) =>
+            commit((s) => ({
+              ...s,
+              drafts: s.drafts.map((dr) => (dr.id === id ? { ...dr, status } : dr)),
+            }))
+          }
+          onCreateAdr={(title, context, decision) =>
+            commit(
+              (s) => ({
+                ...s,
+                adrs: [
+                  {
+                    id: `adr-${Date.now()}`,
+                    title,
+                    status: 'proposed',
+                    context,
+                    decision,
+                    consequences: '',
+                    relatedObjectIds: [],
+                    updatedAt: 'Today',
+                  },
+                  ...s.adrs,
+                ],
+              }),
+              { action: 'created ADR', target: title }
+            )
+          }
+          onUpdateAdrStatus={(id, status) =>
+            commit((s) => ({
+              ...s,
+              adrs: s.adrs.map((a) => (a.id === id ? { ...a, status } : a)),
+            }))
+          }
+          onCreateTeam={(name, color) =>
+            commit(
+              (s) => ({
+                ...s,
+                teams: [
+                  ...s.teams,
+                  {
+                    id: `team-${Date.now()}`,
+                    name,
+                    color,
+                    members: ['Kecome'],
+                    description: 'Ownership team',
+                  },
+                ],
+              }),
+              { action: 'created team', target: name }
+            )
+          }
+        />
+      ) : (
+        <>
+          <DiagramCanvas
+            svgRef={svgRef}
+            diagram={activeDiagram}
+            allObjects={landscape.objects}
+            allConnections={landscape.connections}
+            allDiagrams={landscape.diagrams}
+            teams={landscape.teams}
+            zoom={zoom}
+            pan={pan}
+            selectedObjectId={selectedObjectId}
+            selectedConnectionId={selectedConnectionId}
+            filters={filters}
+            activeFlowId={activeFlowId}
+            activeFlowStepIndex={activeFlowStepIndex}
+            commentMode={commentMode}
+            onPanChange={setPan}
+            onWheelZoom={(deltaY) => {
+              setZoom((z) => Math.min(2, Math.max(0.25, Number((z - deltaY * 0.001).toFixed(2)))));
+              setChecklist((c) => ({ ...c, zoomIntoObject: true }));
+            }}
+            onSelectObject={(id) => {
+              setSelectedObjectId(id);
+              if (id) setSelectedConnectionId(null);
+            }}
+            onSelectConnection={(id) => {
+              setSelectedConnectionId(id);
+              if (id) setSelectedObjectId(null);
+            }}
+            onMovePlacement={(objectId, x, y) =>
+              setLandscape((s) => ({
+                ...s,
+                diagrams: s.diagrams.map((d) =>
+                  d.id === activeDiagram.id
+                    ? {
+                        ...d,
+                        placements: d.placements.map((p) =>
+                          p.objectId === objectId ? { ...p, x, y } : p
+                        ),
+                      }
+                    : d
+                ),
+              }))
+            }
+            onResizePlacement={(objectId, width, height) =>
+              setLandscape((s) => ({
+                ...s,
+                diagrams: s.diagrams.map((d) =>
+                  d.id === activeDiagram.id
+                    ? {
+                        ...d,
+                        placements: d.placements.map((p) =>
+                          p.objectId === objectId ? { ...p, width, height } : p
+                        ),
+                      }
+                    : d
+                ),
+              }))
+            }
+            onDoubleClickCanvas={(x, y, kind) => addObjectToDiagram(x, y, kind)}
+            onCreateConnection={(sourceId, targetId) => {
+              const id = `conn-${Date.now()}`;
+              commit(
+                (s) => ({
+                  ...s,
+                  connections: [
+                    ...s.connections,
+                    {
+                      id,
+                      sourceId,
+                      targetId,
+                      label: 'Uses',
+                      description: '',
+                      technology: [],
+                      direction: 'one-way',
+                      status: 'live',
+                      tags: [],
+                    },
+                  ],
+                }),
+                { action: 'created connection', target: 'Uses' }
+              );
+              setSelectedConnectionId(id);
+              setSelectedObjectId(null);
+              setChecklist((c) => ({ ...c, firstConnection: true }));
+            }}
+            onFlipConnection={(connId) =>
+              commit((s) => ({
+                ...s,
+                connections: s.connections.map((c) =>
+                  c.id === connId ? { ...c, sourceId: c.targetId, targetId: c.sourceId } : c
+                ),
+              }))
+            }
+            onDeleteConnection={deleteConnection}
+            onDuplicateObject={(objectId) => {
+              const orig = landscape.objects.find((o) => o.id === objectId);
+              const plc = activeDiagram.placements.find((p) => p.objectId === objectId);
+              if (!orig || !plc) return;
+              addObjectToDiagram(plc.x + 36, plc.y + 36, orig.kind, `${orig.name} Copy`);
+            }}
+            onRemoveFromDiagram={removeFromActiveDiagram}
+            onZoomIntoObject={handleZoomIntoObject}
+            onAddComment={(x, y, text) => {
+              commit(
+                (s) => ({
+                  ...s,
+                  diagrams: s.diagrams.map((d) =>
+                    d.id === activeDiagram.id
+                      ? {
+                          ...d,
+                          comments: [
+                            ...d.comments,
+                            {
+                              id: `cmt-${Date.now()}`,
+                              x,
+                              y,
+                              author: 'Kecome',
+                              text,
+                              createdAt: nowLabel(),
+                              resolved: false,
+                              replies: [],
+                            },
+                          ],
+                        }
+                      : d
+                  ),
+                }),
+                { action: 'commented on', target: activeDiagram.name }
+              );
+              setCommentMode(false);
+            }}
+            onReplyComment={(commentId, text) =>
+              commit((s) => ({
+                ...s,
+                diagrams: s.diagrams.map((d) =>
+                  d.id === activeDiagram.id
+                    ? {
+                        ...d,
+                        comments: d.comments.map((c) =>
+                          c.id === commentId
+                            ? {
+                                ...c,
+                                replies: [
+                                  ...c.replies,
+                                  {
+                                    id: `rep-${Date.now()}`,
+                                    author: 'Kecome',
+                                    text,
+                                    createdAt: nowLabel(),
+                                  },
+                                ],
+                              }
+                            : c
+                        ),
+                      }
+                    : d
+                ),
+              }))
+            }
+            onToggleResolveComment={(commentId) =>
+              commit((s) => ({
+                ...s,
+                diagrams: s.diagrams.map((d) =>
+                  d.id === activeDiagram.id
+                    ? {
+                        ...d,
+                        comments: d.comments.map((c) =>
+                          c.id === commentId ? { ...c, resolved: !c.resolved } : c
+                        ),
+                      }
+                    : d
+                ),
+              }))
+            }
+            onDeleteComment={(commentId) =>
+              commit((s) => ({
+                ...s,
+                diagrams: s.diagrams.map((d) =>
+                  d.id === activeDiagram.id
+                    ? { ...d, comments: d.comments.filter((c) => c.id !== commentId) }
+                    : d
+                ),
+              }))
+            }
+            onLoadSample={handleLoadSample}
+            invalidEdgeIds={graphValidation.invalidEdgeIds}
+          />
+
+          <FloatingNav
+            diagrams={landscape.diagrams}
+            activeDiagram={activeDiagram}
+            allObjects={landscape.objects}
+            drafts={landscape.drafts}
+            activeDraftId={landscape.activeDraftId}
+            teams={landscape.teams}
+            canGoBack={navIdx > 0}
+            canGoForward={navIdx < navHistory.length - 1}
+            canUndo={undoStack.length > 0}
+            canRedo={redoStack.length > 0}
+            filters={filters}
+            activeFlowId={activeFlowId}
+            activeFlowStepIndex={activeFlowStepIndex}
+            onGoHome={() => navigateTo('overview', activeDiagram.id)}
+            onBack={() => {
+              if (navIdx <= 0) return;
+              const prev = navHistory[navIdx - 1];
+              setNavIdx(navIdx - 1);
+              setView(prev.view);
+              setActiveDiagramId(prev.diagramId);
+            }}
+            onForward={() => {
+              if (navIdx >= navHistory.length - 1) return;
+              const next = navHistory[navIdx + 1];
+              setNavIdx(navIdx + 1);
+              setView(next.view);
+              setActiveDiagramId(next.diagramId);
+            }}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            onSelectDiagram={(id) => navigateTo('editor', id)}
+            onCreateDiagram={(name, level) => {
+              const newDiag: Diagram = {
+                id: `diag-${Date.now()}`,
+                name,
+                level,
+                domain: 'Default domain',
+                description: '',
+                lastEdited: 'Today',
+                placements: [],
+                comments: [],
+                flows: [],
+              };
+              commit(
+                (s) => ({ ...s, diagrams: [...s.diagrams, newDiag] }),
+                { action: 'created diagram', target: name }
+              );
+              navigateTo('editor', newDiag.id);
+            }}
+            onUpdateDiagramMeta={(patch) =>
+              commit((s) => ({
+                ...s,
+                diagrams: s.diagrams.map((d) =>
+                  d.id === activeDiagram.id ? { ...d, ...patch } : d
+                ),
+              }))
+            }
+            onSelectDraft={(id) =>
+              setLandscape((s) => ({ ...s, activeDraftId: id }))
+            }
+            onCreateDraft={(name) =>
+              commit(
+                (s) => {
+                  const id = `draft-${Date.now()}`;
+                  return {
+                    ...s,
+                    activeDraftId: id,
+                    drafts: [
+                      {
+                        id,
+                        name,
+                        status: 'open',
+                        author: 'Kecome',
+                        createdAt: 'Today',
+                        description: '',
+                      },
+                      ...s.drafts,
+                    ],
+                  };
+                },
+                { action: 'created draft', target: name }
+              )
+            }
+            onFiltersChange={setFilters}
+            onSelectFlow={setActiveFlowId}
+            onFlowStepChange={setActiveFlowStepIndex}
+            onCreateFlow={(name) =>
+              commit(
+                (s) => ({
+                  ...s,
+                  diagrams: s.diagrams.map((d) =>
+                    d.id === activeDiagram.id
+                      ? {
+                          ...d,
+                          flows: [
+                            ...d.flows,
+                            {
+                              id: `flow-${Date.now()}`,
+                              name,
+                              description: '',
+                              steps: [],
+                            },
+                          ],
+                        }
+                      : d
+                  ),
+                }),
+                { action: 'created flow', target: name }
+              )
+            }
+            onOpenSearchModal={() => setSearchModalOpen(true)}
+            onOpenShare={() => setShareModalOpen(true)}
+            onOpenExport={() => setExportModalOpen(true)}
+            onOpenShortcuts={() => setShortcutsModalOpen(true)}
+            onOpenMcp={() => {
+              setMcpModalOpen(true);
+              setChecklist((c) => ({ ...c, connectMcp: true }));
+            }}
+            onToggleChecklist={() => setShowChecklist((v) => !v)}
+            onLoadSample={handleLoadSample}
+          />
+
+          <BottomToolbar
+            zoom={zoom}
+            commentMode={commentMode}
+            onZoomIn={() => {
+              setZoom((z) => Math.min(2, Number((z + 0.1).toFixed(2))));
+              setChecklist((c) => ({ ...c, zoomIntoObject: true }));
+            }}
+            onZoomOut={() => {
+              setZoom((z) => Math.max(0.25, Number((z - 0.1).toFixed(2))));
+              setChecklist((c) => ({ ...c, zoomIntoObject: true }));
+            }}
+            onZoomReset={() => {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            }}
+            onAddObject={(kind) =>
+              addObjectToDiagram(500 + activeDiagram.placements.length * 26, 290, kind)
+            }
+            onOpenPrompt={() => setPromptModalOpen(true)}
+            onToggleCommentMode={() => setCommentMode((v) => !v)}
+            libraryOpen={libraryOpen}
+            onToggleLibrary={() => setLibraryOpen((v) => !v)}
+            validationErrorCount={graphValidation.errors.length}
+          />
+
+          <ComponentLibraryDrawer
+            open={libraryOpen}
+            onClose={() => setLibraryOpen(false)}
+            onAddNode={handleAddSvgNode}
+            onSetAllStates={handleSetAllSvgStates}
+            validationErrors={graphValidation.errors}
+            svgNodeCount={activeDiagram.placements.filter((p) =>
+              landscape.objects.some((o) => o.id === p.objectId && o.svgSlug)
+            ).length}
+          />
+
+          {selectedObject || selectedConnection ? (
+            <ObjectInspector
+              allObjects={landscape.objects}
+              allConnections={landscape.connections}
+              allDiagrams={landscape.diagrams}
+              teams={landscape.teams}
+              selectedObject={selectedObject}
+              selectedConnection={selectedConnection}
+              onClose={() => {
+                setSelectedObjectId(null);
+                setSelectedConnectionId(null);
+              }}
+              onUpdateObject={(id, patch) => {
+                commit((s) => ({
+                  ...s,
+                  objects: s.objects.map((o) => (o.id === id ? { ...o, ...patch } : o)),
+                }));
+                setChecklist((c) => ({ ...c, addDetails: true }));
+              }}
+              onDeleteObject={deleteModelObject}
+              onUpdateConnection={(id, patch) =>
+                commit((s) => ({
+                  ...s,
+                  connections: s.connections.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+                }))
+              }
+              onFlipConnection={(id) =>
+                commit((s) => ({
+                  ...s,
+                  connections: s.connections.map((c) =>
+                    c.id === id ? { ...c, sourceId: c.targetId, targetId: c.sourceId } : c
+                  ),
+                }))
+              }
+              onDeleteConnection={deleteConnection}
+              onOpenDiagram={(id) => navigateTo('editor', id)}
+              onZoomIntoObject={handleZoomIntoObject}
+            />
+          ) : (
+            showChecklist && (
+              <OnboardingChecklist
+                checklist={checklist}
+                onToggleStep={(key) =>
+                  setChecklist((c) => ({ ...c, [key]: !c[key] }))
+                }
+                onLoadSample={handleLoadSample}
+                onAddFirstObject={() => addObjectToDiagram(520, 310, 'system', 'IcePanel')}
+                onDismiss={() => setShowChecklist(false)}
+              />
+            )
+          )}
+        </>
+      )}
+
+      <SearchModal
+        open={searchModalOpen}
+        landscape={landscape}
+        onClose={() => setSearchModalOpen(false)}
+        onOpenDiagram={(id) => navigateTo('editor', id)}
+        onSelectObject={(obj) => {
+          const diag = landscape.diagrams.find((d) =>
+            d.placements.some((p) => p.objectId === obj.id)
+          );
+          if (diag) navigateTo('editor', diag.id);
+          setSelectedObjectId(obj.id);
+        }}
+      />
+
+      <PromptModal
+        open={promptModalOpen}
+        onClose={() => setPromptModalOpen(false)}
+        onSubmit={(text) =>
+          addObjectToDiagram(
+            260 + (activeDiagram.placements.length % 3) * 260,
+            240 + Math.floor(activeDiagram.placements.length / 3) * 160,
+            'system',
+            text.slice(0, 32)
+          )
+        }
+        onLoadSample={handleLoadSample}
+      />
+
+      <ShareModal
+        open={shareModalOpen}
+        diagram={activeDiagram}
+        onClose={() => setShareModalOpen(false)}
+      />
+
+      <ExportModal
+        open={exportModalOpen}
+        diagram={activeDiagram}
+        onClose={() => setExportModalOpen(false)}
+        onExportJson={handleExportJson}
+        onExportSvg={handleExportSvg}
+      />
+
+      <ShortcutsModal
+        open={shortcutsModalOpen}
+        onClose={() => setShortcutsModalOpen(false)}
+      />
+
+      <McpModal
+        open={mcpModalOpen}
+        onClose={() => setMcpModalOpen(false)}
+      />
+    </div>
+  );
+}
+
+export default App;

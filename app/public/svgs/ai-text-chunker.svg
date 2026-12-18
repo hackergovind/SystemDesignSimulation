@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" data-state="active" data-slug="ai-text-chunker" data-mode="design_only" role="img" aria-labelledby="n158_aitextch_t n158_aitextch_d">
+  <title id="n158_aitextch_t">Text Chunker</title>
+  <desc id="n158_aitextch_d">Recursive overlap splitting</desc>
+  <defs>
+    <radialGradient id="n158_aitextch_gl" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="n158_aitextch_gr" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="0.5"/>
+    </pattern>
+    <clipPath id="n158_aitextch_cl">
+      <rect x="9" y="4" width="222" height="152" rx="10"/>
+    </clipPath>
+  </defs>
+  <style><![CDATA[
+.n158_aitextch_root { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; }
+.n158_aitextch_mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.n158_aitextch_frame { fill: #0d1526; stroke: #243554; stroke-width: 1.4; transition: stroke 0.2s ease, fill 0.2s ease; }
+.n158_aitextch_border { fill: none !important; stroke: #243554; stroke-width: 1.4; transition: stroke 0.2s ease; }
+.n158_aitextch_accent-stroke { stroke: #f472b6; transition: stroke 0.2s ease; }
+.n158_aitextch_accent-fill { fill: #f472b6; transition: fill 0.2s ease; }
+.n158_aitextch_dot { fill: #34d399; transition: fill 0.2s ease; }
+.n158_aitextch_port { fill: #0a1020; stroke: #f472b6; stroke-width: 1.4; transition: stroke 0.2s ease, fill 0.2s ease; }
+.n158_aitextch_stage { transition: opacity 0.2s ease, filter 0.2s ease; }
+.n158_aitextch_err-ov { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.n158_aitextch_title { font-size: 9.8px; font-weight: 700; fill: #f1f5f9; letter-spacing: -0.01em; }
+.n158_aitextch_sub { font-size: 6.4px; font-weight: 500; fill: #64748b; }
+.n158_aitextch_lbl { font-size: 6.3px; font-weight: 700; fill: #e2e8f0; }
+.n158_aitextch_lbl-dim { font-size: 5.8px; font-weight: 600; fill: #94a3b8; }
+.n158_aitextch_lbl-acc { font-size: 6.2px; font-weight: 700; fill: #f472b6; }
+
+/* State: ACTIVE (default) */
+[data-state="active"] .n158_aitextch_dot { animation: n158_aitextch_pulse 1.6s ease-in-out infinite; }
+
+/* State: OFF — pause all CSS animations cleanly */
+[data-state="off"] * { animation-play-state: paused !important; }
+[data-state="off"] .n158_aitextch_stage { opacity: 0.42; filter: saturate(0.2); }
+[data-state="off"] .n158_aitextch_frame { stroke: #1e293b; }
+[data-state="off"] .n158_aitextch_border { stroke: #1e293b; }
+[data-state="off"] .n158_aitextch_dot { fill: #475569; }
+[data-state="off"] .n158_aitextch_port { stroke: #475569; }
+
+/* State: ERROR — highlight borders & status red */
+[data-state="error"] .n158_aitextch_frame { stroke: #ef4444; stroke-width: 2; fill: #1a0f18; }
+[data-state="error"] .n158_aitextch_border { stroke: #ef4444; stroke-width: 2; }
+[data-state="error"] .n158_aitextch_accent-stroke { stroke: #f87171; }
+[data-state="error"] .n158_aitextch_dot { fill: #ef4444; animation: n158_aitextch_errblink 0.8s ease-in-out infinite; }
+[data-state="error"] .n158_aitextch_port { stroke: #ef4444; fill: #2a0d16; }
+[data-state="error"] .n158_aitextch_err-ov { opacity: 1; }
+
+/* Core shared keyframes (strictly scoped by node prefix) */
+@keyframes n158_aitextch_pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes n158_aitextch_errblink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes n158_aitextch_dash { to { stroke-dashoffset: -16; } }
+@keyframes n158_aitextch_dash_fast { to { stroke-dashoffset: -20; } }
+@keyframes n158_aitextch_move_x { 0% { transform: translateX(0px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(var(--dx, 90px)); opacity: 0; } }
+@keyframes n158_aitextch_move_y { 0% { transform: translateY(0px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(var(--dy, 48px)); opacity: 0; } }
+@keyframes n158_aitextch_bar { 0%,100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+@keyframes n158_aitextch_bar_x { 0%,100% { transform: scaleX(0.35); } 50% { transform: scaleX(1); } }
+@keyframes n158_aitextch_spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes n158_aitextch_bob { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
+@keyframes n158_aitextch_glow { 0%,100% { opacity: 0.28; } 50% { opacity: 0.92; } }
+@keyframes n158_aitextch_scale { 0%,100% { transform: scale(0.86); opacity: 0.55; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes n158_aitextch_ring { 0% { transform: scale(0.4); opacity: 0.85; } 100% { transform: scale(1.85); opacity: 0; } }
+@keyframes n158_aitextch_slide_win { 0%,100% { transform: translateX(0px); } 50% { transform: translateX(64px); } }
+@keyframes n158_aitextch_switch { 0%,35% { transform: rotate(0deg); } 50%,80% { transform: rotate(-28deg); } 100% { transform: rotate(0deg); } }
+@keyframes n158_aitextch_draw { 0% { stroke-dashoffset: 180; } 70%,100% { stroke-dashoffset: 0; } }
+@keyframes n158_aitextch_fade_seq { 0%,15% { opacity: 0.25; } 30%,60% { opacity: 1; } 80%,100% { opacity: 0.25; } }
+
+.n158_aitextch_dash { stroke-dasharray: 4 4; animation: n158_aitextch_dash 1.2s linear infinite; }
+.n158_aitextch_dash_f { stroke-dasharray: 3 3; animation: n158_aitextch_dash_fast 0.85s linear infinite; }
+.n158_aitextch_bob { animation: n158_aitextch_bob 2.6s ease-in-out infinite; }
+.n158_aitextch_glow { animation: n158_aitextch_glow 2.0s ease-in-out infinite; }
+.n158_aitextch_spin { transform-box: fill-box; transform-origin: center; animation: n158_aitextch_spin 5s linear infinite; }
+.n158_aitextch_bar { transform-box: fill-box; transform-origin: bottom; animation: n158_aitextch_bar 1.8s ease-in-out infinite; }
+.n158_aitextch_bar_x { transform-box: fill-box; transform-origin: left; animation: n158_aitextch_bar_x 2.0s ease-in-out infinite; }
+.n158_aitextch_scale { transform-box: fill-box; transform-origin: center; animation: n158_aitextch_scale 2.0s ease-in-out infinite; }
+.n158_aitextch_ring { transform-box: fill-box; transform-origin: center; animation: n158_aitextch_ring 2.1s ease-out infinite; }
+.n158_aitextch_fade { animation: n158_aitextch_fade_seq 2.8s ease-in-out infinite; }
+
+]]></style>
+  <g class="n158_aitextch_root">
+    <!-- Outer Card Frame (inset to leave handles cleanly at x=9 and x=231, y=76) -->
+    <g clip-path="url(#n158_aitextch_cl)">
+      <rect x="9" y="4" width="222" height="152" rx="10" class="n158_aitextch_frame"/>
+      <rect x="9" y="4" width="222" height="152" fill="url(#n158_aitextch_gr)"/>
+      <ellipse cx="120" cy="92" rx="92" ry="52" fill="url(#n158_aitextch_gl)"/>
+      <!-- Header bar -->
+      <rect x="9" y="4" width="222" height="25" fill="#09101f" fill-opacity="0.88"/>
+      <line x1="9" y1="29" x2="231" y2="29" stroke="#1e293b" stroke-width="0.8"/>
+      <circle cx="21" cy="16.5" r="3" class="n158_aitextch_dot"/>
+      <text x="29" y="16" class="n158_aitextch_title">Text Chunker</text>
+      <text x="29" y="24" class="n158_aitextch_sub">Recursive overlap splitting</text>
+      <!-- Mode Badge -->
+      <rect x="196" y="10" width="28" height="12" rx="4" fill="#831843" fill-opacity="0.85" stroke="#f472b6" stroke-opacity="0.45" stroke-width="0.6"/>
+      <text x="210" y="18.2" text-anchor="middle" font-size="5.6" font-weight="800" fill="#94a3b8" letter-spacing="0.04em">SPEC</text>
+      <!-- Animated Stage -->
+      <g class="n158_aitextch_stage">
+        <rect x="28" y="52" width="40" height="18" rx="4" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="0.9" class="n158_aitextch_fade" style="animation-delay:0.00s"/><text x="48.0" y="63" text-anchor="middle" class="n158_aitextch_mono" font-size="6" fill="#f1f5f9">tok_1</text><rect x="74" y="52" width="44" height="18" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="0.9" class="n158_aitextch_fade" style="animation-delay:0.22s"/><text x="96.0" y="63" text-anchor="middle" class="n158_aitextch_mono" font-size="6" fill="#f1f5f9">tok_2</text><rect x="124" y="52" width="38" height="18" rx="4" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="0.9" class="n158_aitextch_fade" style="animation-delay:0.44s"/><text x="143.0" y="63" text-anchor="middle" class="n158_aitextch_mono" font-size="6" fill="#f1f5f9">tok_3</text><rect x="168" y="52" width="44" height="18" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="0.9" class="n158_aitextch_fade" style="animation-delay:0.66s"/><text x="190.0" y="63" text-anchor="middle" class="n158_aitextch_mono" font-size="6" fill="#f1f5f9">tok_4</text><rect x="46" y="80" width="48" height="18" rx="4" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="0.9" class="n158_aitextch_fade" style="animation-delay:0.88s"/><text x="70.0" y="91" text-anchor="middle" class="n158_aitextch_mono" font-size="6" fill="#f1f5f9">sub_a</text><rect x="100" y="80" width="52" height="18" rx="4" fill="#f472b6" fill-opacity="0.22" stroke="#f472b6" stroke-width="0.9" class="n158_aitextch_fade" style="animation-delay:1.10s"/><text x="126.0" y="91" text-anchor="middle" class="n158_aitextch_mono" font-size="6" fill="#f1f5f9">sub_b</text><rect x="158" y="80" width="34" height="18" rx="4" fill="#fb7185" fill-opacity="0.22" stroke="#fb7185" stroke-width="0.9" class="n158_aitextch_fade" style="animation-delay:1.32s"/><text x="175.0" y="91" text-anchor="middle" class="n158_aitextch_mono" font-size="6" fill="#f1f5f9">eos</text><text x="120" y="123" text-anchor="middle" class="n158_aitextch_lbl-acc">CHUNK + OVERLAP</text>
+      </g>
+      <!-- Footer strip (ports metadata) -->
+      <line x1="9" y1="138" x2="231" y2="138" stroke="#1e293b" stroke-width="0.6"/>
+      <text x="17" y="149" class="n158_aitextch_mono" font-size="5.6" fill="#64748b">in:text</text>
+      <text x="120" y="149" text-anchor="middle" font-size="5.5" font-weight="700" fill="#f472b6" letter-spacing="0.05em">GENAI / RAG</text>
+      <text x="223" y="149" text-anchor="end" class="n158_aitextch_mono" font-size="5.6" fill="#64748b">out:text</text>
+      <!-- Error overlay indicator -->
+      <g class="n158_aitextch_err-ov">
+        <rect x="186" y="123" width="38" height="11" rx="3.5" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.7"/>
+        <text x="205" y="130.6" text-anchor="middle" font-size="5.4" font-weight="800" fill="#fecaca">ERROR</text>
+      </g>
+    </g>
+    <!-- Crisp border overlay so error stroke stays vivid -->
+    <rect x="9" y="4" width="222" height="152" rx="10" fill="none" class="n158_aitextch_border"/>
+    <!-- XYFlow Exact Handles at (9,76) and (231,76) -->
+    <circle cx="9" cy="76" r="4.2" class="n158_aitextch_port"/>
+    <circle cx="9" cy="76" r="1.4" class="n158_aitextch_accent-fill"/>
+    <circle cx="231" cy="76" r="4.2" class="n158_aitextch_port"/>
+    <circle cx="231" cy="76" r="1.4" class="n158_aitextch_accent-fill"/>
+  </g>
+</svg>

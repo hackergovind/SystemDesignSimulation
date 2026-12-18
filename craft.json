@@ -1,0 +1,26 @@
+{
+  "version": 7,
+  "name": "Build a faithful, interactive IcePanel",
+  "request": "Build a faithful, interactive IcePanel C4 Diagram Editor web app clone in React + TypeScript (Vite) + Tailwind CSS matching screenshot.png and icepanel-spec.md.",
+  "target": {
+    "kind": "none"
+  },
+  "stack": "React + TypeScript (Vite)",
+  "status": "building",
+  "note": "Waiting 30 seconds before retrying the builder (retry 1 of 3).",
+  "created_ms": 1797614114072,
+  "updated_ms": 1797614309105,
+  "checks": [],
+  "agent_session": "8705e8ef-e358-4b4d-a90a-b3e248294208",
+  "agent_session_by": "claude-code",
+  "agent_session_deep": false,
+  "capture_deep": false,
+  "allowed_actions": [],
+  "last_reply": "",
+  "asset_budget_usd": 5.0,
+  "generate_assets": false,
+  "start_files": [
+    "icepanel-spec.md",
+    "screenshot.png"
+  ]
+}

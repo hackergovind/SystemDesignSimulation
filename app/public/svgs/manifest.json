@@ -1,0 +1,8967 @@
+{
+  "version": "1.0.0",
+  "total": 242,
+  "counts": {
+    "system-design": 54,
+    "dsa": 20,
+    "ai-ml": 168,
+    "executable": 74,
+    "design_only": 168
+  },
+  "nodes": [
+    {
+      "index": 1,
+      "slug": "api-gateway",
+      "file": "api-gateway.svg",
+      "name": "API Gateway",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "Unified entry, auth & routing",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "slug": "rest-endpoint",
+      "file": "rest-endpoint.svg",
+      "name": "REST Endpoint",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "HTTP JSON resource handler",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "slug": "grpc-service",
+      "file": "grpc-service.svg",
+      "name": "gRPC Service",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "Binary protobuf RPC server",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "grpc"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "grpc"
+          }
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "slug": "load-balancer",
+      "file": "load-balancer.svg",
+      "name": "Load Balancer",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "L4/L7 traffic distribution",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "slug": "reverse-proxy",
+      "file": "reverse-proxy.svg",
+      "name": "Reverse Proxy",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "Hides origin & terminates TLS",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "slug": "token-bucket",
+      "file": "token-bucket.svg",
+      "name": "Token Bucket",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "Burst-friendly rate limiter",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "slug": "leaky-bucket",
+      "file": "leaky-bucket.svg",
+      "name": "Leaky Bucket",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "Steady outflow traffic shaper",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "slug": "auth-gateway",
+      "file": "auth-gateway.svg",
+      "name": "Auth Gateway",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "JWT / OAuth2 token verifier",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "slug": "service-discovery",
+      "file": "service-discovery.svg",
+      "name": "Service Discovery",
+      "group": "system-design",
+      "category": "traffic",
+      "categoryLabel": "Traffic",
+      "mode": "executable",
+      "accent": "#38bdf8",
+      "subtitle": "Dynamic IP:port service registry",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "slug": "stateless-service",
+      "file": "stateless-service.svg",
+      "name": "Stateless Service",
+      "group": "system-design",
+      "category": "compute",
+      "categoryLabel": "Compute",
+      "mode": "executable",
+      "accent": "#34d399",
+      "subtitle": "Horizontally scalable app tier",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "slug": "stateful-service",
+      "file": "stateful-service.svg",
+      "name": "Stateful Service",
+      "group": "system-design",
+      "category": "compute",
+      "categoryLabel": "Compute",
+      "mode": "executable",
+      "accent": "#34d399",
+      "subtitle": "Sticky session / local state",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "slug": "background-worker",
+      "file": "background-worker.svg",
+      "name": "Background Worker",
+      "group": "system-design",
+      "category": "compute",
+      "categoryLabel": "Compute",
+      "mode": "executable",
+      "accent": "#34d399",
+      "subtitle": "Async job processor off-thread",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "slug": "serverless-fn",
+      "file": "serverless-fn.svg",
+      "name": "Serverless Function",
+      "group": "system-design",
+      "category": "compute",
+      "categoryLabel": "Compute",
+      "mode": "executable",
+      "accent": "#34d399",
+      "subtitle": "Event-triggered FaaS 0\u2192N",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 14,
+      "slug": "container-pod",
+      "file": "container-pod.svg",
+      "name": "Container",
+      "group": "system-design",
+      "category": "compute",
+      "categoryLabel": "Compute",
+      "mode": "executable",
+      "accent": "#34d399",
+      "subtitle": "Isolated image runtime unit",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "slug": "kubernetes-cluster",
+      "file": "kubernetes-cluster.svg",
+      "name": "Kubernetes",
+      "group": "system-design",
+      "category": "compute",
+      "categoryLabel": "Compute",
+      "mode": "executable",
+      "accent": "#34d399",
+      "subtitle": "Orchestrates & heals pods",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 16,
+      "slug": "cron-scheduler",
+      "file": "cron-scheduler.svg",
+      "name": "Cron Scheduler",
+      "group": "system-design",
+      "category": "compute",
+      "categoryLabel": "Compute",
+      "mode": "executable",
+      "accent": "#34d399",
+      "subtitle": "Time-triggered job runner",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 17,
+      "slug": "redis-cache",
+      "file": "redis-cache.svg",
+      "name": "Redis Cache",
+      "group": "system-design",
+      "category": "cache",
+      "categoryLabel": "Cache",
+      "mode": "executable",
+      "accent": "#fbbf24",
+      "subtitle": "Sub-ms in-memory KV store",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 18,
+      "slug": "distributed-ring",
+      "file": "distributed-ring.svg",
+      "name": "Distributed Ring",
+      "group": "system-design",
+      "category": "cache",
+      "categoryLabel": "Cache",
+      "mode": "executable",
+      "accent": "#fbbf24",
+      "subtitle": "Consistent hash cache ring",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 19,
+      "slug": "cache-aside",
+      "file": "cache-aside.svg",
+      "name": "Cache-Aside",
+      "group": "system-design",
+      "category": "cache",
+      "categoryLabel": "Cache",
+      "mode": "executable",
+      "accent": "#fbbf24",
+      "subtitle": "Lazy load on cache miss",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 20,
+      "slug": "write-through-cache",
+      "file": "write-through-cache.svg",
+      "name": "Write-Through",
+      "group": "system-design",
+      "category": "cache",
+      "categoryLabel": "Cache",
+      "mode": "executable",
+      "accent": "#fbbf24",
+      "subtitle": "Sync write cache + DB",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 21,
+      "slug": "write-back-cache",
+      "file": "write-back-cache.svg",
+      "name": "Write-Back",
+      "group": "system-design",
+      "category": "cache",
+      "categoryLabel": "Cache",
+      "mode": "executable",
+      "accent": "#fbbf24",
+      "subtitle": "Async flush dirty cache pages",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 22,
+      "slug": "ttl-lru-eviction",
+      "file": "ttl-lru-eviction.svg",
+      "name": "TTL / LRU Cache",
+      "group": "system-design",
+      "category": "cache",
+      "categoryLabel": "Cache",
+      "mode": "executable",
+      "accent": "#fbbf24",
+      "subtitle": "Evicts least recently used",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 23,
+      "slug": "lfu-eviction",
+      "file": "lfu-eviction.svg",
+      "name": "LFU Eviction",
+      "group": "system-design",
+      "category": "cache",
+      "categoryLabel": "Cache",
+      "mode": "executable",
+      "accent": "#fbbf24",
+      "subtitle": "Evicts lowest hit frequency",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 24,
+      "slug": "sql-database",
+      "file": "sql-database.svg",
+      "name": "SQL Database",
+      "group": "system-design",
+      "category": "database",
+      "categoryLabel": "Database",
+      "mode": "executable",
+      "accent": "#a78bfa",
+      "subtitle": "Relational ACID table engine",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 25,
+      "slug": "read-replica",
+      "file": "read-replica.svg",
+      "name": "Read Replica",
+      "group": "system-design",
+      "category": "database",
+      "categoryLabel": "Database",
+      "mode": "executable",
+      "accent": "#a78bfa",
+      "subtitle": "Async replicated read nodes",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 26,
+      "slug": "db-shard",
+      "file": "db-shard.svg",
+      "name": "Database Shard",
+      "group": "system-design",
+      "category": "database",
+      "categoryLabel": "Database",
+      "mode": "executable",
+      "accent": "#a78bfa",
+      "subtitle": "Horizontal key partitioning",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 27,
+      "slug": "btree-index",
+      "file": "btree-index.svg",
+      "name": "B-Tree Index",
+      "group": "system-design",
+      "category": "database",
+      "categoryLabel": "Database",
+      "mode": "executable",
+      "accent": "#a78bfa",
+      "subtitle": "Logarithmic range key lookup",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 28,
+      "slug": "connection-pool",
+      "file": "connection-pool.svg",
+      "name": "Connection Pool",
+      "group": "system-design",
+      "category": "database",
+      "categoryLabel": "Database",
+      "mode": "executable",
+      "accent": "#a78bfa",
+      "subtitle": "Reuses warm DB connections",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "sql"
+          }
+        ]
+      }
+    },
+    {
+      "index": 29,
+      "slug": "acid-tx-manager",
+      "file": "acid-tx-manager.svg",
+      "name": "ACID Transaction",
+      "group": "system-design",
+      "category": "database",
+      "categoryLabel": "Database",
+      "mode": "executable",
+      "accent": "#a78bfa",
+      "subtitle": "Commit/rollback coordinator",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "sql"
+          }
+        ]
+      }
+    },
+    {
+      "index": 30,
+      "slug": "cdc-stream",
+      "file": "cdc-stream.svg",
+      "name": "CDC Connector",
+      "group": "system-design",
+      "category": "database",
+      "categoryLabel": "Database",
+      "mode": "executable",
+      "accent": "#a78bfa",
+      "subtitle": "Streams DB WAL/binlog deltas",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 31,
+      "slug": "kafka-broker",
+      "file": "kafka-broker.svg",
+      "name": "Kafka Broker",
+      "group": "system-design",
+      "category": "messaging",
+      "categoryLabel": "Messaging",
+      "mode": "executable",
+      "accent": "#fb7185",
+      "subtitle": "Partitioned commit log stream",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 32,
+      "slug": "event-producer",
+      "file": "event-producer.svg",
+      "name": "Producer",
+      "group": "system-design",
+      "category": "messaging",
+      "categoryLabel": "Messaging",
+      "mode": "executable",
+      "accent": "#fb7185",
+      "subtitle": "Publishes keyed event records",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 33,
+      "slug": "consumer-group",
+      "file": "consumer-group.svg",
+      "name": "Consumer Group",
+      "group": "system-design",
+      "category": "messaging",
+      "categoryLabel": "Messaging",
+      "mode": "executable",
+      "accent": "#fb7185",
+      "subtitle": "Parallel offset-tracked reads",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 34,
+      "slug": "rabbitmq-queue",
+      "file": "rabbitmq-queue.svg",
+      "name": "RabbitMQ",
+      "group": "system-design",
+      "category": "messaging",
+      "categoryLabel": "Messaging",
+      "mode": "executable",
+      "accent": "#fb7185",
+      "subtitle": "Exchange & routing-key queue",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 35,
+      "slug": "dead-letter-queue",
+      "file": "dead-letter-queue.svg",
+      "name": "Dead Letter Queue",
+      "group": "system-design",
+      "category": "messaging",
+      "categoryLabel": "Messaging",
+      "mode": "executable",
+      "accent": "#fb7185",
+      "subtitle": "Isolates failing poison msgs",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 36,
+      "slug": "event-bus",
+      "file": "event-bus.svg",
+      "name": "Event Bus",
+      "group": "system-design",
+      "category": "messaging",
+      "categoryLabel": "Messaging",
+      "mode": "executable",
+      "accent": "#fb7185",
+      "subtitle": "Rule-based domain event hub",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 37,
+      "slug": "object-storage",
+      "file": "object-storage.svg",
+      "name": "Object Storage",
+      "group": "system-design",
+      "category": "storage",
+      "categoryLabel": "Storage",
+      "mode": "executable",
+      "accent": "#60a5fa",
+      "subtitle": "Flat bucket key + blob store",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "binary"
+          }
+        ]
+      }
+    },
+    {
+      "index": 38,
+      "slug": "cdn-edge",
+      "file": "cdn-edge.svg",
+      "name": "CDN / Edge PoP",
+      "group": "system-design",
+      "category": "storage",
+      "categoryLabel": "Storage",
+      "mode": "executable",
+      "accent": "#60a5fa",
+      "subtitle": "Caches static assets globally",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 39,
+      "slug": "distributed-fs",
+      "file": "distributed-fs.svg",
+      "name": "Distributed FS",
+      "group": "system-design",
+      "category": "storage",
+      "categoryLabel": "Storage",
+      "mode": "executable",
+      "accent": "#60a5fa",
+      "subtitle": "Shared POSIX hierarchy store",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "binary"
+          }
+        ]
+      }
+    },
+    {
+      "index": 40,
+      "slug": "retry-backoff",
+      "file": "retry-backoff.svg",
+      "name": "Retry + Backoff",
+      "group": "system-design",
+      "category": "reliability",
+      "categoryLabel": "Reliability",
+      "mode": "executable",
+      "accent": "#fb923c",
+      "subtitle": "Exponential delay with jitter",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 41,
+      "slug": "timeout-guard",
+      "file": "timeout-guard.svg",
+      "name": "Timeout Guard",
+      "group": "system-design",
+      "category": "reliability",
+      "categoryLabel": "Reliability",
+      "mode": "executable",
+      "accent": "#fb923c",
+      "subtitle": "Caps slow downstream waits",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 42,
+      "slug": "circuit-breaker",
+      "file": "circuit-breaker.svg",
+      "name": "Circuit Breaker",
+      "group": "system-design",
+      "category": "reliability",
+      "categoryLabel": "Reliability",
+      "mode": "executable",
+      "accent": "#fb923c",
+      "subtitle": "Fails fast on error spikes",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 43,
+      "slug": "bulkhead-pool",
+      "file": "bulkhead-pool.svg",
+      "name": "Bulkhead",
+      "group": "system-design",
+      "category": "reliability",
+      "categoryLabel": "Reliability",
+      "mode": "executable",
+      "accent": "#fb923c",
+      "subtitle": "Isolates thread/conn pools",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 44,
+      "slug": "backpressure",
+      "file": "backpressure.svg",
+      "name": "Backpressure",
+      "group": "system-design",
+      "category": "reliability",
+      "categoryLabel": "Reliability",
+      "mode": "executable",
+      "accent": "#fb923c",
+      "subtitle": "Throttles upstream producers",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 45,
+      "slug": "health-failover",
+      "file": "health-failover.svg",
+      "name": "Health / Failover",
+      "group": "system-design",
+      "category": "reliability",
+      "categoryLabel": "Reliability",
+      "mode": "executable",
+      "accent": "#fb923c",
+      "subtitle": "Probes & reroutes dead nodes",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 46,
+      "slug": "vpc-network",
+      "file": "vpc-network.svg",
+      "name": "VPC / Private Net",
+      "group": "system-design",
+      "category": "security",
+      "categoryLabel": "Security",
+      "mode": "executable",
+      "accent": "#f472b6",
+      "subtitle": "Isolated cloud subnet bounds",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 47,
+      "slug": "waf-firewall",
+      "file": "waf-firewall.svg",
+      "name": "WAF / Firewall",
+      "group": "system-design",
+      "category": "security",
+      "categoryLabel": "Security",
+      "mode": "executable",
+      "accent": "#f472b6",
+      "subtitle": "Blocks SQLi, XSS & floods",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 48,
+      "slug": "tls-terminator",
+      "file": "tls-terminator.svg",
+      "name": "TLS Termination",
+      "group": "system-design",
+      "category": "security",
+      "categoryLabel": "Security",
+      "mode": "executable",
+      "accent": "#f472b6",
+      "subtitle": "HTTPS decrypt at edge/LB",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 49,
+      "slug": "iam-rbac",
+      "file": "iam-rbac.svg",
+      "name": "IAM / RBAC",
+      "group": "system-design",
+      "category": "security",
+      "categoryLabel": "Security",
+      "mode": "executable",
+      "accent": "#f472b6",
+      "subtitle": "Fine-grained policy checks",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 50,
+      "slug": "log-aggregator",
+      "file": "log-aggregator.svg",
+      "name": "Log Aggregator",
+      "group": "system-design",
+      "category": "observability",
+      "categoryLabel": "Observability",
+      "mode": "executable",
+      "accent": "#2dd4bf",
+      "subtitle": "Centralized structured logs",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 51,
+      "slug": "metrics-collector",
+      "file": "metrics-collector.svg",
+      "name": "Metrics Collector",
+      "group": "system-design",
+      "category": "observability",
+      "categoryLabel": "Observability",
+      "mode": "executable",
+      "accent": "#2dd4bf",
+      "subtitle": "Scrapes gauges & counters",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 52,
+      "slug": "distributed-tracer",
+      "file": "distributed-tracer.svg",
+      "name": "Distributed Trace",
+      "group": "system-design",
+      "category": "observability",
+      "categoryLabel": "Observability",
+      "mode": "executable",
+      "accent": "#2dd4bf",
+      "subtitle": "End-to-end waterfall spans",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 53,
+      "slug": "alert-manager",
+      "file": "alert-manager.svg",
+      "name": "Alert Manager",
+      "group": "system-design",
+      "category": "observability",
+      "categoryLabel": "Observability",
+      "mode": "executable",
+      "accent": "#2dd4bf",
+      "subtitle": "Fires alerts on SLO breach",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 54,
+      "slug": "grafana-dashboard",
+      "file": "grafana-dashboard.svg",
+      "name": "Dashboard / OTel",
+      "group": "system-design",
+      "category": "observability",
+      "categoryLabel": "Observability",
+      "mode": "executable",
+      "accent": "#2dd4bf",
+      "subtitle": "Unified SLO & trend visuals",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 55,
+      "slug": "dsa-array",
+      "file": "dsa-array.svg",
+      "name": "Array",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Contiguous O(1) indexed access",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 56,
+      "slug": "dsa-linked-list",
+      "file": "dsa-linked-list.svg",
+      "name": "Linked List",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Pointer-chained dynamic nodes",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 57,
+      "slug": "dsa-stack",
+      "file": "dsa-stack.svg",
+      "name": "Stack (LIFO)",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Push/pop last-in first-out",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 58,
+      "slug": "dsa-queue",
+      "file": "dsa-queue.svg",
+      "name": "Queue / Deque",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "First-in first-out buffer",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 59,
+      "slug": "dsa-hash-chaining",
+      "file": "dsa-hash-chaining.svg",
+      "name": "Hash (Chaining)",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Collision buckets via lists",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 60,
+      "slug": "dsa-hash-open",
+      "file": "dsa-hash-open.svg",
+      "name": "Hash (Open Addr)",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Linear/quadratic probe table",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 61,
+      "slug": "dsa-bst",
+      "file": "dsa-bst.svg",
+      "name": "Binary Search Tree",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Left < node < right ordering",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 62,
+      "slug": "dsa-heap",
+      "file": "dsa-heap.svg",
+      "name": "Min/Max Heap",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Priority queue binary heap",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 63,
+      "slug": "dsa-trie",
+      "file": "dsa-trie.svg",
+      "name": "Trie (Prefix Tree)",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Fast autocomplete prefix map",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 64,
+      "slug": "dsa-b-plus-tree",
+      "file": "dsa-b-plus-tree.svg",
+      "name": "B / B+ Tree",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Balanced disk-page DB index",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 65,
+      "slug": "dsa-bfs-dfs",
+      "file": "dsa-bfs-dfs.svg",
+      "name": "Graph BFS / DFS",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Level wave & depth traversal",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 66,
+      "slug": "dsa-dijkstra",
+      "file": "dsa-dijkstra.svg",
+      "name": "Dijkstra Shortest",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Weighted min-cost pathfinder",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 67,
+      "slug": "dsa-merkle-tree",
+      "file": "dsa-merkle-tree.svg",
+      "name": "Merkle Tree",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Tamper-proof hash integrity",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 68,
+      "slug": "dsa-lsm-tree",
+      "file": "dsa-lsm-tree.svg",
+      "name": "LSM-Tree",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Write-optimized merge layers",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "binary"
+          }
+        ]
+      }
+    },
+    {
+      "index": 69,
+      "slug": "dsa-sorting",
+      "file": "dsa-sorting.svg",
+      "name": "Sorting / Search",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Quicksort, merge & binary",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 70,
+      "slug": "dsa-two-pointer",
+      "file": "dsa-two-pointer.svg",
+      "name": "Two-Pointer / Win",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Sliding window linear scan",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 71,
+      "slug": "dsa-recursion",
+      "file": "dsa-recursion.svg",
+      "name": "Recursion / Backtrk",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Call stack & prune tree",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 72,
+      "slug": "dsa-greedy",
+      "file": "dsa-greedy.svg",
+      "name": "Greedy Choice",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Locally optimal step picker",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 73,
+      "slug": "dsa-dp",
+      "file": "dsa-dp.svg",
+      "name": "Dynamic Program",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Memoized overlapping table",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 74,
+      "slug": "dsa-complexity",
+      "file": "dsa-complexity.svg",
+      "name": "Complexity Big-O",
+      "group": "dsa",
+      "category": "dsa",
+      "categoryLabel": "DSA",
+      "mode": "executable",
+      "accent": "#facc15",
+      "subtitle": "Time & space growth compare",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 75,
+      "slug": "data-csv-loader",
+      "file": "data-csv-loader.svg",
+      "name": "CSV / Parquet Loader",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Reads tabular files fast",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 76,
+      "slug": "data-sql-connector",
+      "file": "data-sql-connector.svg",
+      "name": "SQL Ingest Connector",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Pulls warehouse tables",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "sql"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 77,
+      "slug": "data-api-ingestor",
+      "file": "data-api-ingestor.svg",
+      "name": "API Data Ingestor",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Fetches external REST feeds",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 78,
+      "slug": "data-stream-ingestor",
+      "file": "data-stream-ingestor.svg",
+      "name": "Stream Ingestor",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Real-time Kafka event intake",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 79,
+      "slug": "data-schema-validator",
+      "file": "data-schema-validator.svg",
+      "name": "Schema Validator",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Enforces column types & null",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 80,
+      "slug": "data-dedup",
+      "file": "data-dedup.svg",
+      "name": "Deduplicator",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Removes duplicate records",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 81,
+      "slug": "data-imputer",
+      "file": "data-imputer.svg",
+      "name": "Missing Value Imputer",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Mean/median/KNN fill nulls",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 82,
+      "slug": "data-outlier-filter",
+      "file": "data-outlier-filter.svg",
+      "name": "Outlier Filter",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "IQR & z-score clipping",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 83,
+      "slug": "data-standard-scaler",
+      "file": "data-standard-scaler.svg",
+      "name": "Standard Scaler",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Zero mean, unit variance",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 84,
+      "slug": "data-minmax-scaler",
+      "file": "data-minmax-scaler.svg",
+      "name": "Min-Max Normalizer",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Scales features to [0, 1]",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 85,
+      "slug": "data-robust-scaler",
+      "file": "data-robust-scaler.svg",
+      "name": "Robust Scaler",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Median/IQR outlier-safe scale",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 86,
+      "slug": "data-log-transform",
+      "file": "data-log-transform.svg",
+      "name": "Log / Power Transform",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Reduces right skew tails",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 87,
+      "slug": "data-onehot-encoder",
+      "file": "data-onehot-encoder.svg",
+      "name": "One-Hot Encoder",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Binary category indicators",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 88,
+      "slug": "data-target-encoder",
+      "file": "data-target-encoder.svg",
+      "name": "Target Encoder",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Smoothed mean target map",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 89,
+      "slug": "data-binning",
+      "file": "data-binning.svg",
+      "name": "Quantile / Binning",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Buckets continuous values",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 90,
+      "slug": "data-feature-cross",
+      "file": "data-feature-cross.svg",
+      "name": "Feature Crossing",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Polynomial & pair features",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 91,
+      "slug": "data-feature-selector",
+      "file": "data-feature-selector.svg",
+      "name": "Feature Selector",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Mutual info & L1 pruning",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 92,
+      "slug": "data-smote",
+      "file": "data-smote.svg",
+      "name": "SMOTE Balancer",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Oversamples minority class",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 93,
+      "slug": "data-train-val-split",
+      "file": "data-train-val-split.svg",
+      "name": "Train / Val / Test",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Stratified leakage-free split",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 94,
+      "slug": "data-feature-store",
+      "file": "data-feature-store.svg",
+      "name": "Feature Store",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Offline + online serving sync",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 95,
+      "slug": "data-lineage-tracker",
+      "file": "data-lineage-tracker.svg",
+      "name": "Data Lineage",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Tracks dataset transforms",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 96,
+      "slug": "data-quality-gate",
+      "file": "data-quality-gate.svg",
+      "name": "Data Quality Gate",
+      "group": "ai-ml",
+      "category": "data",
+      "categoryLabel": "Data",
+      "mode": "design_only",
+      "accent": "#22d3ee",
+      "subtitle": "Great-expectations rules",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 97,
+      "slug": "ml-linear-reg",
+      "file": "ml-linear-reg.svg",
+      "name": "Linear Regression",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Ordinary least squares fit",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 98,
+      "slug": "ml-ridge-reg",
+      "file": "ml-ridge-reg.svg",
+      "name": "Ridge (L2) Reg",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "L2 weight shrinkage penalty",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 99,
+      "slug": "ml-lasso-reg",
+      "file": "ml-lasso-reg.svg",
+      "name": "Lasso (L1) Reg",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Sparse L1 feature selection",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 100,
+      "slug": "ml-elastic-net",
+      "file": "ml-elastic-net.svg",
+      "name": "Elastic Net",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Combined L1 + L2 penalty",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 101,
+      "slug": "ml-logistic-reg",
+      "file": "ml-logistic-reg.svg",
+      "name": "Logistic Regression",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Sigmoid probability classifier",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 102,
+      "slug": "ml-decision-tree",
+      "file": "ml-decision-tree.svg",
+      "name": "Decision Tree",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Gini/entropy greedy splits",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 103,
+      "slug": "ml-random-forest",
+      "file": "ml-random-forest.svg",
+      "name": "Random Forest",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Bagged tree majority vote",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 104,
+      "slug": "ml-extra-trees",
+      "file": "ml-extra-trees.svg",
+      "name": "Extra Trees",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Randomized split ensemble",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 105,
+      "slug": "ml-xgboost",
+      "file": "ml-xgboost.svg",
+      "name": "XGBoost",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Second-order gradient trees",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 106,
+      "slug": "ml-lightgbm",
+      "file": "ml-lightgbm.svg",
+      "name": "LightGBM",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Leaf-wise fast GBDT engine",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 107,
+      "slug": "ml-catboost",
+      "file": "ml-catboost.svg",
+      "name": "CatBoost",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Ordered target categorical boost",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 108,
+      "slug": "ml-adaboost",
+      "file": "ml-adaboost.svg",
+      "name": "AdaBoost",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Reweights misclassified rows",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 109,
+      "slug": "ml-svm",
+      "file": "ml-svm.svg",
+      "name": "SVM (Kernel)",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Max-margin hyperplane split",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 110,
+      "slug": "ml-knn",
+      "file": "ml-knn.svg",
+      "name": "K-Nearest Neighbors",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Instance distance majority",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 111,
+      "slug": "ml-naive-bayes",
+      "file": "ml-naive-bayes.svg",
+      "name": "Naive Bayes",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Conditional independence prob",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 112,
+      "slug": "ml-kmeans",
+      "file": "ml-kmeans.svg",
+      "name": "K-Means Clustering",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Iterative centroid assignment",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 113,
+      "slug": "ml-dbscan",
+      "file": "ml-dbscan.svg",
+      "name": "DBSCAN Clustering",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Density-based arbitrary shapes",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 114,
+      "slug": "ml-hierarchical",
+      "file": "ml-hierarchical.svg",
+      "name": "Hierarchical Cluster",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Agglomerative dendrogram",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 115,
+      "slug": "ml-gmm",
+      "file": "ml-gmm.svg",
+      "name": "Gaussian Mixture",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Soft EM probability clusters",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 116,
+      "slug": "ml-isolation-forest",
+      "file": "ml-isolation-forest.svg",
+      "name": "Isolation Forest",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Short random path anomalies",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 117,
+      "slug": "ml-one-class-svm",
+      "file": "ml-one-class-svm.svg",
+      "name": "One-Class SVM",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Novelty boundary enclosure",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 118,
+      "slug": "ml-pca",
+      "file": "ml-pca.svg",
+      "name": "PCA Dim Reduction",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Orthogonal variance axes",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 119,
+      "slug": "ml-tsne",
+      "file": "ml-tsne.svg",
+      "name": "t-SNE Projection",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Local neighborhood 2D map",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 120,
+      "slug": "ml-umap",
+      "file": "ml-umap.svg",
+      "name": "UMAP Projection",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Fast manifold 2D/3D layout",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 121,
+      "slug": "ml-collab-filter",
+      "file": "ml-collab-filter.svg",
+      "name": "Collaborative Filter",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Matrix factorization RecSys",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 122,
+      "slug": "ml-recsys-ranker",
+      "file": "ml-recsys-ranker.svg",
+      "name": "RecSys Ranker",
+      "group": "ai-ml",
+      "category": "classical-ml",
+      "categoryLabel": "Classical ML",
+      "mode": "design_only",
+      "accent": "#4ade80",
+      "subtitle": "Two-stage retrieve & rerank",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 123,
+      "slug": "dl-mlp",
+      "file": "dl-mlp.svg",
+      "name": "MLP / Dense Block",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Fully connected linear stack",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 124,
+      "slug": "dl-conv1d",
+      "file": "dl-conv1d.svg",
+      "name": "Conv1D Layer",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "1D temporal/sequence filter",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 125,
+      "slug": "dl-conv2d",
+      "file": "dl-conv2d.svg",
+      "name": "Conv2D Layer",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "2D spatial feature map",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 126,
+      "slug": "dl-depthwise-conv",
+      "file": "dl-depthwise-conv.svg",
+      "name": "Depthwise Sep Conv",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "MobileNet efficient filters",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 127,
+      "slug": "dl-max-pool",
+      "file": "dl-max-pool.svg",
+      "name": "Max Pooling",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Downsamples local maxima",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 128,
+      "slug": "dl-avg-pool",
+      "file": "dl-avg-pool.svg",
+      "name": "Global Avg Pool",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Spatial mean summary vector",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 129,
+      "slug": "dl-batch-norm",
+      "file": "dl-batch-norm.svg",
+      "name": "BatchNorm",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Normalizes mini-batch stats",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 130,
+      "slug": "dl-layer-norm",
+      "file": "dl-layer-norm.svg",
+      "name": "LayerNorm / RMSNorm",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Per-token feature norm",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 131,
+      "slug": "dl-dropout",
+      "file": "dl-dropout.svg",
+      "name": "Dropout Regularizer",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Randomly masks activations",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 132,
+      "slug": "dl-relu-gelu",
+      "file": "dl-relu-gelu.svg",
+      "name": "ReLU / GELU / SiLU",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Non-linear activation curve",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 133,
+      "slug": "dl-softmax",
+      "file": "dl-softmax.svg",
+      "name": "Softmax Head",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Logits to probability sum 1",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 134,
+      "slug": "dl-residual-skip",
+      "file": "dl-residual-skip.svg",
+      "name": "Residual Skip Block",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Identity highway x + F(x)",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 135,
+      "slug": "dl-self-attention",
+      "file": "dl-self-attention.svg",
+      "name": "Self-Attention (QKV)",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Scaled dot-product weights",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 136,
+      "slug": "dl-multihead-attn",
+      "file": "dl-multihead-attn.svg",
+      "name": "Multi-Head Attention",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Parallel subspace heads",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 137,
+      "slug": "dl-cross-attention",
+      "file": "dl-cross-attention.svg",
+      "name": "Cross-Attention",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Encoder-decoder alignment",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 138,
+      "slug": "dl-pos-encoding",
+      "file": "dl-pos-encoding.svg",
+      "name": "Positional / RoPE",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Injects token order phase",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 139,
+      "slug": "dl-transformer-enc",
+      "file": "dl-transformer-enc.svg",
+      "name": "Transformer Encoder",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Bidirectional contextualizer",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 140,
+      "slug": "dl-transformer-dec",
+      "file": "dl-transformer-dec.svg",
+      "name": "Transformer Decoder",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Causal masked next-token",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 141,
+      "slug": "dl-moe-layer",
+      "file": "dl-moe-layer.svg",
+      "name": "Mixture of Experts",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Top-k sparse expert router",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 142,
+      "slug": "dl-rnn-lstm",
+      "file": "dl-rnn-lstm.svg",
+      "name": "LSTM / GRU Cell",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Gated recurrent memory state",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 143,
+      "slug": "dl-vae",
+      "file": "dl-vae.svg",
+      "name": "VAE Autoencoder",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "\u03bc, \u03c3 latent KL distribution",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 144,
+      "slug": "dl-gan-gen",
+      "file": "dl-gan-gen.svg",
+      "name": "GAN Generator",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Synthesizes from noise z",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 145,
+      "slug": "dl-gan-disc",
+      "file": "dl-gan-disc.svg",
+      "name": "GAN Discriminator",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Adversarial real/fake critic",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 146,
+      "slug": "dl-diffusion",
+      "file": "dl-diffusion.svg",
+      "name": "Diffusion (DDPM)",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Iterative reverse denoising",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 147,
+      "slug": "dl-unet",
+      "file": "dl-unet.svg",
+      "name": "U-Net Architecture",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Encoder-decoder skip masks",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 148,
+      "slug": "dl-vit",
+      "file": "dl-vit.svg",
+      "name": "Vision Transformer",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Image patches -> tokens",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 149,
+      "slug": "dl-gnn",
+      "file": "dl-gnn.svg",
+      "name": "GNN Message Pass",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Neighbor feature aggregation",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 150,
+      "slug": "dl-lora",
+      "file": "dl-lora.svg",
+      "name": "LoRA Adapter",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Low-rank fine-tune delta",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 151,
+      "slug": "dl-optimizer",
+      "file": "dl-optimizer.svg",
+      "name": "AdamW Optimizer",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Adaptive momentum + decay",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 152,
+      "slug": "dl-loss-fn",
+      "file": "dl-loss-fn.svg",
+      "name": "Loss Function",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "CE / MSE / Contrastive loss",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 153,
+      "slug": "dl-backprop",
+      "file": "dl-backprop.svg",
+      "name": "Backprop Engine",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Reverse-mode autodiff DAG",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 154,
+      "slug": "dl-eval-roc",
+      "file": "dl-eval-roc.svg",
+      "name": "Eval / ROC-AUC",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "TPR vs FPR threshold curve",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 155,
+      "slug": "dl-confusion-mtx",
+      "file": "dl-confusion-mtx.svg",
+      "name": "Confusion Matrix",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "TP/FP/FN/TN error grid",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 156,
+      "slug": "dl-shap-explain",
+      "file": "dl-shap-explain.svg",
+      "name": "SHAP / LIME XAI",
+      "group": "ai-ml",
+      "category": "deep-learning",
+      "categoryLabel": "Deep Learning",
+      "mode": "design_only",
+      "accent": "#c084fc",
+      "subtitle": "Feature attribution weights",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 157,
+      "slug": "ai-doc-loader",
+      "file": "ai-doc-loader.svg",
+      "name": "Document Loader",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Parses PDF, MD & HTML",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 158,
+      "slug": "ai-text-chunker",
+      "file": "ai-text-chunker.svg",
+      "name": "Text Chunker",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Recursive overlap splitting",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 159,
+      "slug": "ai-semantic-chunker",
+      "file": "ai-semantic-chunker.svg",
+      "name": "Semantic Chunker",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Splits at topic shifts",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 160,
+      "slug": "ai-embedding-api",
+      "file": "ai-embedding-api.svg",
+      "name": "Embedding Model",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Text to dense float vector",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "embedding"
+          }
+        ]
+      }
+    },
+    {
+      "index": 161,
+      "slug": "ai-pgvector-store",
+      "file": "ai-pgvector-store.svg",
+      "name": "pgvector Store",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "HNSW cosine vector DB",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "embedding"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 162,
+      "slug": "ai-hybrid-search",
+      "file": "ai-hybrid-search.svg",
+      "name": "Hybrid BM25+Vector",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Sparse + dense RRF fusion",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 163,
+      "slug": "ai-reranker",
+      "file": "ai-reranker.svg",
+      "name": "Cross-Enc Reranker",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Precision top-k reordering",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 164,
+      "slug": "ai-query-rewrite",
+      "file": "ai-query-rewrite.svg",
+      "name": "Query Rewriter",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Expands & clarifies prompts",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 165,
+      "slug": "ai-hyde",
+      "file": "ai-hyde.svg",
+      "name": "HyDE Retriever",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Hypothetical doc embedding",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "embedding"
+          }
+        ]
+      }
+    },
+    {
+      "index": 166,
+      "slug": "ai-prompt-template",
+      "file": "ai-prompt-template.svg",
+      "name": "Prompt Template",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Parameterized system prompt",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 167,
+      "slug": "ai-few-shot",
+      "file": "ai-few-shot.svg",
+      "name": "Few-Shot Selector",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Injects relevant examples",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 168,
+      "slug": "ai-llm-call",
+      "file": "ai-llm-call.svg",
+      "name": "External LLM Call",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "OpenAI / OpenRouter stream",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 169,
+      "slug": "ai-structured-out",
+      "file": "ai-structured-out.svg",
+      "name": "Structured Output",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Zod/JSON schema enforcement",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 170,
+      "slug": "ai-citation-ground",
+      "file": "ai-citation-ground.svg",
+      "name": "Citation Grounder",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Maps claims to source IDs",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 171,
+      "slug": "ai-langgraph-state",
+      "file": "ai-langgraph-state.svg",
+      "name": "LangGraph State",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Typed cyclic graph state",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 172,
+      "slug": "ai-hitl-interrupt",
+      "file": "ai-hitl-interrupt.svg",
+      "name": "HITL Interrupt",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Pauses for human approval",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 173,
+      "slug": "ai-checkpointer",
+      "file": "ai-checkpointer.svg",
+      "name": "Postgres Checkpoint",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Durable thread save/resume",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 174,
+      "slug": "ai-react-agent",
+      "file": "ai-react-agent.svg",
+      "name": "ReAct Agent Loop",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Thought \u2192 Act \u2192 Observe",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 175,
+      "slug": "ai-tool-caller",
+      "file": "ai-tool-caller.svg",
+      "name": "Tool Caller",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Dispatches typed JSON tools",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 176,
+      "slug": "ai-mcp-connector",
+      "file": "ai-mcp-connector.svg",
+      "name": "MCP Tool Bridge",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Connects external MCP APIs",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 177,
+      "slug": "ai-multi-agent-sup",
+      "file": "ai-multi-agent-sup.svg",
+      "name": "Supervisor Agent",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Routes tasks to sub-agents",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 178,
+      "slug": "ai-memory-buffer",
+      "file": "ai-memory-buffer.svg",
+      "name": "Short-Term Memory",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Rolling conversation window",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 179,
+      "slug": "ai-episodic-mem",
+      "file": "ai-episodic-mem.svg",
+      "name": "Long-Term Memory",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Persistent user fact recall",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "embedding"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 180,
+      "slug": "ai-prompt-inject",
+      "file": "ai-prompt-inject.svg",
+      "name": "Injection Guard",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Blocks jailbreaks & leaks",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 181,
+      "slug": "ai-pii-redactor",
+      "file": "ai-pii-redactor.svg",
+      "name": "PII Redactor",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Masks emails, keys & SSNs",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 182,
+      "slug": "ai-toxicity-filter",
+      "file": "ai-toxicity-filter.svg",
+      "name": "Safety Classifier",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Policy & harmful filter",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 183,
+      "slug": "ai-secret-scanner",
+      "file": "ai-secret-scanner.svg",
+      "name": "Secret Leak Guard",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Strips tokens from prompts",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 184,
+      "slug": "ai-hallucination-eval",
+      "file": "ai-hallucination-eval.svg",
+      "name": "Faithfulness Eval",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Checks context grounding",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 185,
+      "slug": "ai-ragas-eval",
+      "file": "ai-ragas-eval.svg",
+      "name": "RAGAS Evaluator",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Recall, precision & relevance",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 186,
+      "slug": "ai-semantic-cache",
+      "file": "ai-semantic-cache.svg",
+      "name": "Semantic Cache",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Caches near-duplicate prompts",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "embedding"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 187,
+      "slug": "ai-token-budget",
+      "file": "ai-token-budget.svg",
+      "name": "Token Budgeter",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Caps context & cost per call",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 188,
+      "slug": "ai-code-prompt-gen",
+      "file": "ai-code-prompt-gen.svg",
+      "name": "Code-Prompt Export",
+      "group": "ai-ml",
+      "category": "genai",
+      "categoryLabel": "GenAI / RAG",
+      "mode": "design_only",
+      "accent": "#f472b6",
+      "subtitle": "Graph \u2192 FastAPI/TS brief",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 189,
+      "slug": "cv-image-loader",
+      "file": "cv-image-loader.svg",
+      "name": "Image RGB Input",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Loads H\u00d7W\u00d73 pixel tensor",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 190,
+      "slug": "cv-resize-crop",
+      "file": "cv-resize-crop.svg",
+      "name": "Resize / CenterCrop",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Uniform spatial resolution",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 191,
+      "slug": "cv-augment",
+      "file": "cv-augment.svg",
+      "name": "Data Augmentation",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Flip, jitter, rotate & mixup",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 192,
+      "slug": "cv-sobel-edge",
+      "file": "cv-sobel-edge.svg",
+      "name": "Edge / Sobel Filter",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Gradient contour extractor",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 193,
+      "slug": "cv-color-space",
+      "file": "cv-color-space.svg",
+      "name": "HSV / Grayscale",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Color channel conversion",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 194,
+      "slug": "cv-classifier",
+      "file": "cv-classifier.svg",
+      "name": "Image Classifier",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Top-k visual label probs",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 195,
+      "slug": "cv-object-detect",
+      "file": "cv-object-detect.svg",
+      "name": "Object Detection",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "YOLO/DETR bounding boxes",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 196,
+      "slug": "cv-nms",
+      "file": "cv-nms.svg",
+      "name": "Non-Max Suppress",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Prunes overlapping boxes",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 197,
+      "slug": "cv-semantic-seg",
+      "file": "cv-semantic-seg.svg",
+      "name": "Semantic Segment",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Per-pixel class mask map",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 198,
+      "slug": "cv-instance-seg",
+      "file": "cv-instance-seg.svg",
+      "name": "Instance Segment",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Individual object masks",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 199,
+      "slug": "cv-ocr",
+      "file": "cv-ocr.svg",
+      "name": "OCR Text Extract",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Image text box reader",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 200,
+      "slug": "cv-pose-keypoint",
+      "file": "cv-pose-keypoint.svg",
+      "name": "Pose / Keypoints",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Skeleton joint landmarks",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 201,
+      "slug": "cv-face-embed",
+      "file": "cv-face-embed.svg",
+      "name": "Face Embedding",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Identity cosine descriptor",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "embedding"
+          }
+        ]
+      }
+    },
+    {
+      "index": 202,
+      "slug": "cv-optical-flow",
+      "file": "cv-optical-flow.svg",
+      "name": "Optical Flow",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Pixel motion vector field",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 203,
+      "slug": "cv-depth-map",
+      "file": "cv-depth-map.svg",
+      "name": "Depth Estimation",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Monocular distance plane",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 204,
+      "slug": "cv-super-res",
+      "file": "cv-super-res.svg",
+      "name": "Super Resolution",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "4x crisp image upscaling",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 205,
+      "slug": "cv-video-frames",
+      "file": "cv-video-frames.svg",
+      "name": "Video Frame Stack",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Temporal frame sampling",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "image"
+          }
+        ]
+      }
+    },
+    {
+      "index": 206,
+      "slug": "cv-vlm-caption",
+      "file": "cv-vlm-caption.svg",
+      "name": "VLM Image Caption",
+      "group": "ai-ml",
+      "category": "cv",
+      "categoryLabel": "Vision",
+      "mode": "design_only",
+      "accent": "#fb923c",
+      "subtitle": "Vision-language reasoning",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "image"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 207,
+      "slug": "nlp-text-clean",
+      "file": "nlp-text-clean.svg",
+      "name": "Text Normalizer",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Unicode, case & regex clean",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 208,
+      "slug": "nlp-tokenizer",
+      "file": "nlp-tokenizer.svg",
+      "name": "BPE Tokenizer",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Subword token ID sequence",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 209,
+      "slug": "nlp-word-embed",
+      "file": "nlp-word-embed.svg",
+      "name": "Word Embeddings",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Word2Vec / GloVe space",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "embedding"
+          }
+        ]
+      }
+    },
+    {
+      "index": 210,
+      "slug": "nlp-tfidf",
+      "file": "nlp-tfidf.svg",
+      "name": "TF-IDF Vectorizer",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Weighted sparse term matrix",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 211,
+      "slug": "nlp-bm25",
+      "file": "nlp-bm25.svg",
+      "name": "BM25 Keyword Rank",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Probabilistic text scorer",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 212,
+      "slug": "nlp-ner",
+      "file": "nlp-ner.svg",
+      "name": "NER Extractor",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Person/org/date tagger",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 213,
+      "slug": "nlp-pos-tagger",
+      "file": "nlp-pos-tagger.svg",
+      "name": "POS Tagger",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Grammatical role labeling",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 214,
+      "slug": "nlp-sentiment",
+      "file": "nlp-sentiment.svg",
+      "name": "Sentiment Analyzer",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Polarity & emotion score",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 215,
+      "slug": "nlp-translate",
+      "file": "nlp-translate.svg",
+      "name": "Machine Translate",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Seq2Seq cross-language",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 216,
+      "slug": "nlp-summarize",
+      "file": "nlp-summarize.svg",
+      "name": "Text Summarizer",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Compresses long context",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 217,
+      "slug": "nlp-qa-span",
+      "file": "nlp-qa-span.svg",
+      "name": "Extractive QA",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Highlights exact answer span",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 218,
+      "slug": "nlp-topic-model",
+      "file": "nlp-topic-model.svg",
+      "name": "Topic Modeling",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "LDA / BERTopic clusters",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 219,
+      "slug": "nlp-asr",
+      "file": "nlp-asr.svg",
+      "name": "Speech-to-Text (ASR)",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Audio waveform transcript",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "audio"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "text"
+          }
+        ]
+      }
+    },
+    {
+      "index": 220,
+      "slug": "nlp-tts",
+      "file": "nlp-tts.svg",
+      "name": "Text-to-Speech (TTS)",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Neural voice synthesis",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "audio"
+          }
+        ]
+      }
+    },
+    {
+      "index": 221,
+      "slug": "nlp-diarization",
+      "file": "nlp-diarization.svg",
+      "name": "Speaker Diarize",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Separates who spoke when",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "audio"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 222,
+      "slug": "nlp-spectrogram",
+      "file": "nlp-spectrogram.svg",
+      "name": "Mel Spectrogram",
+      "group": "ai-ml",
+      "category": "nlp",
+      "categoryLabel": "NLP / Speech",
+      "mode": "design_only",
+      "accent": "#60a5fa",
+      "subtitle": "Time-frequency STFT map",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "audio"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 223,
+      "slug": "ts-lag-window",
+      "file": "ts-lag-window.svg",
+      "name": "Lag / Rolling Win",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Sliding temporal aggregates",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 224,
+      "slug": "ts-decompose",
+      "file": "ts-decompose.svg",
+      "name": "Seasonal Decomp",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Trend + seasonal + residual",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 225,
+      "slug": "ts-arima",
+      "file": "ts-arima.svg",
+      "name": "ARIMA / Prophet",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Statistical forecast engine",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 226,
+      "slug": "ts-forecast-cone",
+      "file": "ts-forecast-cone.svg",
+      "name": "Forecast Horizon",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Confidence interval bands",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 227,
+      "slug": "ts-anomaly-band",
+      "file": "ts-anomaly-band.svg",
+      "name": "Anomaly Envelope",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Flags spikes outside band",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 228,
+      "slug": "rl-env",
+      "file": "rl-env.svg",
+      "name": "RL Environment",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Emits state s & reward r",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 229,
+      "slug": "rl-policy-net",
+      "file": "rl-policy-net.svg",
+      "name": "Policy Network",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "State to action distribution",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tensor"
+          }
+        ]
+      }
+    },
+    {
+      "index": 230,
+      "slug": "rl-q-table",
+      "file": "rl-q-table.svg",
+      "name": "Q-Value / Critic",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Expected future return grid",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 231,
+      "slug": "rl-replay-buf",
+      "file": "rl-replay-buf.svg",
+      "name": "Replay Buffer",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Experience tuple sampler",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 232,
+      "slug": "rl-ppo-trainer",
+      "file": "rl-ppo-trainer.svg",
+      "name": "PPO / RLHF Loop",
+      "group": "ai-ml",
+      "category": "ts-rl",
+      "categoryLabel": "TS / RL",
+      "mode": "design_only",
+      "accent": "#fbbf24",
+      "subtitle": "Clipped actor-critic update",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 233,
+      "slug": "ops-exp-tracker",
+      "file": "ops-exp-tracker.svg",
+      "name": "Experiment Track",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "Logs runs, params & curves",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 234,
+      "slug": "ops-model-registry",
+      "file": "ops-model-registry.svg",
+      "name": "Model Registry",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "Stages dev \u2192 prod artifacts",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "binary"
+          }
+        ]
+      }
+    },
+    {
+      "index": 235,
+      "slug": "ops-onnx-quant",
+      "file": "ops-onnx-quant.svg",
+      "name": "ONNX / Quantize",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "FP32 \u2192 INT8 shrinking",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "binary"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "binary"
+          }
+        ]
+      }
+    },
+    {
+      "index": 236,
+      "slug": "ops-model-server",
+      "file": "ops-model-server.svg",
+      "name": "Inference Server",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "Batched GPU/CPU serving",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tensor"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "json"
+          }
+        ]
+      }
+    },
+    {
+      "index": 237,
+      "slug": "ops-canary-split",
+      "file": "ops-canary-split.svg",
+      "name": "Canary / Shadow",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "Gradual 5%\u2192100% rollout",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "http"
+          }
+        ]
+      }
+    },
+    {
+      "index": 238,
+      "slug": "ops-ab-test",
+      "file": "ops-ab-test.svg",
+      "name": "A/B Experiment",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "Statistical conversion test",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "http"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 239,
+      "slug": "ops-drift-monitor",
+      "file": "ops-drift-monitor.svg",
+      "name": "Drift Monitor",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "KS / PSI distribution shift",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "tabular"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 240,
+      "slug": "ops-auto-retrain",
+      "file": "ops-auto-retrain.svg",
+      "name": "Retrain Trigger",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "Loops drift back to train",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "event"
+          }
+        ]
+      }
+    },
+    {
+      "index": 241,
+      "slug": "ops-cost-latency",
+      "file": "ops-cost-latency.svg",
+      "name": "Cost / Latency Mon",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "$/1k tokens & p99 tracking",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "event"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "tabular"
+          }
+        ]
+      }
+    },
+    {
+      "index": 242,
+      "slug": "ops-cicd-ml",
+      "file": "ops-cicd-ml.svg",
+      "name": "ML CI/CD Gate",
+      "group": "ai-ml",
+      "category": "mlops",
+      "categoryLabel": "MLOps",
+      "mode": "design_only",
+      "accent": "#2dd4bf",
+      "subtitle": "Auto eval before promote",
+      "viewBox": "0 0 240 160",
+      "handles": {
+        "target": [
+          9,
+          76
+        ],
+        "source": [
+          231,
+          76
+        ]
+      },
+      "ports": {
+        "inputs": [
+          {
+            "id": "in",
+            "dataType": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out",
+            "dataType": "binary"
+          }
+        ]
+      }
+    }
+  ]
+}
