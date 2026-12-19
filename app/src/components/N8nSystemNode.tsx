@@ -172,7 +172,7 @@ export const N8nNodeCard: React.FC<N8nNodeCardProps> = ({
     <div className={`w-full flex flex-col items-center select-none ${isOff ? 'opacity-65' : ''}`}>
       {/* Iconic n8n White Rounded-Square Tile */}
       <div
-        className={`relative bg-white rounded-2xl border-[1.5px] flex items-center justify-center transition-all ${
+        className={`relative bg-rock-925 rounded-2xl border-[1.5px] flex items-center justify-center transition-all ${
           compact ? 'w-[76px] h-[76px]' : 'w-[88px] h-[88px]'
         } ${
           selected
@@ -185,7 +185,7 @@ export const N8nNodeCard: React.FC<N8nNodeCardProps> = ({
       >
         {/* Subtle left n8n input connector nub */}
         <span
-          className="absolute -left-[5px] top-1/2 -translate-y-1/2 w-2.5 h-3.5 rounded-sm bg-neutral-400 border border-white"
+          className="absolute -left-[5px] top-1/2 -translate-y-1/2 w-2.5 h-3.5 rounded-sm bg-neutral-400 dark:bg-neutral-500 border border-white dark:border-neutral-800"
           aria-hidden
         />
 
@@ -199,7 +199,7 @@ export const N8nNodeCard: React.FC<N8nNodeCardProps> = ({
         />
 
         {/* n8n Corner Execution Status Badge */}
-        <span className="absolute bottom-1.5 right-1.5 flex items-center justify-center bg-white rounded-full">
+        <span className="absolute bottom-1.5 right-1.5 flex items-center justify-center bg-rock-925 rounded-full">
           {state === 'active' && (
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
           )}
@@ -214,11 +214,11 @@ export const N8nNodeCard: React.FC<N8nNodeCardProps> = ({
 
       {/* n8n Signature External Label Below Tile */}
       <div className="mt-2 px-1 text-center w-full max-w-[144px]">
-        <div className="text-[12px] font-semibold text-neutral-800 leading-tight line-clamp-2">
+        <div className="text-[12px] font-semibold text-rock-50 leading-tight line-clamp-2">
           {meta.name}
         </div>
         {!compact && (
-          <div className="mt-0.5 text-[10px] text-neutral-500 truncate font-medium">
+          <div className="mt-0.5 text-[10px] text-rock-400 truncate font-medium">
             {meta.mode === 'executable' ? 'SIM' : 'DESIGN'}
             {meta.inPort && meta.outPort ? ` · ${meta.inPort} → ${meta.outPort}` : ''}
           </div>

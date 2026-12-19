@@ -193,7 +193,7 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
           <button
             type="button"
             onClick={() => onDeleteConnection(selectedConnection.id)}
-            className="flex-1 rounded-md bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 py-1.5 text-red-300 flex items-center justify-center gap-1.5 transition"
+            className="flex-1 rounded-md bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 py-1.5 text-[#b91c1c] dark:text-[#fca5a5] font-medium flex items-center justify-center gap-1.5 transition"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Delete</span>
@@ -257,7 +257,7 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
             <span
               className={`px-1.5 py-0.5 rounded font-bold uppercase ${
                 selectedObject.nodeMode === 'executable'
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
+                  ? 'bg-emerald-500/15 text-[#15803d] dark:text-[#4ade80] border border-emerald-600/35'
                   : 'bg-rock-800 text-rock-300 border border-rock-700'
               }`}
             >
@@ -272,10 +272,10 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
               const cur = selectedObject.runtimeState ?? 'active';
               const activeCls =
                 st === 'active'
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                  ? 'bg-emerald-500/20 border-emerald-600 text-[#15803d] dark:text-[#4ade80]'
                   : st === 'off'
                   ? 'bg-rock-750 border-rock-500 text-rock-100'
-                  : 'bg-red-500/20 border-red-400 text-red-200';
+                  : 'bg-red-500/15 border-red-500 text-[#b91c1c] dark:text-[#fca5a5]';
               return (
                 <button
                   key={st}
@@ -318,10 +318,10 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
                     <div
                       className={`font-mono font-bold ${
                         m.status === 'err'
-                          ? 'text-red-400'
+                          ? 'text-[#b91c1c] dark:text-[#f87171]'
                           : m.status === 'warn'
-                          ? 'text-amber-300'
-                          : 'text-emerald-300'
+                          ? 'text-[#b45309] dark:text-[#fcd34d]'
+                          : 'text-[#15803d] dark:text-[#4ade80]'
                       }`}
                     >
                       {m.value}
@@ -449,7 +449,7 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
             <button
               type="button"
               onClick={() => onDeleteObject(selectedObject.id)}
-              className="w-full rounded-md bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 py-1.5 text-red-300 flex items-center justify-center gap-1.5 transition"
+              className="w-full rounded-md bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 py-1.5 text-[#b91c1c] dark:text-[#fca5a5] font-medium flex items-center justify-center gap-1.5 transition"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete model object</span>

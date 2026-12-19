@@ -8,11 +8,13 @@ import {
   Maximize2,
   Minimize2,
   Minus,
+  Moon,
   PenTool,
   Plus,
   Redo2,
   Square,
   StickyNote,
+  Sun,
   Trash2,
   Type,
   Undo2,
@@ -162,6 +164,13 @@ export const WhiteboardNoteDrawer: React.FC<WhiteboardNoteDrawerProps> = ({
   const surfaceRef = useRef<HTMLDivElement>(null);
 
   const [expanded, setExpanded] = useState(false);
+  const [boardDark, setBoardDark] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sds-whiteboard-theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
   const [tool, setTool] = useState<BoardTool>('pen');
   const [color, setColor] = useState<string>(COLORS[0]);
   const [size, setSize] = useState<number>(SIZES[1]);
@@ -198,6 +207,14 @@ export const WhiteboardNoteDrawer: React.FC<WhiteboardNoteDrawerProps> = ({
       // ignore quota
     }
   }, [data]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sds-whiteboard-theme', boardDark ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+  }, [boardDark]);
 
   const commit = (next: BoardSnapshot) => {
     setUndoStack((u) => [...u.slice(-24), data]);
@@ -301,10 +318,10 @@ export const WhiteboardNoteDrawer: React.FC<WhiteboardNoteDrawerProps> = ({
         type="button"
         data-testid="note-edge-tab"
         onClick={onOpen}
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-40 py-3 px-2 rounded-l-xl bg-white hover:bg-neutral-50 border border-r-0 border-neutral-300 shadow-[0_4px_16px_rgba(0,0,0,0.08)] flex flex-col items-center gap-1.5 text-neutral-700 hover:text-neutral-950 transition group"
+        className="fixed right-0 top-1/2 -translate-y-1/2 z-40 py-3 px-2 rounded-l-xl bg-rock-925 hover:bg-rock-800 border border-r-0 border-rock-600 shadow-[0_4px_16px_rgba(0,0,0,0.12)] flex flex-col items-center gap-1.5 text-rock-200 hover:text-rock-0 transition group"
         title="Open Whiteboard Note Board"
       >
-        <PenTool className="w-4 h-4 text-neutral-700 group-hover:scale-110 transition-transform" />
+        <PenTool className="w-4 h-4 text-rock-200 group-hover:scale-110 transition-transform" />
         <span
           className="text-[11px] font-semibold tracking-wide"
           style={{ writingMode: 'vertical-rl' }}
@@ -421,13 +438,20 @@ export const WhiteboardNoteDrawer: React.FC<WhiteboardNoteDrawerProps> = ({
           tool === 'text' ? 'cursor-text' : tool === 'sticky' ? 'cursor-copy' : 'cursor-crosshair'
         }`}
         style={{
-          backgroundColor: '#f8f9fa',
-          backgroundImage: `
-            linear-gradient(to right, rgba(0,0,0,0.045) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(0,0,0,0.045) 1px, transparent 1px),
-            linear-gradient(to right, rgba(0,0,0,0.085) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(0,0,0,0.085) 1px, transparent 1px)
-          `,
+          backgroundColor: boardDark ? '#18181b' : '#f8f9fa',
+          backgroundImage: boardDark
+            ? `
+              linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px),
+              linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)
+            `
+            : `
+              linear-gradient(to right, rgba(0,0,0,0.045) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(0,0,0,0.045) 1px, transparent 1px),
+              linear-gradient(to right, rgba(0,0,0,0.085) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(0,0,0,0.085) 1px, transparent 1px)
+            `,
           backgroundSize: `${24 * boardZoom}px ${24 * boardZoom}px, ${24 * boardZoom}px ${24 * boardZoom}px, ${120 * boardZoom}px ${120 * boardZoom}px, ${120 * boardZoom}px ${120 * boardZoom}px`,
         }}
       >
@@ -528,17 +552,29 @@ export const WhiteboardNoteDrawer: React.FC<WhiteboardNoteDrawerProps> = ({
         {/* Top-Left Miro-style Whiteboard Header Pill */}
         <div
           data-board-ui="true"
-          className="absolute left-3 top-3 z-20 h-10 px-3 rounded-xl bg-white border border-neutral-200 shadow-sm flex items-center gap-2.5"
+          className={`absolute left-3 top-3 z-20 h-10 px-3 rounded-xl border shadow-sm flex items-center gap-2.5 ${
+            boardDark
+              ? 'bg-zinc-800 border-zinc-700 text-zinc-100'
+              : 'bg-white border-neutral-200 text-neutral-900'
+          }`}
         >
           <div className="leading-tight">
-            <div className="text-xs font-bold text-neutral-900">Whiteboard</div>
-            <div className="text-[9px] text-neutral-400 -mt-0.5">System Design Notes</div>
+            <div className={`text-xs font-bold ${boardDark ? 'text-zinc-100' : 'text-neutral-900'}`}>
+              Whiteboard
+            </div>
+            <div className={`text-[9px] -mt-0.5 ${boardDark ? 'text-zinc-400' : 'text-neutral-400'}`}>
+              System Design Notes
+            </div>
           </div>
-          <div className="h-5 border-r border-neutral-200" />
+          <div className={`h-5 border-r ${boardDark ? 'border-zinc-700' : 'border-neutral-200'}`} />
           <button
             type="button"
             onClick={handleExportPng}
-            className="h-7 w-7 rounded-lg hover:bg-neutral-100 flex items-center justify-center text-neutral-600 hover:text-neutral-900 transition"
+            className={`h-7 w-7 rounded-lg flex items-center justify-center transition ${
+              boardDark
+                ? 'hover:bg-zinc-700 text-zinc-300 hover:text-white'
+                : 'hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900'
+            }`}
             title="Download board as PNG"
           >
             <Download className="w-4 h-4" />
@@ -548,15 +584,35 @@ export const WhiteboardNoteDrawer: React.FC<WhiteboardNoteDrawerProps> = ({
         {/* Top-Right Compact Controls Pill */}
         <div
           data-board-ui="true"
-          className="absolute right-3 top-3 z-20 h-10 px-2 rounded-xl bg-white border border-neutral-200 shadow-sm flex items-center gap-1"
+          className={`absolute right-3 top-3 z-20 h-10 px-2 rounded-xl border shadow-sm flex items-center gap-1 ${
+            boardDark ? 'bg-zinc-800 border-zinc-700' : 'bg-white border-neutral-200'
+          }`}
         >
+          <button
+            type="button"
+            data-testid="whiteboard-theme-toggle"
+            onClick={() => setBoardDark((v) => !v)}
+            className={`h-7 w-7 rounded-lg flex items-center justify-center transition ${
+              boardDark
+                ? 'hover:bg-zinc-700 text-[#e1ff00]'
+                : 'hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900'
+            }`}
+            title={boardDark ? 'Whiteboard Light Mode' : 'Whiteboard Dark Mode'}
+          >
+            {boardDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          </button>
+
           <button
             type="button"
             onClick={() => {
               if (data.elements.length === 0 && data.stickies.length === 0 && data.texts.length === 0) return;
               commit({ elements: [], stickies: [], texts: [] });
             }}
-            className="h-7 px-2 rounded-lg hover:bg-red-50 text-neutral-500 hover:text-red-600 text-[11px] font-medium flex items-center gap-1 transition"
+            className={`h-7 px-2 rounded-lg text-[11px] font-medium flex items-center gap-1 transition ${
+              boardDark
+                ? 'hover:bg-red-500/20 text-zinc-300 hover:text-red-400'
+                : 'hover:bg-red-50 text-neutral-500 hover:text-red-600'
+            }`}
             title="Clear board"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -566,18 +622,26 @@ export const WhiteboardNoteDrawer: React.FC<WhiteboardNoteDrawerProps> = ({
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="h-7 w-7 rounded-lg hover:bg-neutral-100 flex items-center justify-center text-neutral-600 hover:text-neutral-900 transition"
+            className={`h-7 w-7 rounded-lg flex items-center justify-center transition ${
+              boardDark
+                ? 'hover:bg-zinc-700 text-zinc-300 hover:text-white'
+                : 'hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900'
+            }`}
             title={expanded ? 'Restore half-screen' : 'Expand full width'}
           >
             {expanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
 
-          <div className="h-5 border-r border-neutral-200 mx-0.5" />
+          <div className={`h-5 border-r mx-0.5 ${boardDark ? 'border-zinc-700' : 'border-neutral-200'}`} />
 
           <button
             type="button"
             onClick={onClose}
-            className="h-7 px-2.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white text-[11px] font-semibold flex items-center gap-1 transition"
+            className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${
+              boardDark
+                ? 'bg-zinc-100 hover:bg-white text-zinc-900'
+                : 'bg-neutral-900 hover:bg-neutral-800 text-white'
+            }`}
             title="Close Note Board"
           >
             <X className="w-3.5 h-3.5" />

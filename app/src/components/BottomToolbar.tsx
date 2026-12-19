@@ -55,7 +55,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             type="button"
             data-testid="editor-toolbar-library"
             onClick={onToggleLibrary}
-            className="h-10 w-10 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
+            className="h-10 w-10 rounded-lg bg-rock-925 hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
             title="Open Nodes Panel (242 SVGs)"
           >
             <Plus className="w-5 h-5" />
@@ -64,7 +64,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           <button
             type="button"
             onClick={onOpenPrompt}
-            className="h-10 w-10 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-n8n-400 flex items-center justify-center shadow-sm transition"
+            className="h-10 w-10 rounded-lg bg-rock-925 hover:bg-rock-800 border border-rock-600 text-n8n-400 flex items-center justify-center shadow-sm transition"
             title="Prompt AI to add node"
           >
             <Sparkles className="w-4 h-4" />
@@ -77,7 +77,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             className={`h-10 w-10 rounded-lg border flex items-center justify-center shadow-lg transition ${
               commentMode
                 ? 'bg-n8n-400/20 border-n8n-400 text-n8n-300'
-                : 'bg-white hover:bg-rock-800 border-rock-600 text-rock-200'
+                : 'bg-rock-925 hover:bg-rock-800 border-rock-600 text-rock-200'
             }`}
             title="Add sticky note / comment"
           >
@@ -95,7 +95,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           type="button"
           data-testid="diagram-zoom-reset"
           onClick={onZoomReset}
-          className="h-9 w-9 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
+          className="h-9 w-9 rounded-lg bg-rock-925 hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
           title="Zoom to fit & center"
         >
           <Maximize2 className="w-4 h-4" />
@@ -105,7 +105,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           type="button"
           data-testid="diagram-zoom-in"
           onClick={onZoomIn}
-          className="h-9 w-9 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
+          className="h-9 w-9 rounded-lg bg-rock-925 hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
           title="Zoom in"
         >
           <Plus className="w-4 h-4" />
@@ -122,7 +122,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           type="button"
           data-testid="diagram-zoom-out"
           onClick={onZoomOut}
-          className="h-9 w-9 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
+          className="h-9 w-9 rounded-lg bg-rock-925 hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
           title="Zoom out"
         >
           <Minus className="w-4 h-4" />
@@ -139,7 +139,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             type="button"
             data-testid="editor-toolbar-add"
             onClick={() => setAddOpen((v) => !v)}
-            className="h-10 px-3.5 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-100 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
+            className="h-10 px-3.5 rounded-lg bg-rock-925 hover:bg-rock-800 border border-rock-600 text-rock-100 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
           >
             <Plus className="w-4 h-4" />
             <span>Add object</span>
@@ -206,7 +206,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           className={`h-10 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border shadow-lg transition ${
             libraryOpen
               ? 'bg-n8n-400/15 border-n8n-400 text-n8n-300'
-              : 'bg-white hover:bg-rock-800 border-rock-600 text-rock-100'
+              : 'bg-rock-925 hover:bg-rock-800 border-rock-600 text-rock-100'
           }`}
           title="Toggle 242 SVG Nodes Panel"
         >

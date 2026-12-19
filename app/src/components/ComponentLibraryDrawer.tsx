@@ -74,7 +74,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
             What happens next?
           </div>
           <div className="text-[11px] text-rock-400 mt-0.5">
-            {nodes.length || 242} system design & AI nodes · {svgNodeCount} placed
+            {nodes.length || 242} nodes · Drag or click to add ({svgNodeCount} placed)
           </div>
         </div>
         <button
@@ -150,21 +150,21 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
           <button
             type="button"
             onClick={() => onSetAllStates('active')}
-            className="flex-1 h-7 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 text-emerald-300 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
+            className="flex-1 h-7 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-600/35 text-[#15803d] dark:text-[#4ade80] text-[10px] font-semibold flex items-center justify-center gap-1 transition"
           >
             <Play className="w-3 h-3" /> Active
           </button>
           <button
             type="button"
             onClick={() => onSetAllStates('off')}
-            className="flex-1 h-7 rounded-md bg-white hover:bg-rock-800 border border-rock-700 text-rock-300 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
+            className="flex-1 h-7 rounded-md bg-rock-925 hover:bg-rock-800 border border-rock-700 text-rock-300 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
           >
             <Pause className="w-3 h-3" /> Pause Off
           </button>
           <button
             type="button"
             onClick={() => onSetAllStates('error')}
-            className="flex-1 h-7 rounded-md bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-600 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
+            className="flex-1 h-7 rounded-md bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-[#b91c1c] dark:text-[#fca5a5] text-[10px] font-semibold flex items-center justify-center gap-1 transition"
           >
             <TriangleAlert className="w-3 h-3" /> Error
           </button>
@@ -187,13 +187,26 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
         )}
 
         {filtered.map((n) => (
-          <button
+          <div
             key={n.slug}
-            type="button"
+            role="button"
+            tabIndex={0}
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.setData('application/x-sds-svg-node', JSON.stringify(n));
+              e.dataTransfer.setData('text/plain', n.slug);
+              e.dataTransfer.effectAllowed = 'copy';
+            }}
             onClick={() => onAddNode(n)}
-            className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left bg-white hover:bg-rock-950 transition-colors group"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onAddNode(n);
+              }
+            }}
+            className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left bg-rock-925 hover:bg-rock-950 transition-colors group cursor-grab active:cursor-grabbing select-none"
             style={{ contentVisibility: 'auto', containIntrinsicSize: '340px 58px' }}
-            title={`${n.name} (${n.mode}) — click to add`}
+            title={`${n.name} (${n.mode}) — drag onto canvas or click to add`}
           >
             <N8nNodeIcon
               size="sm"
@@ -216,7 +229,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
                 <span
                   className={`text-[8.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                     n.mode === 'executable'
-                      ? 'bg-emerald-500/10 text-emerald-300'
+                      ? 'bg-emerald-500/15 text-[#15803d] dark:text-[#4ade80]'
                       : 'bg-rock-800 text-rock-400'
                   }`}
                 >
@@ -229,7 +242,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
             </div>
 
             <ChevronRight className="w-4 h-4 text-rock-500 group-hover:text-n8n-400 shrink-0 transition-transform group-hover:translate-x-0.5" />
-          </button>
+          </div>
         ))}
 
         {nodes.length > 0 && filtered.length === 0 && (

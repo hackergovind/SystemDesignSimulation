@@ -13,12 +13,14 @@ import {
   Home,
   Layers,
   MessageSquare,
+  Moon,
   Plus,
   Redo2,
   Search,
   Share2,
   ShieldCheck,
   Shuffle,
+  Sun,
   Terminal,
   TriangleAlert,
   Undo2,
@@ -50,9 +52,11 @@ interface FloatingNavProps {
   activeFlowStepIndex: number | null;
   libraryOpen?: boolean;
   allActive?: boolean;
+  darkMode?: boolean;
   validationErrorCount?: number;
   onToggleLibrary?: () => void;
   onToggleAllActive?: () => void;
+  onToggleDarkMode?: () => void;
   onGoHome: () => void;
   onBack: () => void;
   onForward: () => void;
@@ -106,9 +110,11 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   activeFlowStepIndex,
   libraryOpen = false,
   allActive = true,
+  darkMode = false,
   validationErrorCount = 0,
   onToggleLibrary,
   onToggleAllActive,
+  onToggleDarkMode,
   onGoHome,
   onBack,
   onForward,
@@ -508,7 +514,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
           data-testid="diagram-action-bar"
           className="hidden lg:flex items-center gap-0.5 p-1 rounded-lg bg-rock-800 border border-rock-750"
         >
-          <span className="h-7 px-3 rounded-md bg-white shadow-sm flex items-center text-xs font-semibold text-rock-0">
+          <span className="h-7 px-3 rounded-md bg-rock-925 shadow-sm flex items-center text-xs font-semibold text-rock-0">
             Editor
           </span>
 
@@ -835,6 +841,19 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
 
         {/* Right: Active Toggle Switch, Comments, Share, Export/Save */}
         <div className="flex items-center gap-2 shrink-0">
+          {onToggleDarkMode && (
+            <button
+              type="button"
+              data-testid="theme-toggle"
+              onClick={onToggleDarkMode}
+              className="h-8 w-8 rounded-md border border-rock-700 bg-rock-800 hover:bg-rock-700 text-rock-200 hover:text-rock-0 flex items-center justify-center transition"
+              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {darkMode ? <Sun className="w-4 h-4 text-[#e1ff00]" /> : <Moon className="w-4 h-4" />}
+            </button>
+          )}
+
           {onToggleAllActive && (
             <button
               type="button"

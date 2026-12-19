@@ -86,6 +86,22 @@ export function App() {
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sds-theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      localStorage.setItem('sds-theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+  }, [darkMode]);
 
   useEffect(() => {
     try {
@@ -240,11 +256,15 @@ export function App() {
     landscape.connections
   );
 
-  const handleAddSvgNode = (entry: SvgRegistryEntry) => {
+  const handleAddSvgNode = (
+    entry: SvgRegistryEntry,
+    coords?: { x: number; y: number },
+    keepLibraryOpen = false
+  ) => {
     const objId = `svg-${entry.slug}-${Date.now().toString(36)}`;
     const count = activeDiagram.placements.length;
-    const x = 180 + (count % 4) * 200;
-    const y = 120 + Math.floor(count / 4) * 168;
+    const x = coords ? coords.x : 180 + (count % 4) * 200;
+    const y = coords ? coords.y : 120 + Math.floor(count / 4) * 168;
     const kind: ObjectKind =
       entry.category === 'database'
         ? 'database'
@@ -295,9 +315,14 @@ export function App() {
       }),
       { action: 'added SVG node', target: entry.name }
     );
-    setSelectedObjectId(objId);
-    setSelectedConnectionId(null);
-    setLibraryOpen(false);
+    if (keepLibraryOpen) {
+      setSelectedObjectId(null);
+      setSelectedConnectionId(null);
+    } else {
+      setSelectedObjectId(objId);
+      setSelectedConnectionId(null);
+      setLibraryOpen(false);
+    }
   };
 
   const placedSvgObjects = activeDiagram.placements
@@ -452,7 +477,7 @@ export function App() {
     landscape.connections.find((c) => c.id === selectedConnectionId) ?? null;
 
   return (
-    <div className="w-screen h-screen bg-[#f3f4f6] text-rock-100 overflow-hidden relative">
+    <div className="w-screen h-screen bg-[var(--canvas-bg)] text-rock-100 overflow-hidden relative">
       {view === 'overview' ? (
         <OverviewShell
           landscape={landscape}
@@ -745,6 +770,7 @@ export function App() {
               }))
             }
             onLoadSample={handleLoadSample}
+            onDropSvgNode={(entry, x, y) => handleAddSvgNode(entry, { x, y }, true)}
             invalidEdgeIds={graphValidation.invalidEdgeIds}
           />
 
@@ -764,6 +790,8 @@ export function App() {
             activeFlowStepIndex={activeFlowStepIndex}
             libraryOpen={libraryOpen}
             allActive={allActive}
+            darkMode={darkMode}
+            onToggleDarkMode={() => setDarkMode((v) => !v)}
             validationErrorCount={graphValidation.errors.length}
             onToggleLibrary={() => {
               setLibraryOpen((v) => {

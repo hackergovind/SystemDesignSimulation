@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Box,
@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { KIND_MAP } from '../data/catalog';
+import type { SvgRegistryEntry } from '../data/svgRegistry';
 import { AnimatedSystemIcon, type SystemIconKey } from './AnimatedSystemIcons';
 import { N8nNodeCard } from './N8nSystemNode';
 import {
@@ -60,6 +61,7 @@ interface DiagramCanvasProps {
   onToggleResolveComment: (commentId: string) => void;
   onDeleteComment: (commentId: string) => void;
   onLoadSample: () => void;
+  onDropSvgNode?: (entry: SvgRegistryEntry, x: number, y: number) => void;
   invalidEdgeIds?: Set<string>;
 }
 
@@ -188,6 +190,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
   onToggleResolveComment,
   onDeleteComment,
   onLoadSample,
+  onDropSvgNode,
   invalidEdgeIds,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -195,6 +198,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
   const [draggingNode, setDraggingNode] = useState<{ id: string; startX: number; startY: number; origX: number; origY: number } | null>(null);
   const [resizingNode, setResizingNode] = useState<{ id: string; startX: number; startY: number; origW: number; origH: number } | null>(null);
   const [connectingFrom, setConnectingFrom] = useState<{ sourceId: string; mouseX: number; mouseY: number } | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState>(null);
 
   const [openCommentId, setOpenCommentId] = useState<string | null>(null);
@@ -209,6 +213,97 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
       y: ((rect ? clientY - rect.top : clientY) - pan.y) / zoom,
     };
   };
+
+  // Global window listeners so dragging/resizing/panning/connecting stay smooth even at high speed
+  // and never get stuck if the cursor leaves the canvas before releasing.
+  const latestRef = useRef({
+    pan,
+    zoom,
+    draggingPan,
+    draggingNode,
+    resizingNode,
+    connectingFrom,
+    onPanChange,
+    onMovePlacement,
+    onResizePlacement,
+    onCreateConnection,
+  });
+  latestRef.current = {
+    pan,
+    zoom,
+    draggingPan,
+    draggingNode,
+    resizingNode,
+    connectingFrom,
+    onPanChange,
+    onMovePlacement,
+    onResizePlacement,
+    onCreateConnection,
+  };
+
+  const isInteracting = Boolean(draggingPan || draggingNode || resizingNode || connectingFrom);
+  useEffect(() => {
+    if (!isInteracting) return;
+
+    const handleMove = (e: MouseEvent) => {
+      const s = latestRef.current;
+      if (s.resizingNode) {
+        const dx = (e.clientX - s.resizingNode.startX) / s.zoom;
+        const dy = (e.clientY - s.resizingNode.startY) / s.zoom;
+        s.onResizePlacement(
+          s.resizingNode.id,
+          Math.max(120, Math.round(s.resizingNode.origW + dx)),
+          Math.max(96, Math.round(s.resizingNode.origH + dy))
+        );
+        return;
+      }
+      if (s.draggingNode) {
+        const dx = (e.clientX - s.draggingNode.startX) / s.zoom;
+        const dy = (e.clientY - s.draggingNode.startY) / s.zoom;
+        s.onMovePlacement(
+          s.draggingNode.id,
+          Math.round(s.draggingNode.origX + dx),
+          Math.round(s.draggingNode.origY + dy)
+        );
+        return;
+      }
+      if (s.connectingFrom) {
+        const rect = containerRef.current?.getBoundingClientRect();
+        const x = ((rect ? e.clientX - rect.left : e.clientX) - s.pan.x) / s.zoom;
+        const y = ((rect ? e.clientY - rect.top : e.clientY) - s.pan.y) / s.zoom;
+        setConnectingFrom((prev) => (prev ? { ...prev, mouseX: x, mouseY: y } : null));
+        return;
+      }
+      if (s.draggingPan) {
+        s.onPanChange({
+          x: s.draggingPan.origX + (e.clientX - s.draggingPan.startX),
+          y: s.draggingPan.origY + (e.clientY - s.draggingPan.startY),
+        });
+      }
+    };
+
+    const handleUp = (e: MouseEvent) => {
+      const s = latestRef.current;
+      if (s.connectingFrom) {
+        const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-node-id]') as HTMLElement | null;
+        const targetId = hit?.getAttribute('data-node-id');
+        if (targetId && targetId !== s.connectingFrom.sourceId) {
+          s.onCreateConnection(s.connectingFrom.sourceId, targetId);
+        }
+      }
+      setDraggingPan(null);
+      setDraggingNode(null);
+      setResizingNode(null);
+      setConnectingFrom(null);
+    };
+
+    window.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMove);
+      window.removeEventListener('mouseup', handleUp);
+    };
+  }, [isInteracting]);
 
   const placedNodes = diagram.placements
     .map((p) => {
@@ -288,44 +383,30 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
           canvasY: Math.round(pt.y - 54),
         });
       }}
-      onMouseMove={(e) => {
-        if (resizingNode) {
-          const dx = (e.clientX - resizingNode.startX) / zoom;
-          const dy = (e.clientY - resizingNode.startY) / zoom;
-          onResizePlacement(
-            resizingNode.id,
-            Math.max(160, Math.round(resizingNode.origW + dx)),
-            Math.max(96, Math.round(resizingNode.origH + dy))
-          );
-          return;
-        }
-        if (draggingNode) {
-          const dx = (e.clientX - draggingNode.startX) / zoom;
-          const dy = (e.clientY - draggingNode.startY) / zoom;
-          onMovePlacement(
-            draggingNode.id,
-            Math.round(draggingNode.origX + dx),
-            Math.round(draggingNode.origY + dy)
-          );
-          return;
-        }
-        if (connectingFrom) {
-          const pt = toCanvasCoords(e.clientX, e.clientY);
-          setConnectingFrom({ ...connectingFrom, mouseX: pt.x, mouseY: pt.y });
-          return;
-        }
-        if (draggingPan) {
-          onPanChange({
-            x: draggingPan.origX + (e.clientX - draggingPan.startX),
-            y: draggingPan.origY + (e.clientY - draggingPan.startY),
-          });
+      onDragOver={(e) => {
+        if (!onDropSvgNode) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        if (!isDragOver) setIsDragOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsDragOver(false);
         }
       }}
-      onMouseUp={() => {
-        setDraggingPan(null);
-        setDraggingNode(null);
-        setResizingNode(null);
-        setConnectingFrom(null);
+      onDrop={(e) => {
+        setIsDragOver(false);
+        if (!onDropSvgNode) return;
+        const raw = e.dataTransfer.getData('application/x-sds-svg-node');
+        if (!raw) return;
+        e.preventDefault();
+        try {
+          const entry = JSON.parse(raw) as SvgRegistryEntry;
+          const pt = toCanvasCoords(e.clientX, e.clientY);
+          onDropSvgNode(entry, Math.round(pt.x - 72), Math.round(pt.y - 44));
+        } catch {
+          // ignore invalid drop payload
+        }
       }}
       onDoubleClick={(e) => {
         if ((e.target as HTMLElement).closest('[data-node-id]')) return;
@@ -334,10 +415,19 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
       }}
       onWheel={(e) => onWheelZoom(e.deltaY)}
       className={`relative w-full h-full overflow-hidden background-dots ${
-        commentMode ? 'cursor-crosshair' : draggingPan ? 'cursor-grabbing' : 'cursor-default'
-      }`}
+        commentMode
+          ? 'cursor-crosshair'
+          : draggingPan || draggingNode
+          ? 'cursor-grabbing'
+          : 'cursor-default'
+      } ${isDragOver ? 'ring-2 ring-inset ring-n8n-400 bg-n8n-400/5' : ''}`}
       style={{ backgroundPosition: `${pan.x}px ${pan.y + 10}px` }}
     >
+      {isDragOver && (
+        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-full bg-n8n-400 text-neutral-900 text-xs font-semibold shadow-lg">
+          Drop node here
+        </div>
+      )}
       {/* Empty State — n8n "Add first step..." */}
       {placedNodes.length === 0 && (
         <div
@@ -355,7 +445,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
           >
             <Plus className="w-8 h-8" />
           </button>
-          <p className="text-sm font-medium text-neutral-700 leading-snug">
+          <p className="text-sm font-medium text-rock-200 leading-snug">
             Add first step…
           </p>
           <button
@@ -484,7 +574,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                       width={labelWidth}
                       height={24}
                       rx={12}
-                      fill={isCurrentStep ? '#f9ffcf' : '#ffffff'}
+                      fill={isCurrentStep ? '#f9ffcf' : 'var(--pill-bg)'}
                       stroke={isSelected || isInFlow ? '#e1ff00' : '#9e6199'}
                       strokeWidth={isCurrentStep ? 1.5 : 1}
                     />
@@ -506,7 +596,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                       x={stepNum ? 9 : 0}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fill="#262626"
+                      fill={isCurrentStep ? '#171717' : 'var(--pill-text)'}
                       fontSize={11.5}
                       fontWeight={600}
                     >
@@ -549,9 +639,12 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
             <div
               key={obj.id}
               data-node-id={obj.id}
+              draggable={false}
+              onDragStart={(e) => e.preventDefault()}
               onMouseDown={(e) => {
                 if (e.button !== 0) return;
                 e.stopPropagation();
+                e.preventDefault();
                 setContextMenu(null);
                 onSelectObject(obj.id);
                 setDraggingNode({
@@ -573,13 +666,6 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                   objectId: obj.id,
                 });
               }}
-              onMouseUp={(e) => {
-                if (connectingFrom && connectingFrom.sourceId !== obj.id) {
-                  e.stopPropagation();
-                  onCreateConnection(connectingFrom.sourceId, obj.id);
-                  setConnectingFrom(null);
-                }
-              }}
                 style={{
                   left: placement.x,
                   top: placement.y,
@@ -593,15 +679,15 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                     : meta.border,
                   opacity: matches ? 1 : 0.22,
                 }}
-                className={`pointer-events-auto absolute rounded-xl group transition-shadow ${
+                className={`pointer-events-auto absolute rounded-xl group transition-shadow select-none cursor-grab active:cursor-grabbing ${
                   obj.svgSlug
                     ? 'border-0 p-0 bg-transparent flex items-start justify-center'
                     : `border p-3.5 ${
                         obj.kind === 'group'
-                          ? 'bg-white/60 border-dashed'
+                          ? 'bg-rock-925/60 border-dashed'
                           : obj.status === 'future'
-                          ? 'bg-white border-dashed shadow-sm'
-                          : 'bg-white shadow-sm hover:shadow-md'
+                          ? 'bg-rock-925 border-dashed shadow-sm'
+                          : 'bg-rock-925 shadow-sm hover:shadow-md'
                       }`
                 } ${
                   !obj.svgSlug && isSelected
@@ -637,7 +723,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                 </span>
                 <div className="flex items-center gap-1">
                   {obj.status !== 'live' && (
-                    <span className="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 text-[9px] font-semibold uppercase">
+                    <span className="px-1.5 py-0.5 rounded bg-violet-500/20 text-[#6d28d9] dark:text-[#c4b5fd] text-[9px] font-semibold uppercase">
                       {obj.status}
                     </span>
                   )}
@@ -667,7 +753,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                 {team && (
                   <span
                     className="px-1.5 py-0.5 rounded text-[10px] font-medium border border-rock-750"
-                    style={{ color: team.color, backgroundColor: '#f3f4f6' }}
+                    style={{ color: team.color, backgroundColor: 'var(--canvas-bg)' }}
                   >
                     {team.name}
                   </span>
@@ -703,7 +789,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                   const pt = toCanvasCoords(e.clientX, e.clientY);
                   setConnectingFrom({ sourceId: obj.id, mouseX: pt.x, mouseY: pt.y });
                 }}
-                className={`opacity-0 group-hover:opacity-100 absolute h-6 w-6 rounded-md bg-white border border-n8n-400 text-n8n-400 flex items-center justify-center shadow-sm hover:bg-n8n-400 hover:text-white transition ${
+                className={`opacity-0 group-hover:opacity-100 absolute h-6 w-6 rounded-md bg-rock-925 border border-n8n-400 text-n8n-400 flex items-center justify-center shadow-sm hover:bg-n8n-400 hover:text-neutral-900 transition ${
                   obj.svgSlug
                     ? 'right-[calc(50%-56px)] top-[32px]'
                     : '-right-3 top-1/2 -translate-y-1/2'
@@ -960,7 +1046,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                   onRemoveFromDiagram(contextMenu.objectId);
                   setContextMenu(null);
                 }}
-                className="w-full px-3 py-1.5 text-left hover:bg-red-500/15 text-red-300 flex items-center gap-2"
+                className="w-full px-3 py-1.5 text-left hover:bg-red-500/15 text-[#b91c1c] dark:text-[#fca5a5] flex items-center gap-2"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Remove from diagram
@@ -986,7 +1072,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                   onDeleteConnection(contextMenu.connId);
                   setContextMenu(null);
                 }}
-                className="w-full px-3 py-1.5 text-left hover:bg-red-500/15 text-red-300 flex items-center gap-2"
+                className="w-full px-3 py-1.5 text-left hover:bg-red-500/15 text-[#b91c1c] dark:text-[#fca5a5] flex items-center gap-2"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Delete connection
