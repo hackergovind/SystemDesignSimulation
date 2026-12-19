@@ -150,7 +150,7 @@ export const ShareModal: React.FC<{
               setCopied(true);
               setTimeout(() => setCopied(false), 1800);
             }}
-            className="px-3 py-2 rounded-lg bg-rock-0 hover:bg-rock-150 text-rock-950 font-semibold flex items-center gap-1.5"
+            className="px-3 py-2 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-white font-semibold flex items-center gap-1.5"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -312,7 +312,7 @@ export const McpModal: React.FC<{ open: boolean; onClose: () => void }> = ({ ope
               setCopied(true);
               setTimeout(() => setCopied(false), 1800);
             }}
-            className="px-3 py-1.5 rounded-lg bg-rock-0 text-rock-950 font-semibold flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-white font-semibold flex items-center gap-1.5"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied' : 'Copy JSON'}</span>
@@ -377,7 +377,7 @@ export const PromptModal: React.FC<{
           </button>
           <button
             type="submit"
-            className="px-3 py-1.5 rounded-lg bg-rock-0 hover:bg-rock-150 text-xs font-semibold text-rock-950"
+            className="px-3 py-1.5 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-xs font-semibold text-white"
           >
             Add to canvas
           </button>

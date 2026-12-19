@@ -89,9 +89,9 @@ export const OverviewShell: React.FC<OverviewShellProps> = ({
     <div className="w-full h-full bg-rock-900 text-rock-100 flex">
       {/* Left Navigation Sidebar */}
       <aside className="w-60 shrink-0 border-r border-rock-800 bg-rock-925 flex flex-col">
-        <div className="h-14 px-4 border-b border-rock-800 flex items-center gap-2.5">
-          <div className="h-7 w-7 rounded-md bg-rock-800 border border-rock-700 flex items-center justify-center text-xs font-bold text-rock-0">
-            B
+        <div className="h-14 px-4 border-b border-rock-750 flex items-center gap-2.5">
+          <div className="h-7 w-7 rounded-md bg-n8n-400 flex items-center justify-center text-xs font-bold text-white">
+            N
           </div>
           <div className="truncate">
             <div className="text-sm font-semibold text-rock-0 leading-none">{landscape.name}</div>
@@ -148,10 +148,10 @@ export const OverviewShell: React.FC<OverviewShellProps> = ({
                 onClick={() =>
                   onCreateDiagram(`Diagram ${landscape.diagrams.length + 1}`, 1)
                 }
-                className="px-3 py-2 rounded-lg bg-rock-0 hover:bg-rock-150 text-rock-950 text-xs font-semibold flex items-center gap-1.5 transition"
+                className="px-3 py-2 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-white text-xs font-semibold flex items-center gap-1.5 transition"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Create diagram</span>
+                <span>Create workflow</span>
               </button>
             </div>
           </div>

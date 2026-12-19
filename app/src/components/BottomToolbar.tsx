@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
-  ChevronDown,
+  FlaskConical,
   Layers,
   Maximize2,
   MessageSquarePlus,
   Minus,
   Plus,
-  ShieldCheck,
   Sparkles,
-  TriangleAlert,
 } from 'lucide-react';
 import { OBJECT_KINDS } from '../data/catalog';
 import { ObjectKind } from '../types';
@@ -25,6 +23,7 @@ interface BottomToolbarProps {
   libraryOpen: boolean;
   onToggleLibrary: () => void;
   validationErrorCount: number;
+  onExecuteWorkflow?: () => void;
 }
 
 export const BottomToolbar: React.FC<BottomToolbarProps> = ({
@@ -39,6 +38,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   libraryOpen,
   onToggleLibrary,
   validationErrorCount,
+  onExecuteWorkflow,
 }) => {
   const [addOpen, setAddOpen] = useState(false);
 
@@ -48,204 +48,170 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
   return (
     <>
-      {/* Bottom-Left Zoom Controls */}
+      {/* n8n Signature Top-Right Floating "+" Nodes Creator Button */}
+      {!libraryOpen && (
+        <div className="fixed right-4 top-[72px] z-20 flex flex-col gap-2">
+          <button
+            type="button"
+            data-testid="editor-toolbar-library"
+            onClick={onToggleLibrary}
+            className="h-10 w-10 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
+            title="Open Nodes Panel (242 SVGs)"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenPrompt}
+            className="h-10 w-10 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-n8n-400 flex items-center justify-center shadow-sm transition"
+            title="Prompt AI to add node"
+          >
+            <Sparkles className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            data-testid="editor-toolbar-comment"
+            onClick={onToggleCommentMode}
+            className={`h-10 w-10 rounded-lg border flex items-center justify-center shadow-lg transition ${
+              commentMode
+                ? 'bg-n8n-400/20 border-n8n-400 text-n8n-300'
+                : 'bg-white hover:bg-rock-800 border-rock-600 text-rock-200'
+            }`}
+            title="Add sticky note / comment"
+          >
+            <MessageSquarePlus className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* n8n-style Bottom-Left Square Canvas Zoom Controls */}
       <div
         data-testid="diagram-zoom-controls"
-        className="fixed left-2 bottom-2 z-30 h-[34px] px-2 rounded-lg bg-rock-925/90 border border-rock-750 backdrop-blur-[4px] shadow-lg flex items-center gap-1.5"
+        className="fixed left-[72px] bottom-4 z-30 flex items-center gap-1.5"
       >
-        <button
-          type="button"
-          data-testid="diagram-zoom-out"
-          onClick={onZoomOut}
-          className="h-6 w-6 rounded flex items-center justify-center text-rock-200 hover:bg-rock-800 hover:text-rock-0 transition"
-          title="Zoom out"
-        >
-          <Minus className="w-3.5 h-3.5" />
-        </button>
-        <span
-          data-testid="diagram-zoom-level"
-          className="text-xs font-medium tabular-nums text-rock-150 min-w-[38px] text-center"
-        >
-          {Math.round(zoom * 100)}%
-        </span>
-        <button
-          type="button"
-          data-testid="diagram-zoom-in"
-          onClick={onZoomIn}
-          className="h-6 w-6 rounded flex items-center justify-center text-rock-200 hover:bg-rock-800 hover:text-rock-0 transition"
-          title="Zoom in"
-        >
-          <Plus className="w-3.5 h-3.5" />
-        </button>
-        <div className="h-3.5 border-r border-rock-750 mx-0.5" />
         <button
           type="button"
           data-testid="diagram-zoom-reset"
           onClick={onZoomReset}
-          className="h-6 w-6 rounded flex items-center justify-center text-rock-200 hover:bg-rock-800 hover:text-rock-0 transition"
-          title="Reset zoom & center"
+          className="h-9 w-9 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
+          title="Zoom to fit & center"
         >
-          <Maximize2 className="w-3.5 h-3.5" />
+          <Maximize2 className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          data-testid="diagram-zoom-in"
+          onClick={onZoomIn}
+          className="h-9 w-9 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
+          title="Zoom in"
+        >
+          <Plus className="w-4 h-4" />
+        </button>
+
+        <span
+          data-testid="diagram-zoom-level"
+          className="h-9 px-2.5 rounded-lg bg-rock-925 border border-rock-750 text-xs font-medium tabular-nums text-rock-200 flex items-center justify-center min-w-[48px]"
+        >
+          {Math.round(zoom * 100)}%
+        </span>
+
+        <button
+          type="button"
+          data-testid="diagram-zoom-out"
+          onClick={onZoomOut}
+          className="h-9 w-9 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-200 hover:text-rock-0 flex items-center justify-center shadow-sm transition"
+          title="Zoom out"
+        >
+          <Minus className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Bottom-Center Editor Toolbar */}
+      {/* n8n Signature Bottom-Center Action Pill ("Test workflow" + Add) */}
       <div
         data-testid="editor-toolbar"
-        className="fixed left-1/2 -translate-x-1/2 bottom-2 z-30 h-[50px] p-2 rounded-xl bg-rock-925/90 border border-rock-750 backdrop-blur-[4px] shadow-2xl flex items-center gap-1.5"
+        className="fixed left-[calc(50%+28px)] -translate-x-1/2 bottom-4 z-30 flex items-center gap-2"
       >
         <div className="relative">
           <button
             type="button"
             data-testid="editor-toolbar-add"
             onClick={() => setAddOpen((v) => !v)}
-            className="h-8 px-3 rounded-lg bg-rock-0 hover:bg-rock-150 text-rock-950 text-xs font-semibold flex items-center gap-1.5 transition shadow"
+            className="h-10 px-3.5 rounded-lg bg-white hover:bg-rock-800 border border-rock-600 text-rock-100 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
           >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Add</span>
+            <Plus className="w-4 h-4" />
+            <span>Add object</span>
           </button>
 
           {addOpen && (
-            <div className="absolute left-0 bottom-12 w-72 rounded-xl border border-rock-750 bg-rock-925 shadow-2xl p-3 z-40 space-y-3">
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-rock-400 mb-1.5">
-                  New level 1 object
+            <div className="absolute left-0 bottom-12 w-72 rounded-xl border border-rock-700 bg-rock-925 shadow-2xl p-3 z-40 space-y-3">
+              {[
+                { label: 'Level 1 — Context', items: l1 },
+                { label: 'Level 2 — Services', items: l2 },
+                { label: 'Level 3 — Components', items: l3 },
+              ].map((sec) => (
+                <div key={sec.label}>
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-rock-400 mb-1.5">
+                    {sec.label}
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {sec.items.map((item) => (
+                      <button
+                        key={item.kind}
+                        type="button"
+                        onClick={() => {
+                          onAddObject(item.kind);
+                          setAddOpen(false);
+                        }}
+                        className="px-2.5 py-1.5 rounded-md bg-rock-900 hover:bg-rock-800 border border-rock-750 text-left text-xs text-rock-100 flex items-center gap-2 transition"
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0"
+                          style={{ backgroundColor: item.accent }}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {l1.map((item) => (
-                    <button
-                      key={item.kind}
-                      type="button"
-                      onClick={() => {
-                        onAddObject(item.kind);
-                        setAddOpen(false);
-                      }}
-                      className="px-2.5 py-1.5 rounded-md bg-rock-900 hover:bg-rock-800 border border-rock-800 text-left text-xs text-rock-100 flex items-center gap-2 transition"
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: item.accent }}
-                      />
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-rock-400 mb-1.5">
-                  New level 2 object
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {l2.map((item) => (
-                    <button
-                      key={item.kind}
-                      type="button"
-                      onClick={() => {
-                        onAddObject(item.kind);
-                        setAddOpen(false);
-                      }}
-                      className="px-2.5 py-1.5 rounded-md bg-rock-900 hover:bg-rock-800 border border-rock-800 text-left text-xs text-rock-100 flex items-center gap-2 transition"
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: item.accent }}
-                      />
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-rock-400 mb-1.5">
-                  New level 3 object
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {l3.map((item) => (
-                    <button
-                      key={item.kind}
-                      type="button"
-                      onClick={() => {
-                        onAddObject(item.kind);
-                        setAddOpen(false);
-                      }}
-                      className="px-2.5 py-1.5 rounded-md bg-rock-900 hover:bg-rock-800 border border-rock-800 text-left text-xs text-rock-100 flex items-center gap-2 transition"
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: item.accent }}
-                      />
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              ))}
             </div>
           )}
         </div>
 
+        {/* Iconic n8n Coral "Execute workflow" CTA */}
         <button
           type="button"
-          data-testid="editor-toolbar-library"
+          onClick={onExecuteWorkflow}
+          className={`h-10 px-5 rounded-lg text-[13px] font-semibold flex items-center gap-2 shadow-lg transition ${
+            validationErrorCount > 0
+              ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-500/20'
+              : 'bg-n8n-400 hover:bg-n8n-500 text-neutral-900 shadow-n8n-400/25'
+          }`}
+          title="Activate & simulate workflow nodes"
+        >
+          <FlaskConical className="w-4 h-4" />
+          <span>
+            {validationErrorCount > 0
+              ? `Test (${validationErrorCount} errors)`
+              : 'Execute workflow'}
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={onToggleLibrary}
-          className={`h-8 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition border ${
+          className={`h-10 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border shadow-lg transition ${
             libraryOpen
-              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-              : 'bg-rock-900 border-rock-750 text-rock-100 hover:bg-rock-800'
+              ? 'bg-n8n-400/15 border-n8n-400 text-n8n-300'
+              : 'bg-white hover:bg-rock-800 border-rock-600 text-rock-100'
           }`}
-          title="Open 242 SVG Node Library (System Design, DSA, AI/ML)"
+          title="Toggle 242 SVG Nodes Panel"
         >
-          <Layers className="w-3.5 h-3.5 text-cyan-300" />
-          <span>Library (242)</span>
-        </button>
-
-        <button
-          type="button"
-          data-testid="prompt-edit-activator"
-          onClick={onOpenPrompt}
-          className="h-8 px-3 rounded-lg hover:bg-rock-800 text-xs font-medium text-rock-100 flex items-center gap-1.5 transition"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-          <span>Prompt</span>
-        </button>
-
-        <div
-          className={`h-7 px-2 rounded-md text-[10px] font-bold flex items-center gap-1 border ${
-            validationErrorCount === 0
-              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
-              : 'bg-red-500/15 border-red-500/40 text-red-300'
-          }`}
-          title="Live Graph Validator (port compatibility & cycles)"
-        >
-          {validationErrorCount === 0 ? (
-            <>
-              <ShieldCheck className="w-3 h-3" />
-              <span>Valid</span>
-            </>
-          ) : (
-            <>
-              <TriangleAlert className="w-3 h-3" />
-              <span>{validationErrorCount} Err</span>
-            </>
-          )}
-        </div>
-
-        <div className="h-4 border-r border-rock-750/70 mx-0.5" />
-
-        <button
-          type="button"
-          data-testid="editor-toolbar-comment"
-          onClick={onToggleCommentMode}
-          className={`h-8 px-2 rounded-lg flex items-center gap-1 transition ${
-            commentMode
-              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50'
-              : 'text-rock-200 hover:bg-rock-800 hover:text-rock-0'
-          }`}
-          title="Add comment pin to canvas"
-        >
-          <MessageSquarePlus className="w-4 h-4" />
-          <ChevronDown className="w-2.5 h-2.5 text-rock-400" />
+          <Layers className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Nodes (242)</span>
         </button>
       </div>
     </>

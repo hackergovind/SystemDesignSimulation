@@ -12,14 +12,12 @@ import {
 } from './components/EditorModals';
 import { FloatingNav } from './components/FloatingNav';
 import { ObjectInspector } from './components/ObjectInspector';
-import { OnboardingChecklist } from './components/OnboardingChecklist';
 import { OverviewShell } from './components/OverviewShell';
 import { INITIAL_LANDSCAPE, KIND_MAP, SAMPLE_LANDSCAPE_PATCH } from './data/catalog';
 import { validateDiagramGraph, type SvgRegistryEntry } from './data/svgRegistry';
 import {
   ActiveFilters,
   AppView,
-  ChecklistState,
   Diagram,
   LandscapeState,
   ModelObject,
@@ -79,23 +77,13 @@ export function App() {
   const [activeFlowStepIndex, setActiveFlowStepIndex] = useState<number | null>(null);
   const [commentMode, setCommentMode] = useState(false);
 
-  const [showChecklist, setShowChecklist] = useState(true);
-  const [checklist, setChecklist] = useState<ChecklistState>({
-    firstDiagram: true,
-    firstObject: false,
-    firstConnection: false,
-    zoomIntoObject: false,
-    addDetails: false,
-    connectMcp: false,
-  });
-
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [promptModalOpen, setPromptModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
-  const [libraryOpen, setLibraryOpen] = useState(true);
+  const [libraryOpen, setLibraryOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -241,7 +229,7 @@ export function App() {
     );
     setSelectedObjectId(objId);
     setSelectedConnectionId(null);
-    setChecklist((c) => ({ ...c, firstObject: true }));
+    setLibraryOpen(false);
   };
 
   const graphValidation = validateDiagramGraph(
@@ -253,8 +241,8 @@ export function App() {
   const handleAddSvgNode = (entry: SvgRegistryEntry) => {
     const objId = `svg-${entry.slug}-${Date.now().toString(36)}`;
     const count = activeDiagram.placements.length;
-    const x = 410 + (count % 3) * 265;
-    const y = 130 + Math.floor(count / 3) * 185;
+    const x = 180 + (count % 4) * 200;
+    const y = 120 + Math.floor(count / 4) * 168;
     const kind: ObjectKind =
       entry.category === 'database'
         ? 'database'
@@ -297,7 +285,7 @@ export function App() {
                 ...d,
                 placements: [
                   ...d.placements,
-                  { objectId: objId, x, y, width: 240, height: 160 },
+                  { objectId: objId, x, y, width: 144, height: 132 },
                 ],
               }
             : d
@@ -307,8 +295,15 @@ export function App() {
     );
     setSelectedObjectId(objId);
     setSelectedConnectionId(null);
-    setChecklist((c) => ({ ...c, firstObject: true }));
+    setLibraryOpen(false);
   };
+
+  const placedSvgObjects = activeDiagram.placements
+    .map((p) => landscape.objects.find((o) => o.id === p.objectId))
+    .filter((o): o is ModelObject => Boolean(o?.svgSlug));
+  const allActive =
+    placedSvgObjects.length === 0 ||
+    placedSvgObjects.some((o) => (o.runtimeState ?? 'active') === 'active');
 
   const handleSetAllSvgStates = (state: SvgRuntimeState) => {
     const placedIds = new Set(activeDiagram.placements.map((p) => p.objectId));
@@ -373,7 +368,6 @@ export function App() {
     const existing = landscape.diagrams.find((d) => d.parentObjectId === objectId);
     if (existing) {
       navigateTo('editor', existing.id);
-      setChecklist((c) => ({ ...c, zoomIntoObject: true }));
       return;
     }
     const obj = landscape.objects.find((o) => o.id === objectId);
@@ -395,7 +389,6 @@ export function App() {
       { action: 'created child diagram', target: newDiag.name }
     );
     navigateTo('editor', newDiag.id);
-    setChecklist((c) => ({ ...c, zoomIntoObject: true }));
   };
 
   const handleLoadSample = () => {
@@ -410,13 +403,6 @@ export function App() {
     setView('editor');
     setZoom(0.95);
     setPan({ x: 10, y: 10 });
-    setChecklist((c) => ({
-      ...c,
-      firstObject: true,
-      firstConnection: true,
-      addDetails: true,
-      zoomIntoObject: true,
-    }));
   };
 
   const handleExportJson = () => {
@@ -464,7 +450,7 @@ export function App() {
     landscape.connections.find((c) => c.id === selectedConnectionId) ?? null;
 
   return (
-    <div className="w-screen h-screen bg-rock-900 text-rock-100 overflow-hidden relative">
+    <div className="w-screen h-screen bg-[#f3f4f6] text-rock-100 overflow-hidden relative">
       {view === 'overview' ? (
         <OverviewShell
           landscape={landscape}
@@ -567,7 +553,7 @@ export function App() {
           }
         />
       ) : (
-        <>
+        <div className="w-full h-full pt-14 pl-14 relative overflow-hidden">
           <DiagramCanvas
             svgRef={svgRef}
             diagram={activeDiagram}
@@ -586,15 +572,20 @@ export function App() {
             onPanChange={setPan}
             onWheelZoom={(deltaY) => {
               setZoom((z) => Math.min(2, Math.max(0.25, Number((z - deltaY * 0.001).toFixed(2)))));
-              setChecklist((c) => ({ ...c, zoomIntoObject: true }));
             }}
             onSelectObject={(id) => {
               setSelectedObjectId(id);
-              if (id) setSelectedConnectionId(null);
+              if (id) {
+                setSelectedConnectionId(null);
+                setLibraryOpen(false);
+              }
             }}
             onSelectConnection={(id) => {
               setSelectedConnectionId(id);
-              if (id) setSelectedObjectId(null);
+              if (id) {
+                setSelectedObjectId(null);
+                setLibraryOpen(false);
+              }
             }}
             onMovePlacement={(objectId, x, y) =>
               setLandscape((s) => ({
@@ -651,7 +642,6 @@ export function App() {
               );
               setSelectedConnectionId(id);
               setSelectedObjectId(null);
-              setChecklist((c) => ({ ...c, firstConnection: true }));
             }}
             onFlipConnection={(connId) =>
               commit((s) => ({
@@ -770,6 +760,19 @@ export function App() {
             filters={filters}
             activeFlowId={activeFlowId}
             activeFlowStepIndex={activeFlowStepIndex}
+            libraryOpen={libraryOpen}
+            allActive={allActive}
+            validationErrorCount={graphValidation.errors.length}
+            onToggleLibrary={() => {
+              setLibraryOpen((v) => {
+                if (!v) {
+                  setSelectedObjectId(null);
+                  setSelectedConnectionId(null);
+                }
+                return !v;
+              });
+            }}
+            onToggleAllActive={() => handleSetAllSvgStates(allActive ? 'off' : 'active')}
             onGoHome={() => navigateTo('overview', activeDiagram.id)}
             onBack={() => {
               if (navIdx <= 0) return;
@@ -871,11 +874,7 @@ export function App() {
             onOpenShare={() => setShareModalOpen(true)}
             onOpenExport={() => setExportModalOpen(true)}
             onOpenShortcuts={() => setShortcutsModalOpen(true)}
-            onOpenMcp={() => {
-              setMcpModalOpen(true);
-              setChecklist((c) => ({ ...c, connectMcp: true }));
-            }}
-            onToggleChecklist={() => setShowChecklist((v) => !v)}
+            onOpenMcp={() => setMcpModalOpen(true)}
             onLoadSample={handleLoadSample}
           />
 
@@ -884,11 +883,9 @@ export function App() {
             commentMode={commentMode}
             onZoomIn={() => {
               setZoom((z) => Math.min(2, Number((z + 0.1).toFixed(2))));
-              setChecklist((c) => ({ ...c, zoomIntoObject: true }));
             }}
             onZoomOut={() => {
               setZoom((z) => Math.max(0.25, Number((z - 0.1).toFixed(2))));
-              setChecklist((c) => ({ ...c, zoomIntoObject: true }));
             }}
             onZoomReset={() => {
               setZoom(1);
@@ -900,8 +897,17 @@ export function App() {
             onOpenPrompt={() => setPromptModalOpen(true)}
             onToggleCommentMode={() => setCommentMode((v) => !v)}
             libraryOpen={libraryOpen}
-            onToggleLibrary={() => setLibraryOpen((v) => !v)}
+            onToggleLibrary={() => {
+              setLibraryOpen((v) => {
+                if (!v) {
+                  setSelectedObjectId(null);
+                  setSelectedConnectionId(null);
+                }
+                return !v;
+              });
+            }}
             validationErrorCount={graphValidation.errors.length}
+            onExecuteWorkflow={() => handleSetAllSvgStates('active')}
           />
 
           <ComponentLibraryDrawer
@@ -932,7 +938,6 @@ export function App() {
                   ...s,
                   objects: s.objects.map((o) => (o.id === id ? { ...o, ...patch } : o)),
                 }));
-                setChecklist((c) => ({ ...c, addDetails: true }));
               }}
               onDeleteObject={deleteModelObject}
               onUpdateConnection={(id, patch) =>
@@ -953,20 +958,8 @@ export function App() {
               onOpenDiagram={(id) => navigateTo('editor', id)}
               onZoomIntoObject={handleZoomIntoObject}
             />
-          ) : (
-            showChecklist && (
-              <OnboardingChecklist
-                checklist={checklist}
-                onToggleStep={(key) =>
-                  setChecklist((c) => ({ ...c, [key]: !c[key] }))
-                }
-                onLoadSample={handleLoadSample}
-                onAddFirstObject={() => addObjectToDiagram(520, 310, 'system', 'IcePanel')}
-                onDismiss={() => setShowChecklist(false)}
-              />
-            )
-          )}
-        </>
+          ) : null}
+        </div>
       )}
 
       <SearchModal

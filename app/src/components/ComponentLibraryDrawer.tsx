@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Layers, Pause, Play, Search, TriangleAlert, X } from 'lucide-react';
+import { ChevronRight, Pause, Play, Search, TriangleAlert, X } from 'lucide-react';
 import { loadSvgManifest, type SvgRegistryEntry } from '../data/svgRegistry';
 import type { SvgRuntimeState } from '../types';
+import { N8nNodeIcon } from './N8nSystemNode';
 
 interface ComponentLibraryDrawerProps {
   open: boolean;
@@ -64,80 +65,42 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
   return (
     <aside
       data-testid="component-library-drawer"
-      className="fixed left-3 top-[62px] bottom-[68px] z-30 w-[400px] max-w-[calc(100vw-24px)] rounded-xl border border-rock-750 bg-rock-925 shadow-2xl flex flex-col overflow-hidden"
+      className="fixed right-0 top-14 bottom-0 z-30 w-[380px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl flex flex-col overflow-hidden"
     >
-      {/* Header */}
-      <div className="px-3.5 py-3 border-b border-rock-800 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="h-7 w-7 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shrink-0">
-            <Layers className="w-3.5 h-3.5" />
+      {/* n8n "What happens next?" Drawer Header */}
+      <div className="px-4 py-3.5 border-b border-rock-750 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-[15px] font-semibold text-rock-0 leading-tight">
+            What happens next?
           </div>
-          <div className="min-w-0">
-            <div className="text-xs font-bold text-rock-0 truncate">
-              242 SVG Node Library
-            </div>
-            <div className="text-[10px] text-rock-400">
-              Click any node to place on canvas ({svgNodeCount} placed)
-            </div>
+          <div className="text-[11px] text-rock-400 mt-0.5">
+            {nodes.length || 242} system design & AI nodes · {svgNodeCount} placed
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="h-7 w-7 rounded-md hover:bg-rock-800 flex items-center justify-center text-rock-400 hover:text-rock-0"
-          title="Close library"
+          className="h-7 w-7 rounded-md hover:bg-rock-800 flex items-center justify-center text-rock-400 hover:text-rock-0 transition"
+          title="Close nodes panel"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Live global SVG state controls + validator */}
-      <div className="px-3 py-2 border-b border-rock-800/80 bg-rock-950/50 space-y-2">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onSetAllStates('active')}
-            className="flex-1 h-7 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
-          >
-            <Play className="w-3 h-3" /> Active
-          </button>
-          <button
-            type="button"
-            onClick={() => onSetAllStates('off')}
-            className="flex-1 h-7 rounded-md bg-rock-800 hover:bg-rock-750 border border-rock-700 text-rock-300 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
-          >
-            <Pause className="w-3 h-3" /> Pause Off
-          </button>
-          <button
-            type="button"
-            onClick={() => onSetAllStates('error')}
-            className="flex-1 h-7 rounded-md bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
-          >
-            <TriangleAlert className="w-3 h-3" /> Error
-          </button>
-        </div>
-
-        {validationErrors.length > 0 && (
-          <div className="rounded-md bg-red-500/10 border border-red-500/35 px-2.5 py-1.5 text-[10px] text-red-300 space-y-0.5 max-h-16 overflow-y-auto">
-            {validationErrors.slice(0, 3).map((e) => (
-              <div key={e.id}>• {e.message}</div>
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* Search & Filters */}
-      <div className="p-3 space-y-2 border-b border-rock-800">
+      <div className="p-3.5 space-y-2.5 border-b border-rock-750">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-rock-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-rock-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
+            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search node, port (tensor, http, rag)..."
-            className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-rock-900 border border-rock-750 text-xs text-rock-0 placeholder:text-rock-500 focus:outline-none focus:border-cyan-400"
+            placeholder="Search nodes..."
+            className="w-full h-9 pl-9 pr-3 rounded-lg bg-rock-950 border border-rock-700 text-xs text-rock-0 placeholder:text-rock-500 focus:outline-none focus:border-n8n-400"
           />
         </div>
-        <div className="flex flex-wrap gap-1">
+
+        <div className="flex flex-wrap gap-1.5">
           {[
             ['all', `All (${counts.all || 242})`],
             ['system-design', `Sys (${counts.sd || 54})`],
@@ -148,17 +111,18 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
               key={k}
               type="button"
               onClick={() => setGroup(k as typeof group)}
-              className={`px-2 py-1 rounded-md text-[10px] font-semibold border transition ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition ${
                 group === k
-                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                  : 'bg-rock-900 border-rock-800 text-rock-400 hover:text-rock-100'
+                  ? 'bg-n8n-400/10 border-n8n-400 text-n8n-300'
+                  : 'bg-rock-900 border-rock-750 text-rock-300 hover:text-rock-0 hover:bg-rock-800'
               }`}
             >
               {lbl}
             </button>
           ))}
         </div>
-        <div className="flex gap-1">
+
+        <div className="flex gap-1.5">
           {[
             ['all', 'All Modes'],
             ['executable', 'Executable (Sim)'],
@@ -168,10 +132,10 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
               key={k}
               type="button"
               onClick={() => setModeFilter(k as typeof modeFilter)}
-              className={`flex-1 py-0.5 rounded text-[9.5px] font-semibold border transition ${
+              className={`flex-1 py-1 rounded-md text-[10px] font-semibold border transition ${
                 modeFilter === k
-                  ? 'bg-rock-800 border-rock-600 text-rock-100'
-                  : 'bg-transparent border-rock-850 text-rock-500 hover:text-rock-300'
+                  ? 'bg-rock-800 border-rock-600 text-rock-0'
+                  : 'bg-transparent border-rock-750 text-rock-400 hover:text-rock-200'
               }`}
             >
               {lbl}
@@ -180,48 +144,94 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
         </div>
       </div>
 
-      {/* Node Grid */}
-      <div className="flex-1 overflow-y-auto p-2.5">
-        {error && <div className="text-xs text-red-400 p-3">{error}</div>}
-        {!error && nodes.length === 0 && (
-          <div className="text-xs text-rock-400 p-6 text-center">Loading 242 SVGs…</div>
+      {/* Global Simulation State Strip */}
+      <div className="px-3.5 py-2.5 border-b border-rock-750 bg-rock-950 space-y-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onSetAllStates('active')}
+            className="flex-1 h-7 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 text-emerald-300 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
+          >
+            <Play className="w-3 h-3" /> Active
+          </button>
+          <button
+            type="button"
+            onClick={() => onSetAllStates('off')}
+            className="flex-1 h-7 rounded-md bg-white hover:bg-rock-800 border border-rock-700 text-rock-300 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
+          >
+            <Pause className="w-3 h-3" /> Pause Off
+          </button>
+          <button
+            type="button"
+            onClick={() => onSetAllStates('error')}
+            className="flex-1 h-7 rounded-md bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-600 text-[10px] font-semibold flex items-center justify-center gap-1 transition"
+          >
+            <TriangleAlert className="w-3 h-3" /> Error
+          </button>
+        </div>
+
+        {validationErrors.length > 0 && (
+          <div className="rounded-md bg-red-500/10 border border-red-500/35 px-2.5 py-1.5 text-[10px] text-red-600 space-y-0.5 max-h-16 overflow-y-auto">
+            {validationErrors.slice(0, 3).map((e) => (
+              <div key={e.id}>• {e.message}</div>
+            ))}
+          </div>
         )}
-        <div className="grid grid-cols-2 gap-2">
-          {filtered.map((n) => (
-            <button
-              key={n.slug}
-              type="button"
-              onClick={() => onAddNode(n)}
-              className="group text-left rounded-lg border border-rock-800 bg-rock-900/70 hover:border-cyan-400/70 hover:bg-rock-850 p-1.5 transition-colors"
-              style={{ contentVisibility: 'auto', containIntrinsicSize: '180px 145px', contain: 'layout style paint' }}
-              title={`${n.name} (${n.mode}) — click to add`}
-            >
-              <div className="w-full aspect-[240/160] rounded overflow-hidden bg-rock-950">
-                <img
-                  src={`/svgs/${n.file}?v=6`}
-                  alt={n.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-contain block"
-                />
-              </div>
-              <div className="mt-1.5 flex items-center justify-between gap-1 px-0.5">
-                <span className="text-[11px] font-semibold text-rock-0 truncate">
+      </div>
+
+      {/* Authentic n8n Horizontal Node Picker List */}
+      <div className="flex-1 overflow-y-auto divide-y divide-rock-750/70">
+        {error && <div className="text-xs text-red-500 p-4">{error}</div>}
+        {!error && nodes.length === 0 && (
+          <div className="text-xs text-rock-400 p-6 text-center">Loading nodes…</div>
+        )}
+
+        {filtered.map((n) => (
+          <button
+            key={n.slug}
+            type="button"
+            onClick={() => onAddNode(n)}
+            className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left bg-white hover:bg-rock-950 transition-colors group"
+            style={{ contentVisibility: 'auto', containIntrinsicSize: '340px 58px' }}
+            title={`${n.name} (${n.mode}) — click to add`}
+          >
+            <N8nNodeIcon
+              size="sm"
+              meta={{
+                slug: n.slug,
+                name: n.name,
+                subtitle: n.subtitle,
+                category: n.categoryLabel,
+                group: n.group,
+                accent: n.accent,
+                mode: n.mode,
+              }}
+            />
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[12.5px] font-semibold text-rock-0 truncate group-hover:text-n8n-300 transition-colors">
                   {n.name}
                 </span>
                 <span
-                  className={`text-[8px] font-bold px-1 rounded shrink-0 ${
+                  className={`text-[8.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                     n.mode === 'executable'
-                      ? 'bg-emerald-500/20 text-emerald-300'
+                      ? 'bg-emerald-500/10 text-emerald-300'
                       : 'bg-rock-800 text-rock-400'
                   }`}
                 >
                   {n.mode === 'executable' ? 'SIM' : 'SPEC'}
                 </span>
               </div>
-            </button>
-          ))}
-        </div>
+              <div className="text-[11px] text-rock-400 truncate mt-0.5">
+                {n.subtitle || n.categoryLabel}
+              </div>
+            </div>
+
+            <ChevronRight className="w-4 h-4 text-rock-500 group-hover:text-n8n-400 shrink-0 transition-transform group-hover:translate-x-0.5" />
+          </button>
+        ))}
+
         {nodes.length > 0 && filtered.length === 0 && (
           <div className="text-xs text-rock-500 text-center py-8">
             No matching nodes found.

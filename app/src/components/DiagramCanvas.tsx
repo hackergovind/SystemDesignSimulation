@@ -1,26 +1,21 @@
 import React, { useRef, useState } from 'react';
 import {
   ArrowUpRight,
-  Bot,
   Box,
   Check,
   Copy,
-  Cpu,
-  Database,
-  Globe,
-  HardDrive,
   Layers,
   MessageSquare,
   Plus,
   Send,
-  Server,
   Sparkles,
   Trash2,
   User,
   X,
 } from 'lucide-react';
 import { KIND_MAP } from '../data/catalog';
-import { SvgNodeCard } from './SvgNodeCard';
+import { AnimatedSystemIcon, type SystemIconKey } from './AnimatedSystemIcons';
+import { N8nNodeCard } from './N8nSystemNode';
 import {
   ActiveFilters,
   Diagram,
@@ -69,29 +64,23 @@ interface DiagramCanvasProps {
 }
 
 const renderKindIcon = (kind: ObjectKind, color: string) => {
-  const props = { className: 'w-4 h-4 shrink-0', style: { color } };
-  switch (kind) {
-    case 'person':
-      return <User {...props} />;
-    case 'bot':
-      return <Bot {...props} />;
-    case 'system':
-      return <Box {...props} />;
-    case 'group':
-      return <Layers {...props} />;
-    case 'webapp':
-    case 'uiview':
-      return <Globe {...props} />;
-    case 'api':
-    case 'controller':
-      return <Server {...props} />;
-    case 'database':
-      return <Database {...props} />;
-    case 'bucket':
-      return <HardDrive {...props} />;
-    default:
-      return <Cpu {...props} />;
-  }
+  const keyMap: Record<ObjectKind, SystemIconKey> = {
+    person: 'person',
+    bot: 'llm-ai',
+    system: 'microservice',
+    group: 'dag-workflow',
+    webapp: 'cdn-edge',
+    uiview: 'cdn-edge',
+    api: 'api-gateway',
+    controller: 'api-gateway',
+    database: 'database',
+    bucket: 'object-storage',
+    app: 'microservice',
+    library: 'feature-store',
+    event: 'event-bus',
+    client: 'person',
+  };
+  return <AnimatedSystemIcon iconKey={keyMap[kind] ?? 'microservice'} color={color} className="w-4 h-4 shrink-0" />;
 };
 
 // Compute intersection point of a ray from rect center toward (tx, ty) with the rect border
@@ -107,6 +96,57 @@ function rectEdgePoint(p: DiagramPlacement, tx: number, ty: number) {
   const sy = Math.abs(dy) > 0 ? hh / Math.abs(dy) : Infinity;
   const scale = Math.min(sx, sy);
   return { x: cx + dx * scale, y: cy + dy * scale };
+}
+
+// n8n-style smooth horizontal/vertical Bezier path between nodes
+function n8nBezierPath(
+  srcP: DiagramPlacement,
+  tgtP: DiagramPlacement,
+  srcIsTile = false,
+  tgtIsTile = false
+) {
+  const srcCx = srcP.x + srcP.width / 2;
+  const srcCy = srcIsTile ? srcP.y + 44 : srcP.y + srcP.height / 2;
+  const tgtCx = tgtP.x + tgtP.width / 2;
+  const tgtCy = tgtIsTile ? tgtP.y + 44 : tgtP.y + tgtP.height / 2;
+  const srcHalfW = srcIsTile ? 44 : srcP.width / 2;
+  const tgtHalfW = tgtIsTile ? 44 : tgtP.width / 2;
+  const dx = tgtCx - srcCx;
+  const dy = tgtCy - srcCy;
+
+  if (Math.abs(dx) >= Math.abs(dy) * 0.6) {
+    const goRight = dx >= 0;
+    const startX = goRight ? srcCx + srcHalfW : srcCx - srcHalfW;
+    const startY = srcCy;
+    const endX = goRight ? tgtCx - tgtHalfW : tgtCx + tgtHalfW;
+    const endY = tgtCy;
+    const handle = Math.max(52, Math.abs(endX - startX) * 0.45);
+    const cp1x = startX + (goRight ? handle : -handle);
+    const cp2x = endX + (goRight ? -handle : handle);
+    return {
+      start: { x: startX, y: startY },
+      end: { x: endX, y: endY },
+      pathD: `M ${startX} ${startY} C ${cp1x} ${startY}, ${cp2x} ${endY}, ${endX} ${endY}`,
+      labelX: 0.125 * startX + 0.375 * cp1x + 0.375 * cp2x + 0.125 * endX,
+      labelY: (startY + endY) / 2,
+    };
+  }
+
+  const goDown = dy >= 0;
+  const startX = srcCx;
+  const startY = goDown ? srcP.y + (srcIsTile ? 120 : srcP.height) : srcP.y;
+  const endX = tgtCx;
+  const endY = goDown ? tgtP.y : tgtP.y + (tgtIsTile ? 120 : tgtP.height);
+  const handle = Math.max(48, Math.abs(endY - startY) * 0.45);
+  const cp1y = startY + (goDown ? handle : -handle);
+  const cp2y = endY + (goDown ? -handle : handle);
+  return {
+    start: { x: startX, y: startY },
+    end: { x: endX, y: endY },
+    pathD: `M ${startX} ${startY} C ${startX} ${cp1y}, ${endX} ${cp2y}, ${endX} ${endY}`,
+    labelX: (startX + endX) / 2,
+    labelY: 0.125 * startY + 0.375 * cp1y + 0.375 * cp2y + 0.125 * endY,
+  };
 }
 
 type ContextMenuState =
@@ -298,11 +338,11 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
       }`}
       style={{ backgroundPosition: `${pan.x}px ${pan.y + 10}px` }}
     >
-      {/* Empty State */}
+      {/* Empty State — n8n "Add first step..." */}
       {placedNodes.length === 0 && (
         <div
           data-testid="empty-diagram-helper"
-          className="pointer-events-auto absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[265px] min-h-[164px] rounded-xl border border-rock-800 bg-rock-925/25 backdrop-blur-[1.5px] flex flex-col items-center justify-center p-5 text-center gap-3 z-10"
+          className="pointer-events-auto absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-4 z-10"
         >
           <button
             type="button"
@@ -310,14 +350,13 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
               e.stopPropagation();
               onDoubleClickCanvas(520, 310, 'system');
             }}
-            className="h-8 w-8 rounded-lg bg-rock-800 hover:bg-rock-700 border border-rock-700 flex items-center justify-center text-rock-150 transition"
+            className="w-24 h-24 rounded-xl border-2 border-dashed border-rock-600 hover:border-n8n-400 bg-rock-925/80 hover:bg-rock-850 flex items-center justify-center text-rock-300 hover:text-n8n-400 transition shadow-lg"
+            title="Add first step"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-8 h-8" />
           </button>
-          <p className="text-[13px] text-rock-300 leading-snug">
-            Double click anywhere
-            <br />
-            to add an object
+          <p className="text-sm font-medium text-neutral-700 leading-snug">
+            Add first step…
           </p>
           <button
             type="button"
@@ -325,10 +364,10 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
               e.stopPropagation();
               onLoadSample();
             }}
-            className="mt-1 px-3 py-1.5 rounded-md bg-rock-925/90 hover:bg-rock-800 border border-rock-750 text-[11px] font-medium text-cyan-300 flex items-center gap-1.5 transition"
+            className="px-3.5 py-2 rounded-lg bg-rock-800 hover:bg-rock-700 border border-rock-600 text-xs font-medium text-n8n-300 flex items-center gap-1.5 transition"
           >
-            <Sparkles className="w-3 h-3" />
-            <span>Load full Blogwoman sample</span>
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Load sample workflow</span>
           </button>
         </div>
       )}
@@ -349,22 +388,22 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
-              markerWidth="7"
-              markerHeight="7"
+              markerWidth="6.5"
+              markerHeight="6.5"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c8487" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9e6199" />
             </marker>
             <marker
               id="arrow-active"
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
-              markerWidth="7"
-              markerHeight="7"
+              markerWidth="6.5"
+              markerHeight="6.5"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#73e5f6" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#e1ff00" />
             </marker>
           </defs>
 
@@ -373,13 +412,14 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
             const tgtP = placementMap.get(conn.targetId);
             if (!srcP || !tgtP) return null;
 
-            const srcCenter = { x: srcP.x + srcP.width / 2, y: srcP.y + srcP.height / 2 };
-            const tgtCenter = { x: tgtP.x + tgtP.width / 2, y: tgtP.y + tgtP.height / 2 };
-            const start = rectEdgePoint(srcP, tgtCenter.x, tgtCenter.y);
-            const end = rectEdgePoint(tgtP, srcCenter.x, srcCenter.y);
-
-            const midX = (start.x + end.x) / 2;
-            const midY = (start.y + end.y) / 2;
+            const srcObj = allObjects.find((o) => o.id === conn.sourceId);
+            const tgtObj = allObjects.find((o) => o.id === conn.targetId);
+            const { start, end, pathD, labelX, labelY } = n8nBezierPath(
+              srcP,
+              tgtP,
+              Boolean(srcObj?.svgSlug),
+              Boolean(tgtObj?.svgSlug)
+            );
             const isSelected = selectedConnectionId === conn.id;
             const stepNum = flowStepByConnId.get(conn.id);
             const isCurrentStep =
@@ -390,21 +430,10 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
             const stroke = isInvalid
               ? '#ef4444'
               : isSelected || isInFlow
-              ? '#73e5f6'
+              ? '#e1ff00'
               : conn.status === 'future'
-              ? '#8b5cf6'
-              : '#6b7275';
-
-            // Slight curve for cleaner visual separation
-            const dx = end.x - start.x;
-            const dy = end.y - start.y;
-            const len = Math.hypot(dx, dy) || 1;
-            const offset = Math.min(18, len * 0.06);
-            const ctrlX = midX - (dy / len) * offset;
-            const ctrlY = midY + (dx / len) * offset;
-            const pathD = `M ${start.x} ${start.y} Q ${ctrlX} ${ctrlY} ${end.x} ${end.y}`;
-            const labelX = 0.25 * start.x + 0.5 * ctrlX + 0.25 * end.x;
-            const labelY = 0.25 * start.y + 0.5 * ctrlY + 0.25 * end.y;
+              ? '#7c3aed'
+              : '#9e6199';
 
             const labelWidth = Math.min(220, Math.max(70, (conn.label?.length || 0) * 6.5 + (stepNum ? 44 : 22)));
 
@@ -433,8 +462,8 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                   d={pathD}
                   fill="none"
                   stroke={stroke}
-                  strokeWidth={isSelected || isCurrentStep ? 3 : isInFlow ? 2.5 : 1.75}
-                  strokeDasharray={isInvalid ? '4 3' : isInFlow || conn.status === 'future' ? '6 4' : undefined}
+                  strokeWidth={isSelected || isCurrentStep ? 2.8 : isInFlow ? 2.4 : 2}
+                  strokeDasharray={isInvalid ? '5 4' : isInFlow || conn.status === 'future' ? '6 4' : undefined}
                   markerEnd={isSelected || isInFlow ? 'url(#arrow-active)' : 'url(#arrow-default)'}
                   markerStart={
                     conn.direction === 'two-way'
@@ -444,6 +473,9 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                       : undefined
                   }
                 />
+                {/* n8n Connection Endpoints */}
+                <circle cx={start.x} cy={start.y} r={3.5} fill={stroke} />
+                <circle cx={end.x} cy={end.y} r={3} fill={stroke} opacity={0.7} />
                 {(conn.label || stepNum) && (
                   <g transform={`translate(${labelX}, ${labelY})`}>
                     <rect
@@ -451,18 +483,18 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                       y={-12}
                       width={labelWidth}
                       height={24}
-                      rx={6}
-                      fill={isCurrentStep ? '#0e3640' : '#161717'}
-                      stroke={isSelected || isInFlow ? '#27cde9' : '#393b3c'}
+                      rx={12}
+                      fill={isCurrentStep ? '#f9ffcf' : '#ffffff'}
+                      stroke={isSelected || isInFlow ? '#e1ff00' : '#9e6199'}
                       strokeWidth={isCurrentStep ? 1.5 : 1}
                     />
                     {stepNum && (
                       <g transform={`translate(${-labelWidth / 2 + 12}, 0)`}>
-                        <circle r={8} fill={isCurrentStep ? '#73e5f6' : '#27cde9'} />
+                        <circle r={8} fill="#e1ff00" />
                         <text
                           textAnchor="middle"
                           dominantBaseline="central"
-                          fill="#0c0d0d"
+                          fill="#171717"
                           fontSize={10}
                           fontWeight={700}
                         >
@@ -474,8 +506,8 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                       x={stepNum ? 9 : 0}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fill="#f8fafc"
-                      fontSize={12.5}
+                      fill="#262626"
+                      fontSize={11.5}
                       fontWeight={600}
                     >
                       {conn.label}
@@ -496,9 +528,9 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                 y1={s.y}
                 x2={connectingFrom.mouseX}
                 y2={connectingFrom.mouseY}
-                stroke="#73e5f6"
-                strokeWidth={2}
-                strokeDasharray="5 5"
+                stroke="#e1ff00"
+                strokeWidth={2.2}
+                strokeDasharray="6 4"
                 markerEnd="url(#arrow-active)"
               />
             );
@@ -548,41 +580,50 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                   setConnectingFrom(null);
                 }
               }}
-              style={{
-                left: placement.x,
-                top: placement.y,
-                width: placement.width,
-                height: obj.svgSlug ? placement.height : undefined,
-                minHeight: placement.height,
-                borderColor: obj.svgSlug
-                  ? isSelected
-                    ? '#73e5f6'
-                    : 'transparent'
-                  : isSelected
-                  ? '#73e5f6'
-                  : meta.border,
-                opacity: matches ? 1 : 0.22,
-              }}
-              className={`pointer-events-auto absolute rounded-xl group transition-shadow ${
-                obj.svgSlug
-                  ? 'border p-0 bg-transparent'
-                  : `border p-3.5 ${
-                      obj.kind === 'group'
-                        ? 'bg-rock-925/35 border-dashed'
-                        : obj.status === 'future'
-                        ? 'bg-rock-925/90 border-dashed shadow-xl'
-                        : 'bg-rock-925/95 shadow-xl'
-                    }`
-              } ${
-                isSelected
-                  ? 'ring-2 ring-cyan-300/50 shadow-[0_0_24px_rgba(115,229,246,0.2)]'
-                  : ''
-              }`}
+                style={{
+                  left: placement.x,
+                  top: placement.y,
+                  width: placement.width,
+                  height: obj.svgSlug ? placement.height : undefined,
+                  minHeight: placement.height,
+                  borderColor: obj.svgSlug
+                    ? 'transparent'
+                    : isSelected
+                    ? '#e1ff00'
+                    : meta.border,
+                  opacity: matches ? 1 : 0.22,
+                }}
+                className={`pointer-events-auto absolute rounded-xl group transition-shadow ${
+                  obj.svgSlug
+                    ? 'border-0 p-0 bg-transparent flex items-start justify-center'
+                    : `border p-3.5 ${
+                        obj.kind === 'group'
+                          ? 'bg-white/60 border-dashed'
+                          : obj.status === 'future'
+                          ? 'bg-white border-dashed shadow-sm'
+                          : 'bg-white shadow-sm hover:shadow-md'
+                      }`
+                } ${
+                  !obj.svgSlug && isSelected
+                    ? 'ring-2 ring-n8n-400/70 shadow-[0_0_24px_rgba(225,255,0,0.35)]'
+                    : ''
+                }`}
             >
               {obj.svgSlug ? (
-                <SvgNodeCard
-                  slug={obj.svgSlug}
+                <N8nNodeCard
+                  selected={isSelected}
                   state={obj.runtimeState ?? 'active'}
+                  meta={{
+                    slug: obj.svgSlug,
+                    name: obj.name,
+                    subtitle: obj.description,
+                    category: obj.registryCategory,
+                    group: obj.registryGroup,
+                    accent: obj.accentColor,
+                    mode: obj.nodeMode,
+                    inPort: obj.inPortType,
+                    outPort: obj.outPortType,
+                  }}
                 />
               ) : (
                 <>
@@ -626,7 +667,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                 {team && (
                   <span
                     className="px-1.5 py-0.5 rounded text-[10px] font-medium border border-rock-750"
-                    style={{ color: team.color, backgroundColor: 'rgba(22,23,23,0.9)' }}
+                    style={{ color: team.color, backgroundColor: '#f3f4f6' }}
                   >
                     {team.name}
                   </span>
@@ -662,7 +703,11 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                   const pt = toCanvasCoords(e.clientX, e.clientY);
                   setConnectingFrom({ sourceId: obj.id, mouseX: pt.x, mouseY: pt.y });
                 }}
-                className="opacity-0 group-hover:opacity-100 absolute -right-2.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-rock-900 border border-cyan-300 text-cyan-300 flex items-center justify-center shadow hover:scale-110 transition"
+                className={`opacity-0 group-hover:opacity-100 absolute h-6 w-6 rounded-md bg-white border border-n8n-400 text-n8n-400 flex items-center justify-center shadow-sm hover:bg-n8n-400 hover:text-white transition ${
+                  obj.svgSlug
+                    ? 'right-[calc(50%-56px)] top-[32px]'
+                    : '-right-3 top-1/2 -translate-y-1/2'
+                }`}
               >
                 <Plus className="w-3 h-3" />
               </button>
@@ -727,7 +772,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                   setPendingCommentPos(null);
                   setNewCommentText('');
                 }}
-                className="px-2.5 py-1 rounded-md bg-cyan-400 hover:bg-cyan-300 text-rock-950 text-xs font-semibold"
+                className="px-2.5 py-1 rounded-md bg-n8n-400 hover:bg-n8n-500 text-white text-xs font-semibold"
               >
                 Post
               </button>
@@ -749,7 +794,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                 type="button"
                 onClick={() => setOpenCommentId(isOpen ? null : c.id)}
                 className={`h-7 w-7 rounded-full flex items-center justify-center shadow-lg border-2 border-rock-925 transition ${
-                  c.resolved ? 'bg-emerald-400 text-rock-950' : 'bg-cyan-400 text-rock-950'
+                  c.resolved ? 'bg-emerald-500 text-white' : 'bg-n8n-400 text-neutral-900'
                 }`}
                 title={c.text}
               >

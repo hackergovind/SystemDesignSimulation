@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeftRight, ArrowUpRight, Play, Trash2, X } from 'lucide-react';
 import { KIND_MAP, OBJECT_KINDS } from '../data/catalog';
 import { runMicroSim, type DeterministicSimOutput } from '../data/svgRegistry';
-import { SvgNodeCard } from './SvgNodeCard';
+import { N8nNodeCard } from './N8nSystemNode';
 import {
   Diagram,
   ModelConnection,
@@ -60,7 +60,7 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
     const src = allObjects.find((n) => n.id === selectedConnection.sourceId);
     const tgt = allObjects.find((n) => n.id === selectedConnection.targetId);
     return (
-      <aside className="fixed right-3 top-[62px] z-20 w-[340px] max-w-[calc(100vw-24px)] rounded-xl border border-rock-750 bg-rock-925/95 backdrop-blur-[4px] shadow-2xl p-4 space-y-3 text-xs">
+      <aside className="fixed right-0 top-14 bottom-0 z-30 w-[360px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl p-4 space-y-3 text-xs overflow-y-auto">
         <div className="flex items-center justify-between">
           <div>
             <div className="text-[11px] uppercase tracking-wider text-cyan-300 font-semibold">
@@ -214,7 +214,7 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
   );
 
   return (
-    <aside className="fixed right-3 top-[62px] z-20 w-[340px] max-w-[calc(100vw-24px)] rounded-xl border border-rock-750 bg-rock-925/95 backdrop-blur-[4px] shadow-2xl overflow-hidden flex flex-col max-h-[calc(100vh-130px)]">
+    <aside className="fixed right-0 top-14 bottom-0 z-30 w-[360px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl overflow-hidden flex flex-col">
       <div className="px-4 pt-3.5 pb-2.5 border-b border-rock-800 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <span
@@ -237,10 +237,20 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
       {/* Live SVG Runtime State & Deterministic Micro-Sim Controls */}
       {selectedObject.svgSlug && (
         <div className="px-4 py-3 border-b border-rock-800 bg-rock-950/60 space-y-2.5 text-xs">
-          <div className="w-full aspect-[240/160] rounded-lg overflow-hidden bg-rock-950 border border-rock-800">
-            <SvgNodeCard
-              slug={selectedObject.svgSlug}
+          <div className="w-full py-4 rounded-xl bg-rock-950 border border-rock-750 flex items-center justify-center">
+            <N8nNodeCard
               state={selectedObject.runtimeState ?? 'active'}
+              meta={{
+                slug: selectedObject.svgSlug,
+                name: selectedObject.name,
+                subtitle: selectedObject.description,
+                category: selectedObject.registryCategory,
+                group: selectedObject.registryGroup,
+                accent: selectedObject.accentColor,
+                mode: selectedObject.nodeMode,
+                inPort: selectedObject.inPortType,
+                outPort: selectedObject.outPortType,
+              }}
             />
           </div>
           <div className="flex items-center justify-between gap-1.5 text-[10px]">
@@ -289,12 +299,12 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
               setSimResult(res);
               onUpdateObject(selectedObject.id, { runtimeState: res.suggestedState });
             }}
-            className="w-full py-1.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition"
+            className="w-full py-2 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-neutral-900 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition shadow-sm"
           >
             <Play className="w-3 h-3" />
             <span>
               {selectedObject.nodeMode === 'executable'
-                ? 'Run Deterministic Sim'
+                ? 'Execute step (Sim)'
                 : 'Preview Port Contract Trace'}
             </span>
           </button>
