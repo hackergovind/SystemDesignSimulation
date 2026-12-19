@@ -474,9 +474,9 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                       x={stepNum ? 9 : 0}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fill="#dadddd"
-                      fontSize={11}
-                      fontWeight={500}
+                      fill="#f8fafc"
+                      fontSize={12.5}
+                      fontWeight={600}
                     >
                       {conn.label}
                     </text>

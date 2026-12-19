@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" data-state="active" data-slug="db-connector" data-mode="design_only" data-official="false" role="img" aria-labelledby="n056_dbconnec_t n056_dbconnec_d">
+  <title id="n056_dbconnec_t">Database Connector</title>
+  <desc id="n056_dbconnec_d">SQL batch or incremental query read</desc>
+  <defs>
+    <clipPath id="n056_dbconnec_cl">
+      <rect x="9" y="4" width="222" height="152" rx="10"/>
+    </clipPath>
+    <clipPath id="n056_dbconnec_tcl">
+      <rect x="26" y="6" width="164" height="28"/>
+    </clipPath>
+  </defs>
+  <style><![CDATA[
+.n056_dbconnec_root { font-family: Arial, 'Segoe UI', system-ui, -apple-system, sans-serif; }
+.n056_dbconnec_mono { font-family: Consolas, 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.n056_dbconnec_frame { fill: #0e172a; stroke: #334155; stroke-width: 1.5; }
+.n056_dbconnec_border { fill: none !important; stroke: #334155; stroke-width: 1.5; }
+.n056_dbconnec_accent-stroke { stroke: #38bdf8; }
+.n056_dbconnec_accent-fill { fill: #38bdf8; }
+.n056_dbconnec_dot { fill: #34d399; }
+.n056_dbconnec_port { fill: #0a1020; stroke: #38bdf8; stroke-width: 1.6; }
+.n056_dbconnec_err-ov { opacity: 0; pointer-events: none; }
+.n056_dbconnec_title { font-size: 11px; font-weight: 700; fill: #ffffff; }
+.n056_dbconnec_sub { font-size: 7.4px; font-weight: 500; fill: #cbd5e1; }
+
+/* Lightweight state styling (no heavy repaints or SVG filters) */
+[data-state="active"] .n056_dbconnec_dot { animation: n056_dbconnec_pulse 2.2s ease-in-out infinite; }
+[data-state="off"] .n056_dbconnec_dot { fill: #475569; animation: none; }
+[data-state="off"] .n056_dbconnec_stage { opacity: 0.45; }
+[data-state="off"] .n056_dbconnec_frame { stroke: #1e293b; }
+[data-state="off"] .n056_dbconnec_border { stroke: #1e293b; }
+[data-state="off"] .n056_dbconnec_port { stroke: #475569; }
+[data-state="error"] .n056_dbconnec_frame { stroke: #ef4444; stroke-width: 2.2; fill: #1a0f18; }
+[data-state="error"] .n056_dbconnec_border { stroke: #ef4444; stroke-width: 2.2; }
+[data-state="error"] .n056_dbconnec_accent-stroke { stroke: #f87171; }
+[data-state="error"] .n056_dbconnec_dot { fill: #ef4444; animation: n056_dbconnec_errblink 1s ease-in-out infinite; }
+[data-state="error"] .n056_dbconnec_port { stroke: #ef4444; fill: #2a0d16; }
+[data-state="error"] .n056_dbconnec_err-ov { opacity: 1; }
+
+@keyframes n056_dbconnec_pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes n056_dbconnec_errblink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+]]></style>
+  <g class="n056_dbconnec_root">
+    <g clip-path="url(#n056_dbconnec_cl)">
+      <rect x="9" y="4" width="222" height="152" rx="10" class="n056_dbconnec_frame"/>
+      <!-- Solid crisp header bar -->
+      <rect x="9" y="4" width="222" height="32" fill="#0b1222"/>
+      <line x1="9" y1="36" x2="231" y2="36" stroke="#243554" stroke-width="0.9"/>
+      <circle cx="20" cy="19.5" r="3.2" class="n056_dbconnec_dot"/>
+      <g clip-path="url(#n056_dbconnec_tcl)">
+        <text x="29" y="18.2" class="n056_dbconnec_title">Database Connector</text>
+        <text x="29" y="29.2" class="n056_dbconnec_sub">SQL batch or incremental query re…</text>
+      </g>
+      <!-- Mode Badge -->
+      <rect x="193" y="12" width="33" height="15" rx="4.5" fill="#0c4a6e" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="0.8"/>
+      <text x="209.5" y="22.1" text-anchor="middle" font-size="7" font-weight="800" fill="#cbd5e1" letter-spacing="0.04em">SPEC</text>
+      <!-- Static crisp signal rails & squircle logo badge -->
+      <g class="n056_dbconnec_stage">
+        <line x1="13" y1="76" x2="79" y2="76" class="n056_dbconnec_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <line x1="161" y1="76" x2="227" y2="76" class="n056_dbconnec_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <!-- Soft static accent halo -->
+        <rect x="78" y="40" width="84" height="84" rx="20" fill="#38bdf8" fill-opacity="0.08" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
+        <!-- Embedded 128x128 squircle badge logo -->
+        <svg x="82" y="44" width="76" height="76" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet">
+          <defs>
+    <linearGradient id="n056_dbconnec_lg_bg_db_connector" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06282a"/>
+      <stop offset="100%" stop-color="#0f4c5c"/>
+    </linearGradient>
+    <radialGradient id="n056_dbconnec_lg_gl_db_connector" cx="30%" cy="22%" r="70%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="n056_dbconnec_lg_br_db_connector" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#n056_dbconnec_lg_bg_db_connector)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#n056_dbconnec_lg_gl_db_connector)"/>
+  <rect x="7" y="7" width="114" height="114" rx="27" fill="none" stroke="url(#n056_dbconnec_lg_br_db_connector)" stroke-width="2"/>
+  <svg x="30" y="30" width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5v14a9 3 0 0 0 12 2.84" />
+  <path d="M21 5v3" />
+  <path d="m21 12-3 5h4l-3 5" />
+  <path d="M3 12a9 3 0 0 0 11.59 2.87" />
+  </svg>
+        </svg>
+      </g>
+      <!-- Solid crisp footer strip -->
+      <rect x="9" y="132" width="222" height="24" fill="#0b1222"/>
+      <line x1="9" y1="132" x2="231" y2="132" stroke="#243554" stroke-width="0.9"/>
+      <text x="17" y="146.8" class="n056_dbconnec_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">in:event</text>
+      <text x="120" y="146.8" text-anchor="middle" font-size="7" font-weight="800" fill="#38bdf8" letter-spacing="0.04em">INGESTION</text>
+      <text x="223" y="146.8" text-anchor="end" class="n056_dbconnec_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">out:tabular</text>
+      <!-- Error overlay indicator -->
+      <g class="n056_dbconnec_err-ov">
+        <rect x="182" y="114" width="43" height="14" rx="4" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+        <text x="203.5" y="123.6" text-anchor="middle" font-size="7" font-weight="800" fill="#fecaca">ERROR</text>
+      </g>
+    </g>
+    <!-- Crisp border overlay -->
+    <rect x="9" y="4" width="222" height="152" rx="10" fill="none" class="n056_dbconnec_border"/>
+    <!-- XYFlow Exact Handles at (9,76) and (231,76) -->
+    <circle cx="9" cy="76" r="4.4" class="n056_dbconnec_port"/>
+    <circle cx="9" cy="76" r="1.5" class="n056_dbconnec_accent-fill"/>
+    <circle cx="231" cy="76" r="4.4" class="n056_dbconnec_port"/>
+    <circle cx="231" cy="76" r="1.5" class="n056_dbconnec_accent-fill"/>
+  </g>
+</svg>

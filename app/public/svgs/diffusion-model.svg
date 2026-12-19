@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" data-state="active" data-slug="diffusion-model" data-mode="design_only" data-official="false" role="img" aria-labelledby="n130_diffusio_t n130_diffusio_d">
+  <title id="n130_diffusio_t">Diffusion Model</title>
+  <desc id="n130_diffusio_d">Iterative noise schedule denoising</desc>
+  <defs>
+    <clipPath id="n130_diffusio_cl">
+      <rect x="9" y="4" width="222" height="152" rx="10"/>
+    </clipPath>
+    <clipPath id="n130_diffusio_tcl">
+      <rect x="26" y="6" width="164" height="28"/>
+    </clipPath>
+  </defs>
+  <style><![CDATA[
+.n130_diffusio_root { font-family: Arial, 'Segoe UI', system-ui, -apple-system, sans-serif; }
+.n130_diffusio_mono { font-family: Consolas, 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.n130_diffusio_frame { fill: #0e172a; stroke: #334155; stroke-width: 1.5; }
+.n130_diffusio_border { fill: none !important; stroke: #334155; stroke-width: 1.5; }
+.n130_diffusio_accent-stroke { stroke: #a855f7; }
+.n130_diffusio_accent-fill { fill: #a855f7; }
+.n130_diffusio_dot { fill: #34d399; }
+.n130_diffusio_port { fill: #0a1020; stroke: #a855f7; stroke-width: 1.6; }
+.n130_diffusio_err-ov { opacity: 0; pointer-events: none; }
+.n130_diffusio_title { font-size: 11px; font-weight: 700; fill: #ffffff; }
+.n130_diffusio_sub { font-size: 7.4px; font-weight: 500; fill: #cbd5e1; }
+
+/* Lightweight state styling (no heavy repaints or SVG filters) */
+[data-state="active"] .n130_diffusio_dot { animation: n130_diffusio_pulse 2.2s ease-in-out infinite; }
+[data-state="off"] .n130_diffusio_dot { fill: #475569; animation: none; }
+[data-state="off"] .n130_diffusio_stage { opacity: 0.45; }
+[data-state="off"] .n130_diffusio_frame { stroke: #1e293b; }
+[data-state="off"] .n130_diffusio_border { stroke: #1e293b; }
+[data-state="off"] .n130_diffusio_port { stroke: #475569; }
+[data-state="error"] .n130_diffusio_frame { stroke: #ef4444; stroke-width: 2.2; fill: #1a0f18; }
+[data-state="error"] .n130_diffusio_border { stroke: #ef4444; stroke-width: 2.2; }
+[data-state="error"] .n130_diffusio_accent-stroke { stroke: #f87171; }
+[data-state="error"] .n130_diffusio_dot { fill: #ef4444; animation: n130_diffusio_errblink 1s ease-in-out infinite; }
+[data-state="error"] .n130_diffusio_port { stroke: #ef4444; fill: #2a0d16; }
+[data-state="error"] .n130_diffusio_err-ov { opacity: 1; }
+
+@keyframes n130_diffusio_pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes n130_diffusio_errblink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+]]></style>
+  <g class="n130_diffusio_root">
+    <g clip-path="url(#n130_diffusio_cl)">
+      <rect x="9" y="4" width="222" height="152" rx="10" class="n130_diffusio_frame"/>
+      <!-- Solid crisp header bar -->
+      <rect x="9" y="4" width="222" height="32" fill="#0b1222"/>
+      <line x1="9" y1="36" x2="231" y2="36" stroke="#243554" stroke-width="0.9"/>
+      <circle cx="20" cy="19.5" r="3.2" class="n130_diffusio_dot"/>
+      <g clip-path="url(#n130_diffusio_tcl)">
+        <text x="29" y="18.2" class="n130_diffusio_title">Diffusion Model</text>
+        <text x="29" y="29.2" class="n130_diffusio_sub">Iterative noise schedule denoising</text>
+      </g>
+      <!-- Mode Badge -->
+      <rect x="193" y="12" width="33" height="15" rx="4.5" fill="#581c87" stroke="#a855f7" stroke-opacity="0.7" stroke-width="0.8"/>
+      <text x="209.5" y="22.1" text-anchor="middle" font-size="7" font-weight="800" fill="#cbd5e1" letter-spacing="0.04em">SPEC</text>
+      <!-- Static crisp signal rails & squircle logo badge -->
+      <g class="n130_diffusio_stage">
+        <line x1="13" y1="76" x2="79" y2="76" class="n130_diffusio_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <line x1="161" y1="76" x2="227" y2="76" class="n130_diffusio_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <!-- Soft static accent halo -->
+        <rect x="78" y="40" width="84" height="84" rx="20" fill="#a855f7" fill-opacity="0.08" stroke="#a855f7" stroke-opacity="0.35" stroke-width="1"/>
+        <!-- Embedded 128x128 squircle badge logo -->
+        <svg x="82" y="44" width="76" height="76" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet">
+          <defs>
+    <linearGradient id="n130_diffusio_lg_bg_diffusion_model" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <radialGradient id="n130_diffusio_lg_gl_diffusion_model" cx="30%" cy="22%" r="70%">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="n130_diffusio_lg_br_diffusion_model" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#n130_diffusio_lg_bg_diffusion_model)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#n130_diffusio_lg_gl_diffusion_model)"/>
+  <rect x="7" y="7" width="114" height="114" rx="27" fill="none" stroke="url(#n130_diffusio_lg_br_diffusion_model)" stroke-width="2"/>
+  <svg x="30" y="30" width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="M20 2v4" />
+  <path d="M22 4h-4" />
+  <circle cx="4" cy="20" r="2" />
+  </svg>
+        </svg>
+      </g>
+      <!-- Solid crisp footer strip -->
+      <rect x="9" y="132" width="222" height="24" fill="#0b1222"/>
+      <line x1="9" y1="132" x2="231" y2="132" stroke="#243554" stroke-width="0.9"/>
+      <text x="17" y="146.8" class="n130_diffusio_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">in:tensor</text>
+      <text x="120" y="146.8" text-anchor="middle" font-size="7" font-weight="800" fill="#a855f7" letter-spacing="0.04em">TRANSFORMERS</text>
+      <text x="223" y="146.8" text-anchor="end" class="n130_diffusio_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">out:tensor</text>
+      <!-- Error overlay indicator -->
+      <g class="n130_diffusio_err-ov">
+        <rect x="182" y="114" width="43" height="14" rx="4" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+        <text x="203.5" y="123.6" text-anchor="middle" font-size="7" font-weight="800" fill="#fecaca">ERROR</text>
+      </g>
+    </g>
+    <!-- Crisp border overlay -->
+    <rect x="9" y="4" width="222" height="152" rx="10" fill="none" class="n130_diffusio_border"/>
+    <!-- XYFlow Exact Handles at (9,76) and (231,76) -->
+    <circle cx="9" cy="76" r="4.4" class="n130_diffusio_port"/>
+    <circle cx="9" cy="76" r="1.5" class="n130_diffusio_accent-fill"/>
+    <circle cx="231" cy="76" r="4.4" class="n130_diffusio_port"/>
+    <circle cx="231" cy="76" r="1.5" class="n130_diffusio_accent-fill"/>
+  </g>
+</svg>

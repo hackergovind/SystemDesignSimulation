@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" data-state="active" data-slug="opentelemetry-collector" data-mode="executable" data-official="true" role="img" aria-labelledby="n054_opentele_t n054_opentele_d">
+  <title id="n054_opentele_t">OpenTelemetry Collector</title>
+  <desc id="n054_opentele_d">Receive, batch &amp; export telemetry</desc>
+  <defs>
+    <clipPath id="n054_opentele_cl">
+      <rect x="9" y="4" width="222" height="152" rx="10"/>
+    </clipPath>
+    <clipPath id="n054_opentele_tcl">
+      <rect x="26" y="6" width="164" height="28"/>
+    </clipPath>
+  </defs>
+  <style><![CDATA[
+.n054_opentele_root { font-family: Arial, 'Segoe UI', system-ui, -apple-system, sans-serif; }
+.n054_opentele_mono { font-family: Consolas, 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.n054_opentele_frame { fill: #0e172a; stroke: #334155; stroke-width: 1.5; }
+.n054_opentele_border { fill: none !important; stroke: #334155; stroke-width: 1.5; }
+.n054_opentele_accent-stroke { stroke: #2dd4bf; }
+.n054_opentele_accent-fill { fill: #2dd4bf; }
+.n054_opentele_dot { fill: #34d399; }
+.n054_opentele_port { fill: #0a1020; stroke: #2dd4bf; stroke-width: 1.6; }
+.n054_opentele_err-ov { opacity: 0; pointer-events: none; }
+.n054_opentele_title { font-size: 11px; font-weight: 700; fill: #ffffff; }
+.n054_opentele_sub { font-size: 7.4px; font-weight: 500; fill: #cbd5e1; }
+
+/* Lightweight state styling (no heavy repaints or SVG filters) */
+[data-state="active"] .n054_opentele_dot { animation: n054_opentele_pulse 2.2s ease-in-out infinite; }
+[data-state="off"] .n054_opentele_dot { fill: #475569; animation: none; }
+[data-state="off"] .n054_opentele_stage { opacity: 0.45; }
+[data-state="off"] .n054_opentele_frame { stroke: #1e293b; }
+[data-state="off"] .n054_opentele_border { stroke: #1e293b; }
+[data-state="off"] .n054_opentele_port { stroke: #475569; }
+[data-state="error"] .n054_opentele_frame { stroke: #ef4444; stroke-width: 2.2; fill: #1a0f18; }
+[data-state="error"] .n054_opentele_border { stroke: #ef4444; stroke-width: 2.2; }
+[data-state="error"] .n054_opentele_accent-stroke { stroke: #f87171; }
+[data-state="error"] .n054_opentele_dot { fill: #ef4444; animation: n054_opentele_errblink 1s ease-in-out infinite; }
+[data-state="error"] .n054_opentele_port { stroke: #ef4444; fill: #2a0d16; }
+[data-state="error"] .n054_opentele_err-ov { opacity: 1; }
+
+@keyframes n054_opentele_pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes n054_opentele_errblink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+]]></style>
+  <g class="n054_opentele_root">
+    <g clip-path="url(#n054_opentele_cl)">
+      <rect x="9" y="4" width="222" height="152" rx="10" class="n054_opentele_frame"/>
+      <!-- Solid crisp header bar -->
+      <rect x="9" y="4" width="222" height="32" fill="#0b1222"/>
+      <line x1="9" y1="36" x2="231" y2="36" stroke="#243554" stroke-width="0.9"/>
+      <circle cx="20" cy="19.5" r="3.2" class="n054_opentele_dot"/>
+      <g clip-path="url(#n054_opentele_tcl)">
+        <text x="29" y="18.2" class="n054_opentele_title">OpenTelemetry Collect…</text>
+        <text x="29" y="29.2" class="n054_opentele_sub">Receive, batch &amp; export telemetry</text>
+      </g>
+      <!-- Mode Badge -->
+      <rect x="193" y="12" width="33" height="15" rx="4.5" fill="#134e4a" stroke="#2dd4bf" stroke-opacity="0.7" stroke-width="0.8"/>
+      <text x="209.5" y="22.1" text-anchor="middle" font-size="7" font-weight="800" fill="#34d399" letter-spacing="0.04em">SIM</text>
+      <!-- Static crisp signal rails & squircle logo badge -->
+      <g class="n054_opentele_stage">
+        <line x1="13" y1="76" x2="79" y2="76" class="n054_opentele_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <line x1="161" y1="76" x2="227" y2="76" class="n054_opentele_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <!-- Soft static accent halo -->
+        <rect x="78" y="40" width="84" height="84" rx="20" fill="#2dd4bf" fill-opacity="0.08" stroke="#2dd4bf" stroke-opacity="0.35" stroke-width="1"/>
+        <!-- Embedded 128x128 squircle badge logo -->
+        <svg x="82" y="44" width="76" height="76" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet">
+          <defs>
+    <linearGradient id="n054_opentele_lg_ring_opentelemetry_collector" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#1e3a5f" stop-opacity="0.5"/>
+    </linearGradient>
+    
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="#ffffff" stroke="url(#n054_opentele_lg_ring_opentelemetry_collector)" stroke-width="2.5"/>
+  <svg x="22" y="22" width="84" height="84" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet">
+    <path fill="#f5a800" d="M67.648 69.797c-5.246 5.25-5.246 13.758 0 19.008 5.25 5.246 13.758 5.246 19.004 0 5.25-5.25 5.25-13.758 0-19.008-5.246-5.246-13.754-5.246-19.004 0Zm14.207 14.219a6.649 6.649 0 0 1-9.41 0 6.65 6.65 0 0 1 0-9.407 6.649 6.649 0 0 1 9.41 0c2.598 2.586 2.598 6.809 0 9.407ZM86.43 3.672l-8.235 8.234a4.17 4.17 0 0 0 0 5.875l32.149 32.149a4.17 4.17 0 0 0 5.875 0l8.234-8.235c1.61-1.61 1.61-4.261 0-5.87L92.29 3.671a4.159 4.159 0 0 0-5.86 0ZM28.738 108.895a3.763 3.763 0 0 0 0-5.31l-4.183-4.187a3.768 3.768 0 0 0-5.313 0l-8.644 8.649-.016.012-2.371-2.375c-1.313-1.313-3.45-1.313-4.75 0-1.313 1.312-1.313 3.449 0 4.75l14.246 14.242a3.353 3.353 0 0 0 4.746 0c1.3-1.313 1.313-3.45 0-4.746l-2.375-2.375.016-.012Zm0 0"/>
+  <path fill="#425cc7" d="M72.297 27.313 54.004 45.605c-1.625 1.625-1.625 4.301 0 5.926L65.3 62.824c7.984-5.746 19.18-5.035 26.363 2.153l9.148-9.149c1.622-1.625 1.622-4.297 0-5.922L78.22 27.313a4.185 4.185 0 0 0-5.922 0ZM60.55 67.585l-6.672-6.672c-1.563-1.562-4.125-1.562-5.684 0l-23.53 23.54a4.036 4.036 0 0 0 0 5.687l13.331 13.332a4.036 4.036 0 0 0 5.688 0l15.132-15.157c-3.199-6.609-2.625-14.593 1.735-20.73Zm0 0"/>
+  </svg>
+  <circle cx="104" cy="24" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+      </g>
+      <!-- Solid crisp footer strip -->
+      <rect x="9" y="132" width="222" height="24" fill="#0b1222"/>
+      <line x1="9" y1="132" x2="231" y2="132" stroke="#243554" stroke-width="0.9"/>
+      <text x="17" y="146.8" class="n054_opentele_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">in:event</text>
+      <text x="120" y="146.8" text-anchor="middle" font-size="7" font-weight="800" fill="#2dd4bf" letter-spacing="0.04em">OBSERVABILITY</text>
+      <text x="223" y="146.8" text-anchor="end" class="n054_opentele_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">out:json</text>
+      <!-- Error overlay indicator -->
+      <g class="n054_opentele_err-ov">
+        <rect x="182" y="114" width="43" height="14" rx="4" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+        <text x="203.5" y="123.6" text-anchor="middle" font-size="7" font-weight="800" fill="#fecaca">ERROR</text>
+      </g>
+    </g>
+    <!-- Crisp border overlay -->
+    <rect x="9" y="4" width="222" height="152" rx="10" fill="none" class="n054_opentele_border"/>
+    <!-- XYFlow Exact Handles at (9,76) and (231,76) -->
+    <circle cx="9" cy="76" r="4.4" class="n054_opentele_port"/>
+    <circle cx="9" cy="76" r="1.5" class="n054_opentele_accent-fill"/>
+    <circle cx="231" cy="76" r="4.4" class="n054_opentele_port"/>
+    <circle cx="231" cy="76" r="1.5" class="n054_opentele_accent-fill"/>
+  </g>
+</svg>

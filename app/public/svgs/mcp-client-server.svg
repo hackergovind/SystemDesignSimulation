@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" data-state="active" data-slug="mcp-client-server" data-mode="design_only" data-official="true" role="img" aria-labelledby="n171_mcpclien_t n171_mcpclien_d">
+  <title id="n171_mcpclien_t">MCP Client / Server</title>
+  <desc id="n171_mcpclien_d">Standardized Model Context Protocol</desc>
+  <defs>
+    <clipPath id="n171_mcpclien_cl">
+      <rect x="9" y="4" width="222" height="152" rx="10"/>
+    </clipPath>
+    <clipPath id="n171_mcpclien_tcl">
+      <rect x="26" y="6" width="164" height="28"/>
+    </clipPath>
+  </defs>
+  <style><![CDATA[
+.n171_mcpclien_root { font-family: Arial, 'Segoe UI', system-ui, -apple-system, sans-serif; }
+.n171_mcpclien_mono { font-family: Consolas, 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.n171_mcpclien_frame { fill: #0e172a; stroke: #334155; stroke-width: 1.5; }
+.n171_mcpclien_border { fill: none !important; stroke: #334155; stroke-width: 1.5; }
+.n171_mcpclien_accent-stroke { stroke: #2dd4bf; }
+.n171_mcpclien_accent-fill { fill: #2dd4bf; }
+.n171_mcpclien_dot { fill: #34d399; }
+.n171_mcpclien_port { fill: #0a1020; stroke: #2dd4bf; stroke-width: 1.6; }
+.n171_mcpclien_err-ov { opacity: 0; pointer-events: none; }
+.n171_mcpclien_title { font-size: 11px; font-weight: 700; fill: #ffffff; }
+.n171_mcpclien_sub { font-size: 7.4px; font-weight: 500; fill: #cbd5e1; }
+
+/* Lightweight state styling (no heavy repaints or SVG filters) */
+[data-state="active"] .n171_mcpclien_dot { animation: n171_mcpclien_pulse 2.2s ease-in-out infinite; }
+[data-state="off"] .n171_mcpclien_dot { fill: #475569; animation: none; }
+[data-state="off"] .n171_mcpclien_stage { opacity: 0.45; }
+[data-state="off"] .n171_mcpclien_frame { stroke: #1e293b; }
+[data-state="off"] .n171_mcpclien_border { stroke: #1e293b; }
+[data-state="off"] .n171_mcpclien_port { stroke: #475569; }
+[data-state="error"] .n171_mcpclien_frame { stroke: #ef4444; stroke-width: 2.2; fill: #1a0f18; }
+[data-state="error"] .n171_mcpclien_border { stroke: #ef4444; stroke-width: 2.2; }
+[data-state="error"] .n171_mcpclien_accent-stroke { stroke: #f87171; }
+[data-state="error"] .n171_mcpclien_dot { fill: #ef4444; animation: n171_mcpclien_errblink 1s ease-in-out infinite; }
+[data-state="error"] .n171_mcpclien_port { stroke: #ef4444; fill: #2a0d16; }
+[data-state="error"] .n171_mcpclien_err-ov { opacity: 1; }
+
+@keyframes n171_mcpclien_pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes n171_mcpclien_errblink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+]]></style>
+  <g class="n171_mcpclien_root">
+    <g clip-path="url(#n171_mcpclien_cl)">
+      <rect x="9" y="4" width="222" height="152" rx="10" class="n171_mcpclien_frame"/>
+      <!-- Solid crisp header bar -->
+      <rect x="9" y="4" width="222" height="32" fill="#0b1222"/>
+      <line x1="9" y1="36" x2="231" y2="36" stroke="#243554" stroke-width="0.9"/>
+      <circle cx="20" cy="19.5" r="3.2" class="n171_mcpclien_dot"/>
+      <g clip-path="url(#n171_mcpclien_tcl)">
+        <text x="29" y="18.2" class="n171_mcpclien_title">MCP Client / Server</text>
+        <text x="29" y="29.2" class="n171_mcpclien_sub">Standardized Model Context Protoc…</text>
+      </g>
+      <!-- Mode Badge -->
+      <rect x="193" y="12" width="33" height="15" rx="4.5" fill="#134e4a" stroke="#2dd4bf" stroke-opacity="0.7" stroke-width="0.8"/>
+      <text x="209.5" y="22.1" text-anchor="middle" font-size="7" font-weight="800" fill="#cbd5e1" letter-spacing="0.04em">SPEC</text>
+      <!-- Static crisp signal rails & squircle logo badge -->
+      <g class="n171_mcpclien_stage">
+        <line x1="13" y1="76" x2="79" y2="76" class="n171_mcpclien_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <line x1="161" y1="76" x2="227" y2="76" class="n171_mcpclien_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <!-- Soft static accent halo -->
+        <rect x="78" y="40" width="84" height="84" rx="20" fill="#2dd4bf" fill-opacity="0.08" stroke="#2dd4bf" stroke-opacity="0.35" stroke-width="1"/>
+        <!-- Embedded 128x128 squircle badge logo -->
+        <svg x="82" y="44" width="76" height="76" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet">
+          <defs>
+    <linearGradient id="n171_mcpclien_lg_ring_mcp_client_server" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#701a75" stop-opacity="0.5"/>
+    </linearGradient>
+    
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="#ffffff" stroke="url(#n171_mcpclien_lg_ring_mcp_client_server)" stroke-width="2.5"/>
+  <svg x="22" y="22" width="84" height="84" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet">
+    <path d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"/>
+  </svg>
+  <circle cx="104" cy="24" r="5" fill="#f472b6" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+      </g>
+      <!-- Solid crisp footer strip -->
+      <rect x="9" y="132" width="222" height="24" fill="#0b1222"/>
+      <line x1="9" y1="132" x2="231" y2="132" stroke="#243554" stroke-width="0.9"/>
+      <text x="17" y="146.8" class="n171_mcpclien_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">in:text</text>
+      <text x="120" y="146.8" text-anchor="middle" font-size="7" font-weight="800" fill="#2dd4bf" letter-spacing="0.04em">AGENTS</text>
+      <text x="223" y="146.8" text-anchor="end" class="n171_mcpclien_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">out:json</text>
+      <!-- Error overlay indicator -->
+      <g class="n171_mcpclien_err-ov">
+        <rect x="182" y="114" width="43" height="14" rx="4" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+        <text x="203.5" y="123.6" text-anchor="middle" font-size="7" font-weight="800" fill="#fecaca">ERROR</text>
+      </g>
+    </g>
+    <!-- Crisp border overlay -->
+    <rect x="9" y="4" width="222" height="152" rx="10" fill="none" class="n171_mcpclien_border"/>
+    <!-- XYFlow Exact Handles at (9,76) and (231,76) -->
+    <circle cx="9" cy="76" r="4.4" class="n171_mcpclien_port"/>
+    <circle cx="9" cy="76" r="1.5" class="n171_mcpclien_accent-fill"/>
+    <circle cx="231" cy="76" r="4.4" class="n171_mcpclien_port"/>
+    <circle cx="231" cy="76" r="1.5" class="n171_mcpclien_accent-fill"/>
+  </g>
+</svg>

@@ -6,7 +6,7 @@ const svgTextCache = new Map<string, Promise<string>>();
 function fetchSvgMarkup(slug: string): Promise<string> {
   let p = svgTextCache.get(slug);
   if (!p) {
-    p = fetch(`/svgs/${slug}.svg?v=2`).then((res) => {
+    p = fetch(`/svgs/${slug}.svg?v=6`).then((res) => {
       if (!res.ok) throw new Error(`SVG not found: ${slug}`);
       return res.text();
     });
@@ -43,7 +43,10 @@ export const SvgNodeCard: React.FC<SvgNodeCardProps> = ({ slug, state, className
   const patched = markup
     ? markup
         .replace(/data-state="(active|off|error)"/, `data-state="${state}"`)
-        .replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')
+        .replace(
+          '<svg ',
+          '<svg style="width:100%;height:100%;display:block;" '
+        )
     : '';
 
   if (!markup) {
@@ -59,6 +62,7 @@ export const SvgNodeCard: React.FC<SvgNodeCardProps> = ({ slug, state, className
   return (
     <div
       data-state={state}
+      style={{ contain: 'layout style paint' }}
       className={`w-full h-full pointer-events-none select-none ${className ?? ''}`}
       dangerouslySetInnerHTML={{ __html: patched }}
     />

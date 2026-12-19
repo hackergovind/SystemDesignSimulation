@@ -1,121 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" data-state="active" data-slug="read-replica" data-mode="executable" role="img" aria-labelledby="n025_readrepl_t n025_readrepl_d">
-  <title id="n025_readrepl_t">Read Replica</title>
-  <desc id="n025_readrepl_d">Async replicated read nodes</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" data-state="active" data-slug="read-replica" data-mode="executable" data-official="false" role="img" aria-labelledby="n020_readrepl_t n020_readrepl_d">
+  <title id="n020_readrepl_t">Read Replica</title>
+  <desc id="n020_readrepl_d">Primary WAL synced to read nodes</desc>
   <defs>
-    <radialGradient id="n025_readrepl_gl" cx="50%" cy="55%" r="55%">
-      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="n025_readrepl_gr" width="14" height="14" patternUnits="userSpaceOnUse">
-      <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="0.5"/>
-    </pattern>
-    <clipPath id="n025_readrepl_cl">
+    <clipPath id="n020_readrepl_cl">
       <rect x="9" y="4" width="222" height="152" rx="10"/>
+    </clipPath>
+    <clipPath id="n020_readrepl_tcl">
+      <rect x="26" y="6" width="164" height="28"/>
     </clipPath>
   </defs>
   <style><![CDATA[
-.n025_readrepl_root { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; }
-.n025_readrepl_mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
-.n025_readrepl_frame { fill: #0d1526; stroke: #243554; stroke-width: 1.4; transition: stroke 0.2s ease, fill 0.2s ease; }
-.n025_readrepl_border { fill: none !important; stroke: #243554; stroke-width: 1.4; transition: stroke 0.2s ease; }
-.n025_readrepl_accent-stroke { stroke: #a78bfa; transition: stroke 0.2s ease; }
-.n025_readrepl_accent-fill { fill: #a78bfa; transition: fill 0.2s ease; }
-.n025_readrepl_dot { fill: #34d399; transition: fill 0.2s ease; }
-.n025_readrepl_port { fill: #0a1020; stroke: #a78bfa; stroke-width: 1.4; transition: stroke 0.2s ease, fill 0.2s ease; }
-.n025_readrepl_stage { transition: opacity 0.2s ease, filter 0.2s ease; }
-.n025_readrepl_err-ov { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-.n025_readrepl_title { font-size: 9.8px; font-weight: 700; fill: #f1f5f9; letter-spacing: -0.01em; }
-.n025_readrepl_sub { font-size: 6.4px; font-weight: 500; fill: #64748b; }
-.n025_readrepl_lbl { font-size: 6.3px; font-weight: 700; fill: #e2e8f0; }
-.n025_readrepl_lbl-dim { font-size: 5.8px; font-weight: 600; fill: #94a3b8; }
-.n025_readrepl_lbl-acc { font-size: 6.2px; font-weight: 700; fill: #a78bfa; }
+.n020_readrepl_root { font-family: Arial, 'Segoe UI', system-ui, -apple-system, sans-serif; }
+.n020_readrepl_mono { font-family: Consolas, 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.n020_readrepl_frame { fill: #0e172a; stroke: #334155; stroke-width: 1.5; }
+.n020_readrepl_border { fill: none !important; stroke: #334155; stroke-width: 1.5; }
+.n020_readrepl_accent-stroke { stroke: #a78bfa; }
+.n020_readrepl_accent-fill { fill: #a78bfa; }
+.n020_readrepl_dot { fill: #34d399; }
+.n020_readrepl_port { fill: #0a1020; stroke: #a78bfa; stroke-width: 1.6; }
+.n020_readrepl_err-ov { opacity: 0; pointer-events: none; }
+.n020_readrepl_title { font-size: 11px; font-weight: 700; fill: #ffffff; }
+.n020_readrepl_sub { font-size: 7.4px; font-weight: 500; fill: #cbd5e1; }
 
-/* State: ACTIVE (default) */
-[data-state="active"] .n025_readrepl_dot { animation: n025_readrepl_pulse 1.6s ease-in-out infinite; }
+/* Lightweight state styling (no heavy repaints or SVG filters) */
+[data-state="active"] .n020_readrepl_dot { animation: n020_readrepl_pulse 2.2s ease-in-out infinite; }
+[data-state="off"] .n020_readrepl_dot { fill: #475569; animation: none; }
+[data-state="off"] .n020_readrepl_stage { opacity: 0.45; }
+[data-state="off"] .n020_readrepl_frame { stroke: #1e293b; }
+[data-state="off"] .n020_readrepl_border { stroke: #1e293b; }
+[data-state="off"] .n020_readrepl_port { stroke: #475569; }
+[data-state="error"] .n020_readrepl_frame { stroke: #ef4444; stroke-width: 2.2; fill: #1a0f18; }
+[data-state="error"] .n020_readrepl_border { stroke: #ef4444; stroke-width: 2.2; }
+[data-state="error"] .n020_readrepl_accent-stroke { stroke: #f87171; }
+[data-state="error"] .n020_readrepl_dot { fill: #ef4444; animation: n020_readrepl_errblink 1s ease-in-out infinite; }
+[data-state="error"] .n020_readrepl_port { stroke: #ef4444; fill: #2a0d16; }
+[data-state="error"] .n020_readrepl_err-ov { opacity: 1; }
 
-/* State: OFF — pause all CSS animations cleanly */
-[data-state="off"] * { animation-play-state: paused !important; }
-[data-state="off"] .n025_readrepl_stage { opacity: 0.42; filter: saturate(0.2); }
-[data-state="off"] .n025_readrepl_frame { stroke: #1e293b; }
-[data-state="off"] .n025_readrepl_border { stroke: #1e293b; }
-[data-state="off"] .n025_readrepl_dot { fill: #475569; }
-[data-state="off"] .n025_readrepl_port { stroke: #475569; }
-
-/* State: ERROR — highlight borders & status red */
-[data-state="error"] .n025_readrepl_frame { stroke: #ef4444; stroke-width: 2; fill: #1a0f18; }
-[data-state="error"] .n025_readrepl_border { stroke: #ef4444; stroke-width: 2; }
-[data-state="error"] .n025_readrepl_accent-stroke { stroke: #f87171; }
-[data-state="error"] .n025_readrepl_dot { fill: #ef4444; animation: n025_readrepl_errblink 0.8s ease-in-out infinite; }
-[data-state="error"] .n025_readrepl_port { stroke: #ef4444; fill: #2a0d16; }
-[data-state="error"] .n025_readrepl_err-ov { opacity: 1; }
-
-/* Core shared keyframes (strictly scoped by node prefix) */
-@keyframes n025_readrepl_pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
-@keyframes n025_readrepl_errblink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
-@keyframes n025_readrepl_dash { to { stroke-dashoffset: -16; } }
-@keyframes n025_readrepl_dash_fast { to { stroke-dashoffset: -20; } }
-@keyframes n025_readrepl_move_x { 0% { transform: translateX(0px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(var(--dx, 90px)); opacity: 0; } }
-@keyframes n025_readrepl_move_y { 0% { transform: translateY(0px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(var(--dy, 48px)); opacity: 0; } }
-@keyframes n025_readrepl_bar { 0%,100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
-@keyframes n025_readrepl_bar_x { 0%,100% { transform: scaleX(0.35); } 50% { transform: scaleX(1); } }
-@keyframes n025_readrepl_spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes n025_readrepl_bob { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
-@keyframes n025_readrepl_glow { 0%,100% { opacity: 0.28; } 50% { opacity: 0.92; } }
-@keyframes n025_readrepl_scale { 0%,100% { transform: scale(0.86); opacity: 0.55; } 50% { transform: scale(1.06); opacity: 1; } }
-@keyframes n025_readrepl_ring { 0% { transform: scale(0.4); opacity: 0.85; } 100% { transform: scale(1.85); opacity: 0; } }
-@keyframes n025_readrepl_slide_win { 0%,100% { transform: translateX(0px); } 50% { transform: translateX(64px); } }
-@keyframes n025_readrepl_switch { 0%,35% { transform: rotate(0deg); } 50%,80% { transform: rotate(-28deg); } 100% { transform: rotate(0deg); } }
-@keyframes n025_readrepl_draw { 0% { stroke-dashoffset: 180; } 70%,100% { stroke-dashoffset: 0; } }
-@keyframes n025_readrepl_fade_seq { 0%,15% { opacity: 0.25; } 30%,60% { opacity: 1; } 80%,100% { opacity: 0.25; } }
-
-.n025_readrepl_dash { stroke-dasharray: 4 4; animation: n025_readrepl_dash 1.2s linear infinite; }
-.n025_readrepl_dash_f { stroke-dasharray: 3 3; animation: n025_readrepl_dash_fast 0.85s linear infinite; }
-.n025_readrepl_bob { animation: n025_readrepl_bob 2.6s ease-in-out infinite; }
-.n025_readrepl_glow { animation: n025_readrepl_glow 2.0s ease-in-out infinite; }
-.n025_readrepl_spin { transform-box: fill-box; transform-origin: center; animation: n025_readrepl_spin 5s linear infinite; }
-.n025_readrepl_bar { transform-box: fill-box; transform-origin: bottom; animation: n025_readrepl_bar 1.8s ease-in-out infinite; }
-.n025_readrepl_bar_x { transform-box: fill-box; transform-origin: left; animation: n025_readrepl_bar_x 2.0s ease-in-out infinite; }
-.n025_readrepl_scale { transform-box: fill-box; transform-origin: center; animation: n025_readrepl_scale 2.0s ease-in-out infinite; }
-.n025_readrepl_ring { transform-box: fill-box; transform-origin: center; animation: n025_readrepl_ring 2.1s ease-out infinite; }
-.n025_readrepl_fade { animation: n025_readrepl_fade_seq 2.8s ease-in-out infinite; }
-
+@keyframes n020_readrepl_pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes n020_readrepl_errblink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
 ]]></style>
-  <g class="n025_readrepl_root">
-    <!-- Outer Card Frame (inset to leave handles cleanly at x=9 and x=231, y=76) -->
-    <g clip-path="url(#n025_readrepl_cl)">
-      <rect x="9" y="4" width="222" height="152" rx="10" class="n025_readrepl_frame"/>
-      <rect x="9" y="4" width="222" height="152" fill="url(#n025_readrepl_gr)"/>
-      <ellipse cx="120" cy="92" rx="92" ry="52" fill="url(#n025_readrepl_gl)"/>
-      <!-- Header bar -->
-      <rect x="9" y="4" width="222" height="25" fill="#09101f" fill-opacity="0.88"/>
-      <line x1="9" y1="29" x2="231" y2="29" stroke="#1e293b" stroke-width="0.8"/>
-      <circle cx="21" cy="16.5" r="3" class="n025_readrepl_dot"/>
-      <text x="29" y="16" class="n025_readrepl_title">Read Replica</text>
-      <text x="29" y="24" class="n025_readrepl_sub">Async replicated read nodes</text>
-      <!-- Mode Badge -->
-      <rect x="196" y="10" width="28" height="12" rx="4" fill="#4c1d95" fill-opacity="0.85" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="0.6"/>
-      <text x="210" y="18.2" text-anchor="middle" font-size="5.6" font-weight="800" fill="#34d399" letter-spacing="0.04em">SIM</text>
-      <!-- Animated Stage -->
-      <g class="n025_readrepl_stage">
-        <path d="M 37.0 69.5 L 37.0 94.5 A 21.0 5.5 0 0 0 79.0 94.5 L 79.0 69.5 Z" fill="#131c36" stroke="#fbbf24" stroke-width="1.1"/><ellipse cx="58.0" cy="69.5" rx="21.0" ry="5.5" fill="#1d254b" stroke="#fbbf24" stroke-width="1.1"/><path d="M 37.0 76.5 A 21.0 4.5 0 0 0 79.0 76.5" fill="none" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="0.8"/><text x="58.0" y="108.0" text-anchor="middle" class="n025_readrepl_lbl-dim">PRIMARY</text><path d="M 159.0 47.5 L 159.0 64.5 A 17.0 5.5 0 0 0 193.0 64.5 L 193.0 47.5 Z" fill="#131c36" stroke="#34d399" stroke-width="1.1"/><ellipse cx="176.0" cy="47.5" rx="17.0" ry="5.5" fill="#1d254b" stroke="#34d399" stroke-width="1.1"/><path d="M 159.0 54.5 A 17.0 4.5 0 0 0 193.0 54.5" fill="none" stroke="#34d399" stroke-opacity="0.35" stroke-width="0.8"/><text x="176.0" y="78.0" text-anchor="middle" class="n025_readrepl_lbl-dim">R1</text><path d="M 159.0 97.5 L 159.0 114.5 A 17.0 5.5 0 0 0 193.0 114.5 L 193.0 97.5 Z" fill="#131c36" stroke="#34d399" stroke-width="1.1"/><ellipse cx="176.0" cy="97.5" rx="17.0" ry="5.5" fill="#1d254b" stroke="#34d399" stroke-width="1.1"/><path d="M 159.0 104.5 A 17.0 4.5 0 0 0 193.0 104.5" fill="none" stroke="#34d399" stroke-opacity="0.35" stroke-width="0.8"/><text x="176.0" y="128.0" text-anchor="middle" class="n025_readrepl_lbl-dim">R2</text><path d="M 80 74 L 158 56 M 80 90 L 158 106" fill="none" stroke="#a78bfa" stroke-width="1.3" class="n025_readrepl_dash"/><circle cx="82" cy="68" r="2.8" fill="#a78bfa" style="--dx:72px;animation:n025_readrepl_move_x 1.80s linear 0.00s infinite"/><circle cx="82" cy="96" r="2.8" fill="#34d399" style="--dx:72px;animation:n025_readrepl_move_x 1.80s linear 0.90s infinite"/>
+  <g class="n020_readrepl_root">
+    <g clip-path="url(#n020_readrepl_cl)">
+      <rect x="9" y="4" width="222" height="152" rx="10" class="n020_readrepl_frame"/>
+      <!-- Solid crisp header bar -->
+      <rect x="9" y="4" width="222" height="32" fill="#0b1222"/>
+      <line x1="9" y1="36" x2="231" y2="36" stroke="#243554" stroke-width="0.9"/>
+      <circle cx="20" cy="19.5" r="3.2" class="n020_readrepl_dot"/>
+      <g clip-path="url(#n020_readrepl_tcl)">
+        <text x="29" y="18.2" class="n020_readrepl_title">Read Replica</text>
+        <text x="29" y="29.2" class="n020_readrepl_sub">Primary WAL synced to read nodes</text>
       </g>
-      <!-- Footer strip (ports metadata) -->
-      <line x1="9" y1="138" x2="231" y2="138" stroke="#1e293b" stroke-width="0.6"/>
-      <text x="17" y="149" class="n025_readrepl_mono" font-size="5.6" fill="#64748b">in:sql</text>
-      <text x="120" y="149" text-anchor="middle" font-size="5.5" font-weight="700" fill="#a78bfa" letter-spacing="0.05em">DATABASE</text>
-      <text x="223" y="149" text-anchor="end" class="n025_readrepl_mono" font-size="5.6" fill="#64748b">out:json</text>
+      <!-- Mode Badge -->
+      <rect x="193" y="12" width="33" height="15" rx="4.5" fill="#4c1d95" stroke="#a78bfa" stroke-opacity="0.7" stroke-width="0.8"/>
+      <text x="209.5" y="22.1" text-anchor="middle" font-size="7" font-weight="800" fill="#34d399" letter-spacing="0.04em">SIM</text>
+      <!-- Static crisp signal rails & squircle logo badge -->
+      <g class="n020_readrepl_stage">
+        <line x1="13" y1="76" x2="79" y2="76" class="n020_readrepl_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <line x1="161" y1="76" x2="227" y2="76" class="n020_readrepl_accent-stroke" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.75"/>
+        <!-- Soft static accent halo -->
+        <rect x="78" y="40" width="84" height="84" rx="20" fill="#a78bfa" fill-opacity="0.08" stroke="#a78bfa" stroke-opacity="0.35" stroke-width="1"/>
+        <!-- Embedded 128x128 squircle badge logo -->
+        <svg x="82" y="44" width="76" height="76" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet">
+          <defs>
+    <linearGradient id="n020_readrepl_lg_bg_read_replica" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <radialGradient id="n020_readrepl_lg_gl_read_replica" cx="30%" cy="22%" r="70%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="n020_readrepl_lg_br_read_replica" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#n020_readrepl_lg_bg_read_replica)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#n020_readrepl_lg_gl_read_replica)"/>
+  <rect x="7" y="7" width="114" height="114" rx="27" fill="none" stroke="url(#n020_readrepl_lg_br_read_replica)" stroke-width="2"/>
+  <svg x="30" y="30" width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+  </svg>
+        </svg>
+      </g>
+      <!-- Solid crisp footer strip -->
+      <rect x="9" y="132" width="222" height="24" fill="#0b1222"/>
+      <line x1="9" y1="132" x2="231" y2="132" stroke="#243554" stroke-width="0.9"/>
+      <text x="17" y="146.8" class="n020_readrepl_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">in:sql</text>
+      <text x="120" y="146.8" text-anchor="middle" font-size="7" font-weight="800" fill="#a78bfa" letter-spacing="0.04em">DATABASE</text>
+      <text x="223" y="146.8" text-anchor="end" class="n020_readrepl_mono" font-size="7.2" font-weight="600" fill="#cbd5e1">out:sql</text>
       <!-- Error overlay indicator -->
-      <g class="n025_readrepl_err-ov">
-        <rect x="186" y="123" width="38" height="11" rx="3.5" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.7"/>
-        <text x="205" y="130.6" text-anchor="middle" font-size="5.4" font-weight="800" fill="#fecaca">ERROR</text>
+      <g class="n020_readrepl_err-ov">
+        <rect x="182" y="114" width="43" height="14" rx="4" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+        <text x="203.5" y="123.6" text-anchor="middle" font-size="7" font-weight="800" fill="#fecaca">ERROR</text>
       </g>
     </g>
-    <!-- Crisp border overlay so error stroke stays vivid -->
-    <rect x="9" y="4" width="222" height="152" rx="10" fill="none" class="n025_readrepl_border"/>
+    <!-- Crisp border overlay -->
+    <rect x="9" y="4" width="222" height="152" rx="10" fill="none" class="n020_readrepl_border"/>
     <!-- XYFlow Exact Handles at (9,76) and (231,76) -->
-    <circle cx="9" cy="76" r="4.2" class="n025_readrepl_port"/>
-    <circle cx="9" cy="76" r="1.4" class="n025_readrepl_accent-fill"/>
-    <circle cx="231" cy="76" r="4.2" class="n025_readrepl_port"/>
-    <circle cx="231" cy="76" r="1.4" class="n025_readrepl_accent-fill"/>
+    <circle cx="9" cy="76" r="4.4" class="n020_readrepl_port"/>
+    <circle cx="9" cy="76" r="1.5" class="n020_readrepl_accent-fill"/>
+    <circle cx="231" cy="76" r="4.4" class="n020_readrepl_port"/>
+    <circle cx="231" cy="76" r="1.5" class="n020_readrepl_accent-fill"/>
   </g>
 </svg>

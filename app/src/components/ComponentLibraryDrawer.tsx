@@ -64,7 +64,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
   return (
     <aside
       data-testid="component-library-drawer"
-      className="fixed left-3 top-[62px] bottom-[68px] z-30 w-[360px] max-w-[calc(100vw-24px)] rounded-xl border border-rock-750 bg-rock-925/95 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden"
+      className="fixed left-3 top-[62px] bottom-[68px] z-30 w-[400px] max-w-[calc(100vw-24px)] rounded-xl border border-rock-750 bg-rock-925 shadow-2xl flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div className="px-3.5 py-3 border-b border-rock-800 flex items-center justify-between gap-2">
@@ -192,19 +192,21 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
               key={n.slug}
               type="button"
               onClick={() => onAddNode(n)}
-              className="group text-left rounded-lg border border-rock-800 bg-rock-900/70 hover:border-cyan-400/70 hover:bg-rock-850 p-1.5 transition"
+              className="group text-left rounded-lg border border-rock-800 bg-rock-900/70 hover:border-cyan-400/70 hover:bg-rock-850 p-1.5 transition-colors"
+              style={{ contentVisibility: 'auto', containIntrinsicSize: '180px 145px', contain: 'layout style paint' }}
               title={`${n.name} (${n.mode}) — click to add`}
             >
               <div className="w-full aspect-[240/160] rounded overflow-hidden bg-rock-950">
                 <img
-                  src={`/svgs/${n.file}?v=2`}
+                  src={`/svgs/${n.file}?v=6`}
                   alt={n.name}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain block"
                 />
               </div>
-              <div className="mt-1 flex items-center justify-between gap-1 px-0.5">
-                <span className="text-[10px] font-semibold text-rock-100 truncate">
+              <div className="mt-1.5 flex items-center justify-between gap-1 px-0.5">
+                <span className="text-[11px] font-semibold text-rock-0 truncate">
                   {n.name}
                 </span>
                 <span
