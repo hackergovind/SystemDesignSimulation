@@ -13,6 +13,7 @@ import {
 import { FloatingNav } from './components/FloatingNav';
 import { ObjectInspector } from './components/ObjectInspector';
 import { OverviewShell } from './components/OverviewShell';
+import { WhiteboardNoteDrawer } from './components/WhiteboardNoteDrawer';
 import { INITIAL_LANDSCAPE, KIND_MAP, SAMPLE_LANDSCAPE_PATCH } from './data/catalog';
 import { validateDiagramGraph, type SvgRegistryEntry } from './data/svgRegistry';
 import {
@@ -84,6 +85,7 @@ export function App() {
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -959,6 +961,17 @@ export function App() {
               onZoomIntoObject={handleZoomIntoObject}
             />
           ) : null}
+
+          <WhiteboardNoteDrawer
+            open={noteOpen}
+            onOpen={() => {
+              setLibraryOpen(false);
+              setSelectedObjectId(null);
+              setSelectedConnectionId(null);
+              setNoteOpen(true);
+            }}
+            onClose={() => setNoteOpen(false)}
+          />
         </div>
       )}
 
