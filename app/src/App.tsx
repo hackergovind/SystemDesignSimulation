@@ -13,15 +13,25 @@ import {
 import { FloatingNav } from './components/FloatingNav';
 import { ObjectInspector } from './components/ObjectInspector';
 import { OverviewShell } from './components/OverviewShell';
+import { SimulationLabDrawer } from './components/SimulationLabDrawer';
 import { WhiteboardNoteDrawer } from './components/WhiteboardNoteDrawer';
 import { INITIAL_LANDSCAPE, KIND_MAP, SAMPLE_LANDSCAPE_PATCH } from './data/catalog';
 import { validateDiagramGraph, type SvgRegistryEntry } from './data/svgRegistry';
+import {
+  DEFAULT_REQUEST_PROFILE,
+  buildProductionTemplate,
+  runArchitectureSimulation,
+  type SimRequestProfile,
+  type SimScenarioId,
+  type SimulationResult,
+} from './simulation/engine';
 import {
   ActiveFilters,
   AppView,
   Diagram,
   LandscapeState,
   ModelObject,
+  NodeSimConfig,
   ObjectKind,
   SvgRuntimeState,
 } from './types';
@@ -86,6 +96,11 @@ export function App() {
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [simLabOpen, setSimLabOpen] = useState(false);
+  const [simScenario, setSimScenario] = useState<SimScenarioId>('users_1k');
+  const [simUsers, setSimUsers] = useState<number>(1000);
+  const [simProfile, setSimProfile] = useState<SimRequestProfile>(DEFAULT_REQUEST_PROFILE);
+  const [simResult, setSimResult] = useState<SimulationResult | null>(null);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       return localStorage.getItem('sds-theme') === 'dark';
@@ -378,6 +393,75 @@ export function App() {
       obj ? { action: 'deleted object', target: obj.name } : undefined
     );
     setSelectedObjectId(null);
+  };
+
+  const handleRunSimulation = (
+    nextScenario?: SimScenarioId,
+    nextUsers?: number,
+    overrideLandscape?: LandscapeState,
+    nextProfile?: SimRequestProfile
+  ) => {
+    const src = overrideLandscape ?? landscape;
+    const diag = src.diagrams.find((d) => d.id === activeDiagramId) ?? src.diagrams[0];
+    const sc = nextScenario ?? simScenario;
+    const users = nextUsers ?? simUsers;
+    const prof = nextProfile ?? simProfile;
+    const res = runArchitectureSimulation(diag, src.objects, src.connections, sc, users, prof);
+    setSimResult(res);
+    setSimLabOpen(true);
+  };
+
+  const handleLoadProdTemplate = () => {
+    const tpl = buildProductionTemplate();
+    const nextState: LandscapeState = {
+      ...landscape,
+      objects: [
+        ...landscape.objects.filter((o) => !o.id.startsWith('prod-')),
+        ...tpl.objects,
+      ],
+      connections: [
+        ...landscape.connections.filter((c) => !c.id.startsWith('pc-')),
+        ...tpl.connections,
+      ],
+      diagrams: landscape.diagrams.map((d) =>
+        d.id === activeDiagram.id
+          ? { ...d, name: 'Production 10K Stack', placements: tpl.placements }
+          : d
+      ),
+      history: [
+        {
+          id: `hist-${Date.now()}`,
+          actor: 'Kecome',
+          action: 'loaded production template',
+          target: 'Production 10K Stack',
+          timestamp: nowLabel(),
+        },
+        ...landscape.history.slice(0, 49),
+      ],
+    };
+    setUndoStack((u) => [...u.slice(-24), landscape]);
+    setRedoStack([]);
+    setLandscape(nextState);
+    setZoom(0.76);
+    setPan({ x: 20, y: -15 });
+    setSelectedObjectId(null);
+    setSelectedConnectionId(null);
+    handleRunSimulation(simScenario, simUsers, nextState);
+  };
+
+  const handleApplyAuditFix = (objectId: string, patch: Partial<NodeSimConfig>) => {
+    const nextState: LandscapeState = {
+      ...landscape,
+      objects: landscape.objects.map((o) =>
+        o.id === objectId
+          ? { ...o, simConfig: { ...(o.simConfig ?? { capacityRps: 900, replicas: 1, baseLatencyMs: 16 }), ...patch } }
+          : o
+      ),
+    };
+    setUndoStack((u) => [...u.slice(-24), landscape]);
+    setRedoStack([]);
+    setLandscape(nextState);
+    handleRunSimulation(simScenario, simUsers, nextState);
   };
 
   const deleteConnection = (connId: string) => {
@@ -772,6 +856,7 @@ export function App() {
             onLoadSample={handleLoadSample}
             onDropSvgNode={(entry, x, y) => handleAddSvgNode(entry, { x, y }, true)}
             invalidEdgeIds={graphValidation.invalidEdgeIds}
+            simResult={simResult}
           />
 
           <FloatingNav
@@ -937,7 +1022,8 @@ export function App() {
               });
             }}
             validationErrorCount={graphValidation.errors.length}
-            onExecuteWorkflow={() => handleSetAllSvgStates('active')}
+            onExecuteWorkflow={() => handleRunSimulation()}
+            simLabOpen={simLabOpen}
           />
 
           <ComponentLibraryDrawer
@@ -994,11 +1080,32 @@ export function App() {
             open={noteOpen}
             onOpen={() => {
               setLibraryOpen(false);
+              setSimLabOpen(false);
               setSelectedObjectId(null);
               setSelectedConnectionId(null);
               setNoteOpen(true);
             }}
             onClose={() => setNoteOpen(false)}
+          />
+
+          <SimulationLabDrawer
+            open={simLabOpen}
+            scenarioId={simScenario}
+            totalUsers={simUsers}
+            requestProfile={simProfile}
+            result={simResult}
+            onClose={() => setSimLabOpen(false)}
+            onScenarioChange={setSimScenario}
+            onUsersChange={setSimUsers}
+            onRequestProfileChange={setSimProfile}
+            onRunTest={(sc, users, prof) => handleRunSimulation(sc, users, undefined, prof)}
+            onLoadProdTemplate={handleLoadProdTemplate}
+            onSelectNode={(id) => {
+              setSelectedObjectId(id);
+              setSelectedConnectionId(null);
+              setLibraryOpen(false);
+            }}
+            onApplyFix={handleApplyAuditFix}
           />
         </div>
       )}

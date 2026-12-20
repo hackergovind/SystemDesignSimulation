@@ -74,7 +74,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
             What happens next?
           </div>
           <div className="text-[11px] text-rock-400 mt-0.5">
-            {nodes.length || 242} nodes · Drag or click to add ({svgNodeCount} placed)
+            {nodes.length || 284} nodes · Drag or click to add ({svgNodeCount} placed)
           </div>
         </div>
         <button
@@ -102,8 +102,8 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
 
         <div className="flex flex-wrap gap-1.5">
           {[
-            ['all', `All (${counts.all || 242})`],
-            ['system-design', `Sys (${counts.sd || 54})`],
+            ['all', `All (${counts.all || 284})`],
+            ['system-design', `Sys (${counts.sd || 96})`],
             ['dsa', `DSA (${counts.dsa || 20})`],
             ['ai-ml', `AI/ML (${counts.ai || 168})`],
           ].map(([k, lbl]) => (

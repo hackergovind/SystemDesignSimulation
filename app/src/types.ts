@@ -21,6 +21,15 @@ export type ObjectStatus = 'live' | 'future' | 'deprecated' | 'removed';
 export type SvgRuntimeState = 'active' | 'off' | 'error';
 export type SvgNodeMode = 'executable' | 'design_only';
 
+export interface NodeSimConfig {
+  capacityRps: number;
+  replicas: number;
+  baseLatencyMs: number;
+  cacheHitRate?: number; // 0..0.98 for caches/CDN
+  autoScale?: boolean;
+  failureRate?: number; // 0..1 injected failure rate
+}
+
 export interface ModelObject {
   id: string;
   name: string;
@@ -43,6 +52,8 @@ export interface ModelObject {
   registryCategory?: string;
   registryGroup?: 'system-design' | 'dsa' | 'ai-ml';
   accentColor?: string;
+  // Optional production simulation specs
+  simConfig?: NodeSimConfig;
 }
 
 export interface ModelConnection {

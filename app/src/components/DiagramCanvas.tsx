@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { KIND_MAP } from '../data/catalog';
 import type { SvgRegistryEntry } from '../data/svgRegistry';
+import type { SimulationResult } from '../simulation/engine';
 import { AnimatedSystemIcon, type SystemIconKey } from './AnimatedSystemIcons';
 import { N8nNodeCard } from './N8nSystemNode';
 import {
@@ -63,6 +64,7 @@ interface DiagramCanvasProps {
   onLoadSample: () => void;
   onDropSvgNode?: (entry: SvgRegistryEntry, x: number, y: number) => void;
   invalidEdgeIds?: Set<string>;
+  simResult?: SimulationResult | null;
 }
 
 const renderKindIcon = (kind: ObjectKind, color: string) => {
@@ -192,6 +194,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
   onLoadSample,
   onDropSvgNode,
   invalidEdgeIds,
+  simResult,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [draggingPan, setDraggingPan] = useState<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
@@ -517,8 +520,15 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
             const isInFlow = stepNum !== undefined;
             const dimmed = activeFlow && !isInFlow;
             const isInvalid = invalidEdgeIds?.has(conn.id) ?? false;
+            const edgeSim = simResult?.edgeResults[conn.id];
             const stroke = isInvalid
               ? '#ef4444'
+              : edgeSim?.status === 'overloaded' || edgeSim?.status === 'offline'
+              ? '#ef4444'
+              : edgeSim?.status === 'warning'
+              ? '#f59e0b'
+              : edgeSim?.status === 'healthy' && edgeSim.rps > 0
+              ? '#16a34a'
               : isSelected || isInFlow
               ? '#e1ff00'
               : conn.status === 'future'
@@ -566,6 +576,16 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                 {/* n8n Connection Endpoints */}
                 <circle cx={start.x} cy={start.y} r={3.5} fill={stroke} />
                 <circle cx={end.x} cy={end.y} r={3} fill={stroke} opacity={0.7} />
+                {/* Live Simulated Traffic Flow Particle */}
+                {edgeSim && edgeSim.rps > 0 && edgeSim.status !== 'offline' && (
+                  <circle r={4} fill={stroke}>
+                    <animateMotion
+                      dur={`${Math.max(0.55, Math.min(2.6, 1800 / Math.max(200, edgeSim.rps))).toFixed(2)}s`}
+                      repeatCount="indefinite"
+                      path={pathD}
+                    />
+                  </circle>
+                )}
                 {(conn.label || stepNum) && (
                   <g transform={`translate(${labelX}, ${labelY})`}>
                     <rect
@@ -698,7 +718,7 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
               {obj.svgSlug ? (
                 <N8nNodeCard
                   selected={isSelected}
-                  state={obj.runtimeState ?? 'active'}
+                  state={simResult?.nodeResults[obj.id]?.suggestedState ?? obj.runtimeState ?? 'active'}
                   meta={{
                     slug: obj.svgSlug,
                     name: obj.name,
@@ -813,6 +833,36 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                 title="Drag to resize"
                 className="opacity-0 group-hover:opacity-100 absolute right-1 bottom-1 h-3 w-3 rounded-sm border-r-2 border-b-2 border-rock-400 cursor-se-resize"
               />
+
+              {/* Live Production Simulation Telemetry Pill */}
+              {simResult?.nodeResults[obj.id] && (() => {
+                const nr = simResult.nodeResults[obj.id];
+                const pillCls =
+                  nr.status === 'crashed' || nr.status === 'overloaded' || nr.status === 'offline'
+                    ? 'bg-red-600 text-white border-red-700'
+                    : nr.status === 'warning' || nr.status === 'shedding' || nr.status === 'circuit_open'
+                    ? 'bg-amber-500 text-neutral-950 border-amber-600'
+                    : 'bg-emerald-600 text-white border-emerald-700';
+                const label =
+                  nr.status === 'offline'
+                    ? 'OFFLINE'
+                    : nr.status === 'crashed'
+                    ? `CRASH ${nr.utilizationPct}%`
+                    : nr.status === 'overloaded'
+                    ? `OVLD ${nr.utilizationPct}%`
+                    : nr.status === 'shedding'
+                    ? `429 SHED ${nr.errorRatePct}%`
+                    : nr.status === 'circuit_open'
+                    ? 'CB OPEN'
+                    : `${nr.utilizationPct}% · ${nr.p95LatencyMs}ms`;
+                return (
+                  <div
+                    className={`pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold font-mono whitespace-nowrap border shadow-sm z-10 ${pillCls}`}
+                  >
+                    {label}
+                  </div>
+                );
+              })()}
             </div>
           );
         })}

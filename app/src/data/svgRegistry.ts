@@ -1,4 +1,5 @@
 import type { Diagram, ModelConnection, ModelObject, SvgNodeMode } from '../types';
+import { EXTRA_SYSTEM_NODES } from './extraSystemNodes';
 
 export interface SvgRegistryEntry {
   index: number;
@@ -30,10 +31,21 @@ let manifestPromise: Promise<SvgManifest> | null = null;
 
 export function loadSvgManifest(): Promise<SvgManifest> {
   if (!manifestPromise) {
-    manifestPromise = fetch('/svgs/manifest.json').then((res) => {
-      if (!res.ok) throw new Error(`Failed to load /svgs/manifest.json (${res.status})`);
-      return res.json() as Promise<SvgManifest>;
-    });
+    manifestPromise = fetch('/svgs/manifest.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load /svgs/manifest.json (${res.status})`);
+        return res.json() as Promise<SvgManifest>;
+      })
+      .then((m) => {
+        const existing = new Set(m.nodes.map((n) => n.slug));
+        const extra = EXTRA_SYSTEM_NODES.filter((n) => !existing.has(n.slug));
+        const nodes = [...m.nodes, ...extra];
+        return {
+          ...m,
+          total: nodes.length,
+          nodes,
+        };
+      });
   }
   return manifestPromise;
 }

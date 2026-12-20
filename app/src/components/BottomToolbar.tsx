@@ -24,6 +24,7 @@ interface BottomToolbarProps {
   onToggleLibrary: () => void;
   validationErrorCount: number;
   onExecuteWorkflow?: () => void;
+  simLabOpen?: boolean;
 }
 
 export const BottomToolbar: React.FC<BottomToolbarProps> = ({
@@ -39,6 +40,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onToggleLibrary,
   validationErrorCount,
   onExecuteWorkflow,
+  simLabOpen = false,
 }) => {
   const [addOpen, setAddOpen] = useState(false);
 
@@ -87,6 +89,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       )}
 
       {/* n8n-style Bottom-Left Square Canvas Zoom Controls */}
+      {!simLabOpen && (
       <div
         data-testid="diagram-zoom-controls"
         className="fixed left-[72px] bottom-4 z-30 flex items-center gap-1.5"
@@ -128,8 +131,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           <Minus className="w-4 h-4" />
         </button>
       </div>
+      )}
 
       {/* n8n Signature Bottom-Center Action Pill ("Test workflow" + Add) */}
+      {!simLabOpen && (
       <div
         data-testid="editor-toolbar"
         className="fixed left-[calc(50%+28px)] -translate-x-1/2 bottom-4 z-30 flex items-center gap-2"
@@ -211,9 +216,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           title="Toggle 242 SVG Nodes Panel"
         >
           <Layers className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Nodes (242)</span>
+          <span className="hidden sm:inline">Nodes (284)</span>
         </button>
       </div>
+      )}
     </>
   );
 };
