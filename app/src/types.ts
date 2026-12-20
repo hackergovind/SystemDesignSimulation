@@ -172,22 +172,6 @@ export interface ActiveFilters {
   teamIds: string[];
 }
 
-export type AppView = 'editor' | 'overview';
-
-export type OverviewSection =
-  | 'overview'
-  | 'diagrams'
-  | 'model-objects'
-  | 'model-viewer'
-  | 'model-connections'
-  | 'flows'
-  | 'dependencies'
-  | 'drafts'
-  | 'adrs'
-  | 'teams'
-  | 'technologies'
-  | 'history';
-
 export interface ChecklistState {
   firstDiagram: boolean;
   firstObject: boolean;

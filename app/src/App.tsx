@@ -10,10 +10,11 @@ import {
   ShareModal,
   ShortcutsModal,
 } from './components/EditorModals';
+import { DiagramsPopup } from './components/DiagramsPopup';
 import { FloatingNav } from './components/FloatingNav';
 import { ObjectInspector } from './components/ObjectInspector';
-import { OverviewShell } from './components/OverviewShell';
 import { SimulationLabDrawer } from './components/SimulationLabDrawer';
+import { ToolDocsDrawer } from './components/ToolDocsDrawer';
 import { WhiteboardNoteDrawer } from './components/WhiteboardNoteDrawer';
 import { INITIAL_LANDSCAPE, KIND_MAP, SAMPLE_LANDSCAPE_PATCH } from './data/catalog';
 import { validateDiagramGraph, type SvgRegistryEntry } from './data/svgRegistry';
@@ -27,7 +28,6 @@ import {
 } from './simulation/engine';
 import {
   ActiveFilters,
-  AppView,
   Diagram,
   LandscapeState,
   ModelObject,
@@ -73,9 +73,8 @@ export function App() {
   const [redoStack, setRedoStack] = useState<LandscapeState[]>([]);
 
   const [activeDiagramId, setActiveDiagramId] = useState<string>(landscape.diagrams[0].id);
-  const [view, setView] = useState<AppView>('editor');
-  const [navHistory, setNavHistory] = useState<{ view: AppView; diagramId: string }[]>([
-    { view: 'editor', diagramId: landscape.diagrams[0].id },
+  const [navHistory, setNavHistory] = useState<{ diagramId: string }[]>([
+    { diagramId: landscape.diagrams[0].id },
   ]);
   const [navIdx, setNavIdx] = useState(0);
 
@@ -89,6 +88,7 @@ export function App() {
   const [commentMode, setCommentMode] = useState(false);
 
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [diagramsPopupOpen, setDiagramsPopupOpen] = useState(false);
   const [promptModalOpen, setPromptModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
@@ -96,6 +96,8 @@ export function App() {
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
+  const [docsInitialSlug, setDocsInitialSlug] = useState<string | null>(null);
   const [simLabOpen, setSimLabOpen] = useState(false);
   const [simScenario, setSimScenario] = useState<SimScenarioId>('users_1k');
   const [simUsers, setSimUsers] = useState<number>(1000);
@@ -208,12 +210,11 @@ export function App() {
   const activeDiagram =
     landscape.diagrams.find((d) => d.id === activeDiagramId) ?? landscape.diagrams[0];
 
-  const navigateTo = (nextView: AppView, nextDiagramId: string, flowId?: string) => {
+  const navigateTo = (nextDiagramId: string, flowId?: string) => {
     const nextHist = navHistory.slice(0, navIdx + 1);
-    nextHist.push({ view: nextView, diagramId: nextDiagramId });
+    nextHist.push({ diagramId: nextDiagramId });
     setNavHistory(nextHist);
     setNavIdx(nextHist.length - 1);
-    setView(nextView);
     setActiveDiagramId(nextDiagramId);
     setSelectedObjectId(null);
     setSelectedConnectionId(null);
@@ -478,7 +479,7 @@ export function App() {
   const handleZoomIntoObject = (objectId: string) => {
     const existing = landscape.diagrams.find((d) => d.parentObjectId === objectId);
     if (existing) {
-      navigateTo('editor', existing.id);
+      navigateTo(existing.id);
       return;
     }
     const obj = landscape.objects.find((o) => o.id === objectId);
@@ -499,7 +500,7 @@ export function App() {
       (s) => ({ ...s, diagrams: [...s.diagrams, newDiag] }),
       { action: 'created child diagram', target: newDiag.name }
     );
-    navigateTo('editor', newDiag.id);
+    navigateTo(newDiag.id);
   };
 
   const handleLoadSample = () => {
@@ -511,7 +512,6 @@ export function App() {
       { action: 'loaded sample', target: 'Blogwoman C4 Architecture (L1 + L2)' }
     );
     setActiveDiagramId(SAMPLE_LANDSCAPE_PATCH.diagrams[0].id);
-    setView('editor');
     setZoom(0.95);
     setPan({ x: 10, y: 10 });
   };
@@ -562,109 +562,7 @@ export function App() {
 
   return (
     <div className="w-screen h-screen bg-[var(--canvas-bg)] text-rock-100 overflow-hidden relative">
-      {view === 'overview' ? (
-        <OverviewShell
-          landscape={landscape}
-          onOpenDiagram={(id, flowId) => navigateTo('editor', id, flowId)}
-          onCreateDiagram={(name, level) => {
-            const newDiag: Diagram = {
-              id: `diag-${Date.now()}`,
-              name,
-              level,
-              domain: 'Default domain',
-              description: '',
-              lastEdited: 'Today',
-              placements: [],
-              comments: [],
-              flows: [],
-            };
-            commit(
-              (s) => ({ ...s, diagrams: [...s.diagrams, newDiag] }),
-              { action: 'created diagram', target: name }
-            );
-            navigateTo('editor', newDiag.id);
-          }}
-          onTogglePinDiagram={(id) =>
-            commit((s) => ({
-              ...s,
-              diagrams: s.diagrams.map((d) => (d.id === id ? { ...d, pinned: !d.pinned } : d)),
-            }))
-          }
-          onLoadSample={handleLoadSample}
-          onDeleteObject={deleteModelObject}
-          onCreateDraft={(name) =>
-            commit(
-              (s) => ({
-                ...s,
-                drafts: [
-                  {
-                    id: `draft-${Date.now()}`,
-                    name,
-                    status: 'open',
-                    author: 'Kecome',
-                    createdAt: 'Today',
-                    description: '',
-                  },
-                  ...s.drafts,
-                ],
-              }),
-              { action: 'created draft', target: name }
-            )
-          }
-          onUpdateDraftStatus={(id, status) =>
-            commit((s) => ({
-              ...s,
-              drafts: s.drafts.map((dr) => (dr.id === id ? { ...dr, status } : dr)),
-            }))
-          }
-          onCreateAdr={(title, context, decision) =>
-            commit(
-              (s) => ({
-                ...s,
-                adrs: [
-                  {
-                    id: `adr-${Date.now()}`,
-                    title,
-                    status: 'proposed',
-                    context,
-                    decision,
-                    consequences: '',
-                    relatedObjectIds: [],
-                    updatedAt: 'Today',
-                  },
-                  ...s.adrs,
-                ],
-              }),
-              { action: 'created ADR', target: title }
-            )
-          }
-          onUpdateAdrStatus={(id, status) =>
-            commit((s) => ({
-              ...s,
-              adrs: s.adrs.map((a) => (a.id === id ? { ...a, status } : a)),
-            }))
-          }
-          onCreateTeam={(name, color) =>
-            commit(
-              (s) => ({
-                ...s,
-                teams: [
-                  ...s.teams,
-                  {
-                    id: `team-${Date.now()}`,
-                    name,
-                    color,
-                    members: ['Kecome'],
-                    description: 'Ownership team',
-                  },
-                ],
-              }),
-              { action: 'created team', target: name }
-            )
-          }
-        />
-      ) : (
-        <div className="w-full h-full pt-14 pl-14 relative overflow-hidden">
+      <div className="w-full h-full pt-14 pl-14 relative overflow-hidden">
           <DiagramCanvas
             svgRef={svgRef}
             diagram={activeDiagram}
@@ -888,24 +786,23 @@ export function App() {
               });
             }}
             onToggleAllActive={() => handleSetAllSvgStates(allActive ? 'off' : 'active')}
-            onGoHome={() => navigateTo('overview', activeDiagram.id)}
+            onOpenDiagramsPopup={() => setDiagramsPopupOpen(true)}
+            diagramsPopupOpen={diagramsPopupOpen}
             onBack={() => {
               if (navIdx <= 0) return;
               const prev = navHistory[navIdx - 1];
               setNavIdx(navIdx - 1);
-              setView(prev.view);
               setActiveDiagramId(prev.diagramId);
             }}
             onForward={() => {
               if (navIdx >= navHistory.length - 1) return;
               const next = navHistory[navIdx + 1];
               setNavIdx(navIdx + 1);
-              setView(next.view);
               setActiveDiagramId(next.diagramId);
             }}
             onUndo={handleUndo}
             onRedo={handleRedo}
-            onSelectDiagram={(id) => navigateTo('editor', id)}
+            onSelectDiagram={(id) => navigateTo(id)}
             onCreateDiagram={(name, level) => {
               const newDiag: Diagram = {
                 id: `diag-${Date.now()}`,
@@ -922,7 +819,7 @@ export function App() {
                 (s) => ({ ...s, diagrams: [...s.diagrams, newDiag] }),
                 { action: 'created diagram', target: name }
               );
-              navigateTo('editor', newDiag.id);
+              navigateTo(newDiag.id);
             }}
             onUpdateDiagramMeta={(patch) =>
               commit((s) => ({
@@ -1071,10 +968,24 @@ export function App() {
                 }))
               }
               onDeleteConnection={deleteConnection}
-              onOpenDiagram={(id) => navigateTo('editor', id)}
+              onOpenDiagram={(id) => navigateTo(id)}
               onZoomIntoObject={handleZoomIntoObject}
+              onOpenDocs={(slug) => {
+                setDocsInitialSlug(slug);
+                setDocsOpen(true);
+              }}
             />
           ) : null}
+
+          <ToolDocsDrawer
+            open={docsOpen}
+            initialSlug={docsInitialSlug}
+            onOpen={() => {
+              setDocsInitialSlug(selectedObject?.svgSlug ?? null);
+              setDocsOpen(true);
+            }}
+            onClose={() => setDocsOpen(false)}
+          />
 
           <WhiteboardNoteDrawer
             open={noteOpen}
@@ -1108,18 +1019,61 @@ export function App() {
             onApplyFix={handleApplyAuditFix}
           />
         </div>
-      )}
+
+      <DiagramsPopup
+        open={diagramsPopupOpen}
+        diagrams={landscape.diagrams}
+        activeDiagramId={activeDiagram.id}
+        objects={landscape.objects}
+        connections={landscape.connections}
+        onClose={() => setDiagramsPopupOpen(false)}
+        onOpenDiagram={(id, flowId) => navigateTo(id, flowId)}
+        onCreateDiagram={(name) => {
+          const newDiag: Diagram = {
+            id: `diag-${Date.now()}`,
+            name,
+            level: 1,
+            domain: 'Default domain',
+            description: '',
+            lastEdited: 'Today',
+            placements: [],
+            comments: [],
+            flows: [],
+          };
+          commit(
+            (s) => ({ ...s, diagrams: [...s.diagrams, newDiag] }),
+            { action: 'created diagram', target: name }
+          );
+          navigateTo(newDiag.id);
+        }}
+        onTogglePinDiagram={(id) =>
+          commit((s) => ({
+            ...s,
+            diagrams: s.diagrams.map((d) => (d.id === id ? { ...d, pinned: !d.pinned } : d)),
+          }))
+        }
+        onDeleteDiagram={(id) => {
+          const remaining = landscape.diagrams.filter((d) => d.id !== id);
+          if (remaining.length === 0) return;
+          const nextActive = activeDiagramId === id ? remaining[0].id : activeDiagramId;
+          commit(
+            (s) => ({ ...s, diagrams: s.diagrams.filter((d) => d.id !== id) }),
+            { action: 'deleted diagram', target: landscape.diagrams.find((d) => d.id === id)?.name ?? id }
+          );
+          setActiveDiagramId(nextActive);
+        }}
+      />
 
       <SearchModal
         open={searchModalOpen}
         landscape={landscape}
         onClose={() => setSearchModalOpen(false)}
-        onOpenDiagram={(id) => navigateTo('editor', id)}
+        onOpenDiagram={(id) => navigateTo(id)}
         onSelectObject={(obj) => {
           const diag = landscape.diagrams.find((d) =>
             d.placements.some((p) => p.objectId === obj.id)
           );
-          if (diag) navigateTo('editor', diag.id);
+          if (diag) navigateTo(diag.id);
           setSelectedObjectId(obj.id);
         }}
       />

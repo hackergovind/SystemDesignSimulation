@@ -10,7 +10,6 @@ import {
   Filter,
   GitBranch,
   HelpCircle,
-  Home,
   Layers,
   MessageSquare,
   Moon,
@@ -18,11 +17,9 @@ import {
   Redo2,
   Search,
   Share2,
-  ShieldCheck,
   Shuffle,
   Sun,
   Terminal,
-  TriangleAlert,
   Undo2,
   X,
 } from 'lucide-react';
@@ -57,7 +54,8 @@ interface FloatingNavProps {
   onToggleLibrary?: () => void;
   onToggleAllActive?: () => void;
   onToggleDarkMode?: () => void;
-  onGoHome: () => void;
+  onOpenDiagramsPopup: () => void;
+  diagramsPopupOpen?: boolean;
   onBack: () => void;
   onForward: () => void;
   onUndo: () => void;
@@ -109,13 +107,11 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   activeFlowId,
   activeFlowStepIndex,
   libraryOpen = false,
-  allActive = true,
   darkMode = false,
-  validationErrorCount = 0,
   onToggleLibrary,
-  onToggleAllActive,
   onToggleDarkMode,
-  onGoHome,
+  onOpenDiagramsPopup,
+  diagramsPopupOpen = false,
   onBack,
   onForward,
   onUndo,
@@ -140,7 +136,6 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
     null | 'diagrams' | 'current' | 'drafts' | 'flows' | 'filter' | 'help' | 'user'
   >(null);
   const [newDiagName, setNewDiagName] = useState('');
-  const [newDiagLevel, setNewDiagLevel] = useState<1 | 2 | 3>(1);
   const [newDraftName, setNewDraftName] = useState('');
   const [newFlowName, setNewFlowName] = useState('');
 
@@ -174,38 +169,14 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
         <div className="flex flex-col items-center gap-2 w-full px-2">
           <button
             type="button"
-            onClick={onGoHome}
+            onClick={onOpenDiagramsPopup}
             className="h-9 w-9 rounded-lg flex items-center justify-center hover:bg-rock-800 transition mb-1"
-            title="Workflow Studio — Overview"
+            title="Workflow Studio — Diagrams (L1)"
           >
             <N8nLogoMark />
           </button>
 
           <div className="w-6 border-t border-rock-750/80 mb-1" />
-
-          <button
-            type="button"
-            data-testid="editor-navbar-home"
-            onClick={onGoHome}
-            className="h-9 w-9 rounded-lg flex items-center justify-center text-rock-300 hover:bg-rock-800 hover:text-rock-0 transition"
-            title="Overview & Landscapes"
-          >
-            <Home className="w-[18px] h-[18px]" />
-          </button>
-
-          <button
-            type="button"
-            data-testid="editor-navbar-diagrams-rail"
-            onClick={() => toggle('diagrams')}
-            className={`h-9 w-9 rounded-lg flex items-center justify-center transition ${
-              openMenu === 'diagrams'
-                ? 'bg-n8n-400/15 text-n8n-400'
-                : 'text-rock-300 hover:bg-rock-800 hover:text-rock-0'
-            }`}
-            title="Workflows / Diagrams"
-          >
-            <Layers className="w-[18px] h-[18px]" />
-          </button>
 
           {onToggleLibrary && (
             <button
@@ -213,7 +184,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               onClick={onToggleLibrary}
               className={`h-9 w-9 rounded-lg flex items-center justify-center transition ${
                 libraryOpen
-                  ? 'bg-n8n-400/15 text-n8n-400'
+                  ? 'bg-n8n-400/20 text-n8n-300'
                   : 'text-rock-300 hover:bg-rock-800 hover:text-rock-0'
               }`}
               title="Nodes Library (242 SVGs)"
@@ -227,7 +198,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
             onClick={() => toggle('flows')}
             className={`h-9 w-9 rounded-lg flex items-center justify-center transition ${
               activeFlow || openMenu === 'flows'
-                ? 'bg-n8n-400/15 text-n8n-400'
+                ? 'bg-n8n-400/20 text-n8n-300'
                 : 'text-rock-300 hover:bg-rock-800 hover:text-rock-0'
             }`}
             title="Execution Flows"
@@ -243,6 +214,20 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
             title="Search (Ctrl+K)"
           >
             <Search className="w-[18px] h-[18px]" />
+          </button>
+
+          <button
+            type="button"
+            data-testid="editor-navbar-diagrams-rail"
+            onClick={onOpenDiagramsPopup}
+            className={`h-9 w-9 rounded-lg flex items-center justify-center transition ${
+              diagramsPopupOpen
+                ? 'bg-n8n-400/20 text-n8n-300'
+                : 'text-rock-300 hover:bg-rock-800 hover:text-rock-0'
+            }`}
+            title="Diagrams (Main L1 Projects)"
+          >
+            <Layers className="w-[18px] h-[18px]" />
           </button>
         </div>
 
@@ -531,66 +516,68 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
             </button>
             {openMenu === 'diagrams' && (
               <div className="absolute left-0 top-12 w-72 rounded-lg border border-rock-700 bg-rock-925 shadow-2xl p-2.5 z-50 space-y-2">
-                {([1, 2, 3] as const).map((lvl) => {
-                  const group = diagrams.filter((d) => d.level === lvl);
-                  return (
-                    <div key={lvl}>
-                      <div className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rock-400">
-                        {lvl === 1 ? 'Context (L1)' : lvl === 2 ? 'Services (L2)' : 'Components (L3)'}
-                      </div>
-                      {group.length === 0 ? (
-                        <div className="px-2 py-1 text-[11px] text-rock-600">No workflows</div>
-                      ) : (
-                        group.map((d) => (
-                          <button
-                            key={d.id}
-                            type="button"
-                            onClick={() => {
-                              onSelectDiagram(d.id);
-                              setOpenMenu(null);
-                            }}
-                            className={`w-full px-2.5 py-1.5 rounded-md text-left text-xs flex items-center justify-between transition ${
-                              d.id === activeDiagram.id
-                                ? 'bg-n8n-400/15 text-n8n-300 font-medium'
-                                : 'text-rock-200 hover:bg-rock-800'
-                            }`}
-                          >
-                            <span className="truncate">{d.name}</span>
-                            <span className="text-[10px] text-rock-400">{d.placements.length}</span>
-                          </button>
-                        ))
-                      )}
-                    </div>
-                  );
-                })}
+                <div>
+                  <div className="px-2 py-0.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-rock-400">
+                    <span>Main Projects (L1)</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onOpenDiagramsPopup();
+                      }}
+                      className="text-n8n-300 hover:underline normal-case font-semibold"
+                    >
+                      View all details →
+                    </button>
+                  </div>
+                  {(() => {
+                    const l1Group = diagrams.filter((d) => d.level === 1 && !d.parentObjectId);
+                    return l1Group.length === 0 ? (
+                      <div className="px-2 py-1 text-[11px] text-rock-600">No L1 projects</div>
+                    ) : (
+                      l1Group.map((d) => (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectDiagram(d.id);
+                            setOpenMenu(null);
+                          }}
+                          className={`w-full px-2.5 py-1.5 rounded-md text-left text-xs flex items-center justify-between transition ${
+                            d.id === activeDiagram.id
+                              ? 'bg-n8n-400/15 text-n8n-300 font-medium'
+                              : 'text-rock-200 hover:bg-rock-800'
+                          }`}
+                        >
+                          <span className="truncate">{d.name}</span>
+                          <span className="text-[10px] text-rock-400">{d.placements.length}</span>
+                        </button>
+                      ))
+                    );
+                  })()}
+                  <div className="px-2 pt-1 text-[10px] text-rock-500">
+                    Access nested L2/L3 workflows via nodes on canvas.
+                  </div>
+                </div>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (!newDiagName.trim()) return;
-                    onCreateDiagram(newDiagName.trim(), newDiagLevel);
+                    onCreateDiagram(newDiagName.trim(), 1);
                     setNewDiagName('');
                     setOpenMenu(null);
                   }}
                   className="pt-2 border-t border-rock-750 flex gap-1.5"
                 >
-                  <select
-                    value={newDiagLevel}
-                    onChange={(e) => setNewDiagLevel(Number(e.target.value) as 1 | 2 | 3)}
-                    className="rounded-md bg-rock-950 border border-rock-700 px-1.5 py-1 text-[11px] text-rock-200"
-                  >
-                    <option value={1}>L1</option>
-                    <option value={2}>L2</option>
-                    <option value={3}>L3</option>
-                  </select>
                   <input
                     value={newDiagName}
                     onChange={(e) => setNewDiagName(e.target.value)}
-                    placeholder="New workflow..."
+                    placeholder="New L1 project..."
                     className="flex-1 rounded-md bg-rock-950 border border-rock-700 px-2 py-1 text-xs text-rock-100 placeholder:text-rock-500 focus:outline-none focus:border-n8n-400"
                   />
                   <button
                     type="submit"
-                    className="px-2 py-1 rounded-md bg-n8n-400 hover:bg-n8n-500 text-xs text-white"
+                    className="px-2 py-1 rounded-md bg-n8n-400 hover:bg-n8n-500 text-xs text-neutral-900 font-bold"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -815,31 +802,9 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               </div>
             )}
           </div>
-
-          {/* Graph Validation Status Pill */}
-          <div
-            className={`ml-1 h-6 px-2 rounded-full text-[10px] font-semibold flex items-center gap-1 border ${
-              validationErrorCount === 0
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                : 'bg-red-500/15 border-red-500/40 text-red-400'
-            }`}
-            title="Live Graph Validator (port compatibility & cycles)"
-          >
-            {validationErrorCount === 0 ? (
-              <>
-                <ShieldCheck className="w-3 h-3" />
-                <span>Valid</span>
-              </>
-            ) : (
-              <>
-                <TriangleAlert className="w-3 h-3" />
-                <span>{validationErrorCount} err</span>
-              </>
-            )}
-          </div>
         </div>
 
-        {/* Right: Active Toggle Switch, Comments, Share, Export/Save */}
+        {/* Right: Theme Toggle, Comments, Share, Export/Save */}
         <div className="flex items-center gap-2 shrink-0">
           {onToggleDarkMode && (
             <button
@@ -853,32 +818,6 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               {darkMode ? <Sun className="w-4 h-4 text-[#e1ff00]" /> : <Moon className="w-4 h-4" />}
             </button>
           )}
-
-          {onToggleAllActive && (
-            <button
-              type="button"
-              onClick={onToggleAllActive}
-              className="flex items-center gap-2 px-1.5 py-1 rounded-md hover:bg-rock-800/60 transition"
-              title="Toggle all workflow nodes Active / Inactive"
-            >
-              <span
-                className={`text-[11px] font-semibold hidden sm:inline ${
-                  allActive ? 'text-emerald-400' : 'text-rock-400'
-                }`}
-              >
-                {allActive ? 'Active' : 'Inactive'}
-              </span>
-              <span
-                className={`w-9 h-5 rounded-full p-0.5 flex items-center transition-colors ${
-                  allActive ? 'bg-emerald-500 justify-end' : 'bg-rock-600 justify-start'
-                }`}
-              >
-                <span className="h-4 w-4 rounded-full bg-white shadow" />
-              </span>
-            </button>
-          )}
-
-          <div className="h-5 border-r border-rock-750 hidden sm:block" />
 
           <button
             type="button"

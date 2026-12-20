@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeftRight, ArrowUpRight, Play, Trash2, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, BookOpen, Play, Trash2, X } from 'lucide-react';
 import { KIND_MAP, OBJECT_KINDS } from '../data/catalog';
 import { runMicroSim, type DeterministicSimOutput } from '../data/svgRegistry';
+import { getToolDocBySlug } from '../data/toolDocs';
 import { getDefaultSimConfig } from '../simulation/engine';
 import { N8nNodeCard } from './N8nSystemNode';
 import {
@@ -29,14 +30,11 @@ interface ObjectInspectorProps {
   onDeleteConnection: (id: string) => void;
   onOpenDiagram: (diagramId: string) => void;
   onZoomIntoObject: (objectId: string) => void;
+  onOpenDocs?: (slug: string) => void;
 }
-
-type InspectorTab = 'details' | 'connections' | 'diagrams' | 'tags' | 'technology';
 
 export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
   allObjects,
-  allConnections,
-  allDiagrams,
   teams,
   selectedObject,
   selectedConnection,
@@ -46,12 +44,9 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
   onUpdateConnection,
   onFlipConnection,
   onDeleteConnection,
-  onOpenDiagram,
   onZoomIntoObject,
+  onOpenDocs,
 }) => {
-  const [tab, setTab] = useState<InspectorTab>('details');
-  const [newTag, setNewTag] = useState('');
-  const [newTech, setNewTech] = useState('');
   const [newConnTech, setNewConnTech] = useState('');
   const [simResult, setSimResult] = useState<DeterministicSimOutput | null>(null);
 
@@ -207,12 +202,7 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
   if (!selectedObject) return null;
 
   const meta = KIND_MAP[selectedObject.kind];
-  const objConnections = allConnections.filter(
-    (c) => c.sourceId === selectedObject.id || c.targetId === selectedObject.id
-  );
-  const appearingDiagrams = allDiagrams.filter((d) =>
-    d.placements.some((p) => p.objectId === selectedObject.id)
-  );
+  const toolDoc = getToolDocBySlug(selectedObject.svgSlug);
 
   return (
     <aside className="fixed right-0 top-14 bottom-0 z-30 w-[360px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl overflow-hidden flex flex-col">
@@ -254,16 +244,7 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
               }}
             />
           </div>
-          <div className="flex items-center justify-between gap-1.5 text-[10px]">
-            <span
-              className={`px-1.5 py-0.5 rounded font-bold uppercase ${
-                selectedObject.nodeMode === 'executable'
-                  ? 'bg-emerald-500/15 text-[#15803d] dark:text-[#4ade80] border border-emerald-600/35'
-                  : 'bg-rock-800 text-rock-300 border border-rock-700'
-              }`}
-            >
-              {selectedObject.nodeMode === 'executable' ? 'EXECUTABLE (SIM)' : 'DESIGN_ONLY'}
-            </span>
+          <div className="flex items-center justify-end text-[10px]">
             <span className="font-mono text-rock-400">
               {selectedObject.inPortType ?? 'any'} → {selectedObject.outPortType ?? 'any'}
             </span>
@@ -340,27 +321,18 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="px-3 pt-2 flex gap-1 border-b border-rock-800 overflow-x-auto text-[11px]">
-        {(['details', 'connections', 'diagrams', 'tags', 'technology'] as InspectorTab[]).map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTab(t)}
-            className={`px-2 py-1.5 capitalize border-b-2 transition ${
-              tab === t
-                ? 'border-cyan-300 text-rock-0 font-medium'
-                : 'border-transparent text-rock-400 hover:text-rock-200'
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-
       <div className="p-4 overflow-y-auto space-y-3 text-xs">
-        {tab === 'details' && (
-          <>
+        {toolDoc && onOpenDocs && (
+          <button
+            type="button"
+            onClick={() => onOpenDocs(toolDoc.slug)}
+            className="w-full py-2 rounded-lg bg-rock-900 hover:bg-rock-800 border border-rock-700 text-rock-0 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-n8n-300" />
+            <span>Open Tool Documentation</span>
+          </button>
+        )}
+
             <div>
               <label className="text-[11px] text-rock-400 block mb-1">Name</label>
               <input
@@ -513,150 +485,6 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete model object</span>
             </button>
-          </>
-        )}
-
-        {tab === 'connections' && (
-          <div className="space-y-2">
-            {objConnections.length === 0 ? (
-              <div className="text-rock-500">
-                No connections yet. Hover over a node and drag from its right-side `+` port to connect.
-              </div>
-            ) : (
-              objConnections.map((c) => {
-                const otherId = c.sourceId === selectedObject.id ? c.targetId : c.sourceId;
-                const other = allObjects.find((n) => n.id === otherId);
-                return (
-                  <div
-                    key={c.id}
-                    className="rounded-lg border border-rock-800 bg-rock-900 p-2.5 space-y-1"
-                  >
-                    <div className="font-medium text-rock-100">
-                      {c.sourceId === selectedObject.id ? '→' : '←'} {other?.name ?? 'Unknown'}
-                    </div>
-                    <div className="text-rock-400">{c.label || 'Unlabeled'}</div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        )}
-
-        {tab === 'diagrams' && (
-          <div className="space-y-2">
-            {appearingDiagrams.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => onOpenDiagram(d.id)}
-                className="w-full rounded-lg border border-rock-800 hover:border-cyan-400/50 bg-rock-900 p-2.5 text-left flex items-center justify-between"
-              >
-                <span className="font-medium text-rock-100">{d.name}</span>
-                <span className="text-[10px] text-cyan-300">L{d.level}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {tab === 'tags' && (
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap gap-1.5">
-              {selectedObject.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rock-800 border border-rock-700 text-rock-100"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onUpdateObject(selectedObject.id, {
-                        tags: selectedObject.tags.filter((t) => t !== tag),
-                      })
-                    }
-                    className="text-rock-400 hover:text-rock-0"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!newTag.trim()) return;
-                onUpdateObject(selectedObject.id, {
-                  tags: Array.from(new Set([...selectedObject.tags, newTag.trim()])),
-                });
-                setNewTag('');
-              }}
-              className="flex gap-1.5"
-            >
-              <input
-                value={newTag}
-                onChange={(e) => setNewTag(e.target.value)}
-                placeholder="Add tag..."
-                className="flex-1 rounded-md bg-rock-900 border border-rock-750 px-2.5 py-1.5 text-rock-100 focus:outline-none focus:border-cyan-400"
-              />
-              <button
-                type="submit"
-                className="px-2.5 py-1.5 rounded-md bg-rock-800 hover:bg-rock-700 text-rock-100"
-              >
-                Add
-              </button>
-            </form>
-          </div>
-        )}
-
-        {tab === 'technology' && (
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap gap-1.5">
-              {selectedObject.technology.map((tech) => (
-                <span
-                  key={tech}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rock-800 border border-rock-700 text-cyan-300"
-                >
-                  {tech}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onUpdateObject(selectedObject.id, {
-                        technology: selectedObject.technology.filter((t) => t !== tech),
-                      })
-                    }
-                    className="text-rock-400 hover:text-rock-0"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!newTech.trim()) return;
-                onUpdateObject(selectedObject.id, {
-                  technology: Array.from(new Set([...selectedObject.technology, newTech.trim()])),
-                });
-                setNewTech('');
-              }}
-              className="flex gap-1.5"
-            >
-              <input
-                value={newTech}
-                onChange={(e) => setNewTech(e.target.value)}
-                placeholder="Add technology..."
-                className="flex-1 rounded-md bg-rock-900 border border-rock-750 px-2.5 py-1.5 text-rock-100 focus:outline-none focus:border-cyan-400"
-              />
-              <button
-                type="submit"
-                className="px-2.5 py-1.5 rounded-md bg-rock-800 hover:bg-rock-700 text-rock-100"
-              >
-                Add
-              </button>
-            </form>
-          </div>
-        )}
       </div>
     </aside>
   );
