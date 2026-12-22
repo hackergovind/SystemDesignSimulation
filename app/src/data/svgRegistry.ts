@@ -66,7 +66,7 @@ const PORT_COMPAT: Record<string, string[]> = {
 };
 
 export function arePortsCompatible(outType?: string, inType?: string): boolean {
-  if (!outType || !inType) return true; // legacy IcePanel nodes remain valid
+  if (!outType || !inType || outType === 'any' || inType === 'any') return true;
   if (outType === inType) return true;
   const allowed = PORT_COMPAT[outType];
   return allowed ? allowed.includes(inType) : true;

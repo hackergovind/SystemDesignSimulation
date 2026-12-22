@@ -12,17 +12,20 @@ import {
   HelpCircle,
   Layers,
   MessageSquare,
+  LogOut,
   Moon,
   Plus,
   Redo2,
   Search,
   Share2,
   Shuffle,
+  Sparkles,
   Sun,
   Terminal,
   Undo2,
   X,
 } from 'lucide-react';
+import type { DemoUser } from '../data/auth';
 import {
   ActiveFilters,
   Diagram,
@@ -56,6 +59,12 @@ interface FloatingNavProps {
   onToggleDarkMode?: () => void;
   onOpenDiagramsPopup: () => void;
   diagramsPopupOpen?: boolean;
+  user?: DemoUser | null;
+  isDemoMode?: boolean;
+  onBackToHero?: () => void;
+  onSignOut?: () => void;
+  onOpenAiHead?: () => void;
+  hasAiGuide?: boolean;
   onBack: () => void;
   onForward: () => void;
   onUndo: () => void;
@@ -112,6 +121,12 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   onToggleDarkMode,
   onOpenDiagramsPopup,
   diagramsPopupOpen = false,
+  user = null,
+  isDemoMode = false,
+  onBackToHero,
+  onSignOut,
+  onOpenAiHead,
+  hasAiGuide = false,
   onBack,
   onForward,
   onUndo,
@@ -169,9 +184,9 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
         <div className="flex flex-col items-center gap-2 w-full px-2">
           <button
             type="button"
-            onClick={onOpenDiagramsPopup}
+            onClick={onBackToHero ?? onOpenDiagramsPopup}
             className="h-9 w-9 rounded-lg flex items-center justify-center hover:bg-rock-800 transition mb-1"
-            title="Workflow Studio — Diagrams (L1)"
+            title="Back to Home & Showcase Workflows"
           >
             <N8nLogoMark />
           </button>
@@ -291,14 +306,58 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               type="button"
               onClick={() => toggle('user')}
               className="h-8 w-8 rounded-full bg-n8n-400 text-xs font-bold text-neutral-900 flex items-center justify-center hover:ring-2 hover:ring-n8n-400/60 transition"
-              title="Kecome"
+              title={user ? user.name : 'Guest (Demo)'}
             >
-              K
+              {user ? user.name.slice(0, 1).toUpperCase() : 'G'}
             </button>
             {openMenu === 'user' && (
-              <div className="fixed left-16 bottom-3 w-48 rounded-lg border border-rock-700 bg-rock-925 shadow-2xl p-3 z-50 text-xs">
-                <div className="font-semibold text-rock-0">Kecome</div>
-                <div className="text-rock-400 text-[11px]">Admin · Workflow Studio</div>
+              <div className="fixed left-16 bottom-3 w-56 rounded-xl border border-rock-700 bg-rock-925 shadow-2xl p-3 z-50 text-xs space-y-2.5">
+                <div>
+                  <div className="font-semibold text-rock-0 truncate">
+                    {user ? user.name : 'Guest Explorer'}
+                  </div>
+                  <div className="text-rock-400 text-[11px] truncate">
+                    {user ? user.email : 'Viewing demo workflow'}
+                  </div>
+                </div>
+                {onBackToHero && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onBackToHero();
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-rock-750 hover:bg-rock-800 text-rock-100 text-left font-medium transition"
+                  >
+                    ← Home &amp; Showcase
+                  </button>
+                )}
+                {user && onSignOut ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onSignOut();
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-600 dark:text-red-400 flex items-center gap-1.5 font-semibold transition"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign out</span>
+                  </button>
+                ) : (
+                  onBackToHero && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onBackToHero();
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-neutral-900 font-bold text-center transition"
+                    >
+                      Log in to Create
+                    </button>
+                  )
+                )}
               </div>
             )}
           </div>
@@ -309,6 +368,16 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
       <header className="fixed left-14 right-0 top-0 h-14 z-30 bg-rock-925 border-b border-rock-750 px-3 flex items-center justify-between gap-3">
         {/* Left: Navigation, Workflow Name, Drafts, Undo/Redo */}
         <div className="flex items-center gap-1.5 min-w-0">
+          {isDemoMode && onBackToHero && (
+            <button
+              type="button"
+              onClick={onBackToHero}
+              className="h-7 px-2.5 rounded-md bg-n8n-400/20 border border-n8n-600/45 dark:border-n8n-400/40 text-n8n-300 text-[11px] font-bold hover:bg-n8n-400/30 transition shrink-0"
+              title="Return to Hero Page & Demo Workflows"
+            >
+              ← Demos
+            </button>
+          )}
           <div className="flex items-center">
             <button
               type="button"
@@ -804,8 +873,20 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
           </div>
         </div>
 
-        {/* Right: Theme Toggle, Comments, Share, Export/Save */}
+        {/* Right: AI Head, Theme Toggle, Comments, Share, Export/Save */}
         <div className="flex items-center gap-2 shrink-0">
+          {onOpenAiHead && (
+            <button
+              type="button"
+              data-testid="appbar-ai-head"
+              onClick={onOpenAiHead}
+              className="h-8 px-2.5 rounded-md bg-n8n-400/20 hover:bg-n8n-400/30 border border-n8n-600/45 dark:border-n8n-400/45 text-n8n-300 text-xs font-bold flex items-center gap-1.5 transition"
+              title="Open AI Architect Head — generate any system design workflow + guide"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{hasAiGuide ? 'AI Guide' : 'AI Head'}</span>
+            </button>
+          )}
           {onToggleDarkMode && (
             <button
               type="button"

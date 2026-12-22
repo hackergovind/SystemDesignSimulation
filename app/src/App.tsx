@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AiArchitectModal } from './components/AiArchitectModal';
 import { BottomToolbar } from './components/BottomToolbar';
 import { ComponentLibraryDrawer } from './components/ComponentLibraryDrawer';
 import { DiagramCanvas } from './components/DiagramCanvas';
@@ -12,11 +13,15 @@ import {
 } from './components/EditorModals';
 import { DiagramsPopup } from './components/DiagramsPopup';
 import { FloatingNav } from './components/FloatingNav';
+import { HeroPage } from './components/HeroPage';
 import { ObjectInspector } from './components/ObjectInspector';
 import { SimulationLabDrawer } from './components/SimulationLabDrawer';
 import { ToolDocsDrawer } from './components/ToolDocsDrawer';
 import { WhiteboardNoteDrawer } from './components/WhiteboardNoteDrawer';
-import { INITIAL_LANDSCAPE, KIND_MAP, SAMPLE_LANDSCAPE_PATCH } from './data/catalog';
+import { demoSignOut, getCurrentUser, type DemoUser } from './data/auth';
+import type { GeneratedArchitecture } from './ai/aiArchitect';
+import { KIND_MAP, SAMPLE_LANDSCAPE_PATCH } from './data/catalog';
+import type { DemoWorkflow } from './data/demoWorkflows';
 import { validateDiagramGraph, type SvgRegistryEntry } from './data/svgRegistry';
 import {
   DEFAULT_REQUEST_PROFILE,
@@ -36,7 +41,53 @@ import {
   SvgRuntimeState,
 } from './types';
 
-const STORAGE_KEY = 'icepanel-clone-landscape-v2';
+function getUserStorageKey(userId: string): string {
+  return `sds-user-landscape-v1-${userId}`;
+}
+
+function createEmptyUserLandscape(ownerName?: string): LandscapeState {
+  return {
+    name: ownerName ? `${ownerName}'s Workspace` : 'My Workspace',
+    version: 'latest',
+    objects: [],
+    connections: [],
+    diagrams: [
+      {
+        id: `diag-${Date.now()}`,
+        name: 'Untitled Workflow',
+        level: 1,
+        domain: 'Personal',
+        description: '',
+        lastEdited: 'Today',
+        pinned: false,
+        placements: [],
+        comments: [],
+        flows: [],
+      },
+    ],
+    drafts: [],
+    adrs: [],
+    teams: [],
+    history: [],
+    activeDraftId: null,
+  };
+}
+
+function readUserLandscape(targetUser: DemoUser | null): LandscapeState {
+  if (!targetUser) return createEmptyUserLandscape();
+  try {
+    const saved = localStorage.getItem(getUserStorageKey(targetUser.id));
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.diagrams) && parsed.diagrams.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // ignore invalid storage
+  }
+  return createEmptyUserLandscape(targetUser.name);
+}
 
 const EMPTY_FILTERS: ActiveFilters = {
   query: '',
@@ -54,20 +105,13 @@ const nowLabel = () => {
 export function App() {
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const [landscape, setLandscape] = useState<LandscapeState>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.diagrams) && parsed.diagrams.length > 0) {
-          return parsed;
-        }
-      }
-    } catch {
-      // ignore invalid storage
-    }
-    return INITIAL_LANDSCAPE;
-  });
+  const [user, setUser] = useState<DemoUser | null>(() => getCurrentUser());
+  const [showHero, setShowHero] = useState(true);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+
+  const [landscape, setLandscape] = useState<LandscapeState>(() =>
+    readUserLandscape(getCurrentUser())
+  );
 
   const [undoStack, setUndoStack] = useState<LandscapeState[]>([]);
   const [redoStack, setRedoStack] = useState<LandscapeState[]>([]);
@@ -94,6 +138,8 @@ export function App() {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [aiGeneratedArch, setAiGeneratedArch] = useState<GeneratedArchitecture | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
@@ -121,12 +167,13 @@ export function App() {
   }, [darkMode]);
 
   useEffect(() => {
+    if (isDemoMode || !user) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(landscape));
+      localStorage.setItem(getUserStorageKey(user.id), JSON.stringify(landscape));
     } catch {
       // ignore quota
     }
-  }, [landscape]);
+  }, [landscape, isDemoMode, user]);
 
   const commit = (
     updater: (state: LandscapeState) => LandscapeState,
@@ -192,6 +239,7 @@ export function App() {
         setExportModalOpen(false);
         setShortcutsModalOpen(false);
         setMcpModalOpen(false);
+        setAiModalOpen(false);
         setCommentMode(false);
         return;
       }
@@ -560,6 +608,153 @@ export function App() {
   const selectedConnection =
     landscape.connections.find((c) => c.id === selectedConnectionId) ?? null;
 
+  const loadUserLandscape = (targetUser: DemoUser | null) => {
+    const fresh = readUserLandscape(targetUser);
+    setLandscape(fresh);
+    setActiveDiagramId(fresh.diagrams[0].id);
+    setNavHistory([{ diagramId: fresh.diagrams[0].id }]);
+    setNavIdx(0);
+    setUndoStack([]);
+    setRedoStack([]);
+  };
+
+  const handleOpenDemoWorkflow = (wf: DemoWorkflow) => {
+    const demoState: LandscapeState = {
+      name: wf.title,
+      version: 'demo',
+      objects: wf.objects,
+      connections: wf.connections,
+      diagrams: [wf.diagram],
+      drafts: [],
+      adrs: [],
+      teams: [],
+      history: [],
+      activeDraftId: null,
+    };
+    setIsDemoMode(true);
+    setAiGeneratedArch(null);
+    setLandscape(demoState);
+    setActiveDiagramId(wf.diagram.id);
+    setNavHistory([{ diagramId: wf.diagram.id }]);
+    setNavIdx(0);
+    setUndoStack([]);
+    setRedoStack([]);
+    setSelectedObjectId(null);
+    setSelectedConnectionId(null);
+    setActiveFlowId(null);
+    setActiveFlowStepIndex(null);
+    setSimResult(null);
+    setLibraryOpen(false);
+    setZoom(0.76);
+    setPan({ x: 20, y: 60 });
+    setShowHero(false);
+  };
+
+  const handleCreateOwnWorkflow = (targetUser: DemoUser | null = user) => {
+    setIsDemoMode(false);
+    loadUserLandscape(targetUser);
+    setSelectedObjectId(null);
+    setSelectedConnectionId(null);
+    setActiveFlowId(null);
+    setActiveFlowStepIndex(null);
+    setSimResult(null);
+    setLibraryOpen(false);
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setShowHero(false);
+  };
+
+  const handleOpenGeneratedArchitecture = (arch: GeneratedArchitecture) => {
+    if (!user || isDemoMode) {
+      const previewState: LandscapeState = {
+        name: arch.title,
+        version: 'ai-preview',
+        objects: arch.objects,
+        connections: arch.connections,
+        diagrams: [arch.diagram],
+        drafts: [],
+        adrs: [],
+        teams: [],
+        history: [],
+        activeDraftId: null,
+      };
+      setIsDemoMode(true);
+      setLandscape(previewState);
+      setActiveDiagramId(arch.diagram.id);
+      setNavHistory([{ diagramId: arch.diagram.id }]);
+      setNavIdx(0);
+      setUndoStack([]);
+      setRedoStack([]);
+    } else {
+      commit(
+        (s) => ({
+          ...s,
+          objects: [...s.objects, ...arch.objects],
+          connections: [...s.connections, ...arch.connections],
+          diagrams: [...s.diagrams, arch.diagram],
+        }),
+        { action: 'generated AI workflow', target: arch.title }
+      );
+      navigateTo(arch.diagram.id);
+    }
+
+    // Keep evaluation 100% manual: never auto-run simulation on open
+    setSelectedObjectId(null);
+    setSelectedConnectionId(null);
+    setActiveFlowId(null);
+    setActiveFlowStepIndex(null);
+    setSimResult(null);
+    setSimLabOpen(false);
+    setLibraryOpen(false);
+    setAiGeneratedArch(arch);
+    setAiModalOpen(false);
+    setZoom(0.78);
+    setPan({ x: 20, y: 60 });
+    setShowHero(false);
+  };
+
+  const handleSignOut = () => {
+    demoSignOut();
+    setUser(null);
+    setIsDemoMode(false);
+    setAiGeneratedArch(null);
+    const empty = createEmptyUserLandscape();
+    setLandscape(empty);
+    setActiveDiagramId(empty.diagrams[0].id);
+    setUndoStack([]);
+    setRedoStack([]);
+    setShowHero(true);
+  };
+
+  if (showHero) {
+    return (
+      <>
+        <HeroPage
+          user={user}
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode((v) => !v)}
+          onAuthChange={(loggedInUser, afterAuthGoEditor) => {
+            setUser(loggedInUser);
+            loadUserLandscape(loggedInUser);
+            if (afterAuthGoEditor) {
+              handleCreateOwnWorkflow(loggedInUser);
+            }
+          }}
+          onOpenDemoWorkflow={handleOpenDemoWorkflow}
+          onCreateOwnWorkflow={() => handleCreateOwnWorkflow(user)}
+          onOpenAiHead={() => setAiModalOpen(true)}
+          onSignOut={handleSignOut}
+        />
+        <AiArchitectModal
+          open={aiModalOpen}
+          activeArchitecture={aiGeneratedArch}
+          onClose={() => setAiModalOpen(false)}
+          onOpenGenerated={handleOpenGeneratedArchitecture}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="w-screen h-screen bg-[var(--canvas-bg)] text-rock-100 overflow-hidden relative">
       <div className="w-full h-full pt-14 pl-14 relative overflow-hidden">
@@ -788,6 +983,12 @@ export function App() {
             onToggleAllActive={() => handleSetAllSvgStates(allActive ? 'off' : 'active')}
             onOpenDiagramsPopup={() => setDiagramsPopupOpen(true)}
             diagramsPopupOpen={diagramsPopupOpen}
+            user={user}
+            isDemoMode={isDemoMode}
+            onBackToHero={() => setShowHero(true)}
+            onSignOut={handleSignOut}
+            onOpenAiHead={() => setAiModalOpen(true)}
+            hasAiGuide={Boolean(aiGeneratedArch && activeDiagram.id === aiGeneratedArch.diagram.id)}
             onBack={() => {
               if (navIdx <= 0) return;
               const prev = navHistory[navIdx - 1];
@@ -1004,6 +1205,8 @@ export function App() {
             scenarioId={simScenario}
             totalUsers={simUsers}
             requestProfile={simProfile}
+            allObjects={landscape.objects}
+            validationErrors={graphValidation.errors}
             result={simResult}
             onClose={() => setSimLabOpen(false)}
             onScenarioChange={setSimScenario}
@@ -1014,6 +1217,11 @@ export function App() {
             onSelectNode={(id) => {
               setSelectedObjectId(id);
               setSelectedConnectionId(null);
+              setLibraryOpen(false);
+            }}
+            onSelectEdge={(edgeId) => {
+              setSelectedConnectionId(edgeId);
+              setSelectedObjectId(null);
               setLibraryOpen(false);
             }}
             onApplyFix={handleApplyAuditFix}
@@ -1114,6 +1322,13 @@ export function App() {
       <McpModal
         open={mcpModalOpen}
         onClose={() => setMcpModalOpen(false)}
+      />
+
+      <AiArchitectModal
+        open={aiModalOpen}
+        activeArchitecture={aiGeneratedArch}
+        onClose={() => setAiModalOpen(false)}
+        onOpenGenerated={handleOpenGeneratedArchitecture}
       />
     </div>
   );

@@ -424,15 +424,54 @@ export function runArchitectureSimulation(
     const obj = nodeMap.get(id)!;
     const role = detectNodeRole(obj);
     const cfg: NodeSimConfig = { ...getDefaultSimConfig(obj), ...(obj.simConfig ?? {}) };
+    const isDesignOnly =
+      obj.registryGroup === 'ai-ml' ||
+      obj.nodeMode === 'design_only' ||
+      obj.registryGroup === 'dsa';
+    const rawIn = Math.round(incomingRpsByNode.get(id) ?? 0);
+    const outEdges = outgoingEdges.get(id) ?? [];
+
+    if (isDesignOnly) {
+      nodeResults[id] = {
+        objectId: id,
+        name: obj.name,
+        role,
+        incomingRps: rawIn,
+        processedRps: rawIn,
+        droppedRps: 0,
+        effectiveCapacityRps: rawIn,
+        utilizationPct: 0,
+        latencyMs: 0,
+        p95LatencyMs: 0,
+        errorRatePct: 0,
+        status: 'healthy',
+        suggestedState: 'active',
+        monthlyCostUsd: 0,
+        note: 'Skipped (design-only reference node).',
+      };
+      if (outEdges.length > 0) {
+        const share = rawIn / outEdges.length;
+        for (const e of outEdges) {
+          incomingRpsByNode.set(e.targetId, (incomingRpsByNode.get(e.targetId) ?? 0) + share);
+          edgeResults[e.id] = {
+            connectionId: e.id,
+            sourceId: e.sourceId,
+            targetId: e.targetId,
+            rps: Math.round(share),
+            status: 'healthy',
+          };
+        }
+      }
+      continue;
+    }
+
     totalCostUsd += estimateNodeMonthlyCost(role, cfg);
 
-    const rawIn = Math.round(incomingRpsByNode.get(id) ?? 0);
     const autoScaleBoost = cfg.autoScale ? 3.2 : 1.0;
     const effectiveCap = Math.round(
       cfg.capacityRps * Math.max(1, cfg.replicas) * autoScaleBoost * payloadMeta.capFactor
     );
     const isOffline = forcedOfflineIds.has(id);
-    const outEdges = outgoingEdges.get(id) ?? [];
 
     let processed = 0;
     let dropped = 0;
