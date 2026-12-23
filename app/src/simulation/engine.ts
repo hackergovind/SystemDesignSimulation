@@ -239,11 +239,41 @@ type NodeRole =
   | 'storage'
   | 'search'
   | 'llm'
+  | 'chunker'
+  | 'embedder'
+  | 'reranker'
+  | 'agent_router'
   | 'service'
   | 'monitoring'
   | 'client';
 
+export function detectRagAgentBotRole(
+  obj: ModelObject
+): 'chunker' | 'embedder' | 'reranker' | 'retriever' | 'agent_router' | 'generator' | null {
+  if (obj.registryGroup === 'dsa') return null;
+  const s = `${obj.svgSlug ?? ''} ${obj.name} ${obj.registryCategory ?? ''}`.toLowerCase();
+  if (/(rerank|cross.?encoder|ms.?marco)/.test(s)) return 'reranker';
+  if (/(chunk|text.?split|ingest|transcript|pdf.?parse)/.test(s)) return 'chunker';
+  if (/(embed|bge.?small|sentence.?transform|vectoriz)/.test(s)) return 'embedder';
+  if (/(vector|chroma|qdrant|pinecone|weaviate|milvus|faiss|retriev)/.test(s)) return 'retriever';
+  if (/(agent.?rout|agent.?core|agentic|tool.?call|function.?call|react.?loop|safety.?gate|eval.?gate|guardrail|leakage|toxicity|\bmcp\b)/.test(s)) {
+    return 'agent_router';
+  }
+  if (/(llm.?model|llm.?foundation|llm.?gen|grounded.?gen|rag.?gen|rag.?answer|claude|gemini|\bgpt\b)/.test(s)) {
+    return 'generator';
+  }
+  return null;
+}
+
 function detectNodeRole(obj: ModelObject): NodeRole {
+  const ragRole = detectRagAgentBotRole(obj);
+  if (ragRole === 'chunker') return 'chunker';
+  if (ragRole === 'embedder') return 'embedder';
+  if (ragRole === 'reranker') return 'reranker';
+  if (ragRole === 'retriever') return 'vector_db';
+  if (ragRole === 'agent_router') return 'agent_router';
+  if (ragRole === 'generator') return 'llm';
+
   const s = `${obj.svgSlug ?? ''} ${obj.name} ${obj.registryCategory ?? ''} ${obj.kind}`.toLowerCase();
   if (/(cdn|edge|cloudflare|fastly)/.test(s)) return 'cdn';
   if (/(waf|firewall|ddos|shield)/.test(s)) return 'waf';
@@ -288,13 +318,21 @@ export function getDefaultSimConfig(obj: ModelObject): NodeSimConfig {
     case 'database':
       return { capacityRps: 500, replicas: 1, baseLatencyMs: 18, autoScale: false };
     case 'vector_db':
-      return { capacityRps: 750, replicas: 1, baseLatencyMs: 28, autoScale: false };
+      return { capacityRps: 750, replicas: 2, baseLatencyMs: 24, autoScale: false };
+    case 'chunker':
+      return { capacityRps: 950, replicas: 2, baseLatencyMs: 14, autoScale: true };
+    case 'embedder':
+      return { capacityRps: 420, replicas: 2, baseLatencyMs: 38, autoScale: true };
+    case 'reranker':
+      return { capacityRps: 320, replicas: 2, baseLatencyMs: 65, autoScale: true };
+    case 'agent_router':
+      return { capacityRps: 650, replicas: 2, baseLatencyMs: 28, autoScale: true };
     case 'storage':
       return { capacityRps: 12000, replicas: 3, baseLatencyMs: 22, autoScale: true };
     case 'search':
       return { capacityRps: 2000, replicas: 2, baseLatencyMs: 15, autoScale: false };
     case 'llm':
-      return { capacityRps: 60, replicas: 2, baseLatencyMs: 420, autoScale: false };
+      return { capacityRps: 180, replicas: 2, baseLatencyMs: 240, autoScale: true };
     case 'monitoring':
       return { capacityRps: 50000, replicas: 2, baseLatencyMs: 2, autoScale: true };
     case 'client':
@@ -318,6 +356,10 @@ function estimateNodeMonthlyCost(role: NodeRole, cfg: NodeSimConfig): number {
     circuit_breaker: 0,
     database: 140,
     vector_db: 180,
+    chunker: 48,
+    embedder: 110,
+    reranker: 135,
+    agent_router: 68,
     storage: 25,
     search: 120,
     llm: 380,
@@ -424,15 +466,56 @@ export function runArchitectureSimulation(
     const obj = nodeMap.get(id)!;
     const role = detectNodeRole(obj);
     const cfg: NodeSimConfig = { ...getDefaultSimConfig(obj), ...(obj.simConfig ?? {}) };
+    const isRagAgent = detectRagAgentBotRole(obj) !== null;
+    const isDesignOnly =
+      !isRagAgent &&
+      (obj.registryGroup === 'ai-ml' ||
+        obj.nodeMode === 'design_only' ||
+        obj.registryGroup === 'dsa');
+    const rawIn = Math.round(incomingRpsByNode.get(id) ?? 0);
+    const outEdges = outgoingEdges.get(id) ?? [];
+
+    if (isDesignOnly) {
+      nodeResults[id] = {
+        objectId: id,
+        name: obj.name,
+        role,
+        incomingRps: rawIn,
+        processedRps: rawIn,
+        droppedRps: 0,
+        effectiveCapacityRps: rawIn,
+        utilizationPct: 0,
+        latencyMs: 0,
+        p95LatencyMs: 0,
+        errorRatePct: 0,
+        status: 'healthy',
+        suggestedState: 'active',
+        monthlyCostUsd: 0,
+        note: 'Skipped (design-only reference node).',
+      };
+      if (outEdges.length > 0) {
+        const share = rawIn / outEdges.length;
+        for (const e of outEdges) {
+          incomingRpsByNode.set(e.targetId, (incomingRpsByNode.get(e.targetId) ?? 0) + share);
+          edgeResults[e.id] = {
+            connectionId: e.id,
+            sourceId: e.sourceId,
+            targetId: e.targetId,
+            rps: Math.round(share),
+            status: 'healthy',
+          };
+        }
+      }
+      continue;
+    }
+
     totalCostUsd += estimateNodeMonthlyCost(role, cfg);
 
-    const rawIn = Math.round(incomingRpsByNode.get(id) ?? 0);
     const autoScaleBoost = cfg.autoScale ? 3.2 : 1.0;
     const effectiveCap = Math.round(
       cfg.capacityRps * Math.max(1, cfg.replicas) * autoScaleBoost * payloadMeta.capFactor
     );
     const isOffline = forcedOfflineIds.has(id);
-    const outEdges = outgoingEdges.get(id) ?? [];
 
     let processed = 0;
     let dropped = 0;

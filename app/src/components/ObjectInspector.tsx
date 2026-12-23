@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeftRight, ArrowUpRight, BookOpen, Play, Trash2, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, BookOpen, Bot, CheckCircle2, Play, Trash2, TriangleAlert, Wrench, X } from 'lucide-react';
 import { KIND_MAP, OBJECT_KINDS } from '../data/catalog';
-import { runMicroSim, type DeterministicSimOutput } from '../data/svgRegistry';
 import { getToolDocBySlug } from '../data/toolDocs';
+import { evaluateSingleNodeBot, resolveNodeBot, type SingleBotReport } from '../simulation/bots';
 import { getDefaultSimConfig } from '../simulation/engine';
 import { N8nNodeCard } from './N8nSystemNode';
 import {
@@ -48,7 +48,8 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
   onOpenDocs,
 }) => {
   const [newConnTech, setNewConnTech] = useState('');
-  const [simResult, setSimResult] = useState<DeterministicSimOutput | null>(null);
+  const [botUsers, setBotUsers] = useState<number>(1000);
+  const [botReport, setBotReport] = useState<{ objectId: string; data: SingleBotReport } | null>(null);
 
   if (!selectedObject && !selectedConnection) return null;
 
@@ -203,6 +204,8 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
 
   const meta = KIND_MAP[selectedObject.kind];
   const toolDoc = getToolDocBySlug(selectedObject.svgSlug);
+  const botMeta = resolveNodeBot(selectedObject);
+  const activeBotReport = botReport?.objectId === selectedObject.id ? botReport.data : null;
 
   return (
     <aside className="fixed right-0 top-14 bottom-0 z-30 w-[360px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl overflow-hidden flex flex-col">
@@ -274,50 +277,147 @@ export const ObjectInspector: React.FC<ObjectInspectorProps> = ({
               );
             })}
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              const res = runMicroSim(selectedObject);
-              setSimResult(res);
-              onUpdateObject(selectedObject.id, { runtimeState: res.suggestedState });
-            }}
-            className="w-full py-2 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-neutral-900 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition shadow-sm"
-          >
-            <Play className="w-3 h-3" />
-            <span>
-              {selectedObject.nodeMode === 'executable'
-                ? 'Execute step (Sim)'
-                : 'Preview Port Contract Trace'}
-            </span>
-          </button>
-          {simResult && (
-            <div className="rounded-lg border border-rock-750 bg-rock-900 p-2 space-y-1.5 text-[10px]">
-              <div className="font-bold text-rock-100">{simResult.title}</div>
-              <div className="grid grid-cols-3 gap-1">
-                {simResult.metrics.map((m) => (
-                  <div key={m.label} className="rounded bg-rock-950 p-1 text-center">
-                    <div className="text-[8.5px] text-rock-400">{m.label}</div>
-                    <div
-                      className={`font-mono font-bold ${
-                        m.status === 'err'
-                          ? 'text-[#b91c1c] dark:text-[#f87171]'
-                          : m.status === 'warn'
-                          ? 'text-[#b45309] dark:text-[#fcd34d]'
-                          : 'text-[#15803d] dark:text-[#4ade80]'
+          {/* Deterministic Single-Node Bot Evaluator */}
+          <div className="rounded-lg border border-rock-750 bg-rock-900/70 p-2.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-rock-0">
+                <Bot className="w-3.5 h-3.5 text-n8n-300" />
+                <span>{botMeta.label}</span>
+              </span>
+              <span
+                className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                  botMeta.tier === 'evaluable'
+                    ? 'bg-emerald-500/15 text-[#15803d] dark:text-[#4ade80]'
+                    : botMeta.tier === 'modifier'
+                    ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                    : 'bg-rock-800 text-rock-400'
+                }`}
+              >
+                {botMeta.tier === 'evaluable' ? 'Bot Ready' : botMeta.tier === 'modifier' ? 'Modifier' : 'Skipped'}
+              </span>
+            </div>
+
+            {botMeta.tier === 'evaluable' && (
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={10}
+                    max={500000}
+                    value={botUsers}
+                    onChange={(e) => setBotUsers(Math.max(10, Number(e.target.value) || 1000))}
+                    className="w-24 h-7 rounded bg-rock-950 border border-rock-700 px-2 text-[11px] font-mono text-rock-0 focus:outline-none focus:border-n8n-500"
+                    title="Users to test against this single tool"
+                  />
+                  {[1000, 5000, 10000].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setBotUsers(preset)}
+                      className={`flex-1 h-7 rounded text-[10px] font-semibold border transition ${
+                        botUsers === preset
+                          ? 'bg-n8n-400/20 border-n8n-600/50 dark:border-n8n-400 text-n8n-300'
+                          : 'bg-rock-950 border-rock-750 text-rock-300 hover:bg-rock-800'
                       }`}
                     >
-                      {m.value}
+                      {preset >= 1000 ? `${preset / 1000}k` : preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              data-testid="run-single-bot-btn"
+              onClick={() => {
+                const res = evaluateSingleNodeBot(selectedObject, botUsers);
+                setBotReport({ objectId: selectedObject.id, data: res });
+                onUpdateObject(selectedObject.id, { runtimeState: res.suggestedState });
+              }}
+              className="w-full py-2 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-neutral-900 text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow-sm"
+            >
+              <Play className="w-3 h-3" />
+              <span>
+                {botMeta.tier === 'evaluable'
+                  ? `Run Bot Check (${botUsers.toLocaleString()} users)`
+                  : 'Inspect Bot Status'}
+              </span>
+            </button>
+
+            {activeBotReport && (
+              <div className="rounded-lg border border-rock-750 bg-rock-950 p-2.5 space-y-2 text-[10.5px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1 font-bold uppercase text-[9.5px] px-1.5 py-0.5 rounded ${
+                      activeBotReport.status === 'overloaded'
+                        ? 'bg-red-500/15 text-[#b91c1c] dark:text-[#f87171]'
+                        : activeBotReport.status === 'warning'
+                        ? 'bg-amber-500/15 text-[#b45309] dark:text-[#fcd34d]'
+                        : 'bg-emerald-500/15 text-[#15803d] dark:text-[#4ade80]'
+                    }`}
+                  >
+                    {activeBotReport.status === 'overloaded' ? (
+                      <TriangleAlert className="w-3 h-3" />
+                    ) : (
+                      <CheckCircle2 className="w-3 h-3" />
+                    )}
+                    <span>{activeBotReport.status}</span>
+                  </span>
+                  {activeBotReport.bot.tier === 'evaluable' && (
+                    <span className="font-mono text-rock-300">
+                      {activeBotReport.utilizationPct}% load · {activeBotReport.estLatencyMs}ms
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-rock-100 leading-relaxed">{activeBotReport.plainSummary}</p>
+
+                <div className="space-y-1">
+                  {activeBotReport.checks.map((ch) => (
+                    <div key={ch.label} className="flex items-start justify-between gap-2 text-[10px]">
+                      <span className="text-rock-300 font-medium shrink-0">{ch.label}:</span>
+                      <span
+                        className={`text-right font-mono ${
+                          ch.status === 'fail'
+                            ? 'text-[#b91c1c] dark:text-[#f87171]'
+                            : ch.status === 'warn'
+                            ? 'text-[#b45309] dark:text-[#fcd34d]'
+                            : 'text-[#15803d] dark:text-[#4ade80]'
+                        }`}
+                      >
+                        {ch.detail}
+                      </span>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+
+                <div className="pt-1.5 border-t border-rock-800 text-[10px] text-rock-300 flex items-center justify-between gap-2">
+                  <span className="leading-snug">{activeBotReport.recommendation}</span>
+                  {activeBotReport.suggestedPatch && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cfg = { ...getDefaultSimConfig(selectedObject), ...(selectedObject.simConfig ?? {}) };
+                        const nextCfg = { ...cfg, ...activeBotReport.suggestedPatch };
+                        onUpdateObject(selectedObject.id, { simConfig: nextCfg });
+                        const rechecked = evaluateSingleNodeBot(
+                          { ...selectedObject, simConfig: nextCfg },
+                          botUsers
+                        );
+                        setBotReport({ objectId: selectedObject.id, data: rechecked });
+                        onUpdateObject(selectedObject.id, { runtimeState: rechecked.suggestedState });
+                      }}
+                      className="px-2 py-1 rounded bg-n8n-400 hover:bg-n8n-500 text-neutral-900 font-bold flex items-center gap-1 shrink-0 transition"
+                    >
+                      <Wrench className="w-3 h-3" />
+                      <span>Fix</span>
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="font-mono text-[9px] text-rock-300 bg-rock-950 rounded p-1.5 space-y-0.5">
-                {simResult.trace.map((line) => (
-                  <div key={line}>{line}</div>
-                ))}
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 

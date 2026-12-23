@@ -716,21 +716,39 @@ export const DiagramCanvas: React.FC<DiagramCanvasProps> = ({
                 }`}
             >
               {obj.svgSlug ? (
-                <N8nNodeCard
-                  selected={isSelected}
-                  state={simResult?.nodeResults[obj.id]?.suggestedState ?? obj.runtimeState ?? 'active'}
-                  meta={{
-                    slug: obj.svgSlug,
-                    name: obj.name,
-                    subtitle: obj.description,
-                    category: obj.registryCategory,
-                    group: obj.registryGroup,
-                    accent: obj.accentColor,
-                    mode: obj.nodeMode,
-                    inPort: obj.inPortType,
-                    outPort: obj.outPortType,
-                  }}
-                />
+                <>
+                  <N8nNodeCard
+                    selected={isSelected}
+                    state={simResult?.nodeResults[obj.id]?.suggestedState ?? obj.runtimeState ?? 'active'}
+                    meta={{
+                      slug: obj.svgSlug,
+                      name: obj.name,
+                      subtitle: obj.description,
+                      category: obj.registryCategory,
+                      group: obj.registryGroup,
+                      accent: obj.accentColor,
+                      mode: obj.nodeMode,
+                      inPort: obj.inPortType,
+                      outPort: obj.outPortType,
+                    }}
+                  />
+                  {childDiagram && (
+                    <button
+                      type="button"
+                      data-testid={`drill-badge-${obj.id}`}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onZoomIntoObject(obj.id);
+                      }}
+                      title={`Open internal L${childDiagram.level} diagram: ${childDiagram.name}`}
+                      className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-n8n-400 hover:bg-n8n-500 border border-neutral-900/20 text-neutral-900 text-[9.5px] font-extrabold shadow-md whitespace-nowrap transition"
+                    >
+                      <span>L{childDiagram.level} Internals</span>
+                      <ArrowUpRight className="w-2.5 h-2.5" />
+                    </button>
+                  )}
+                </>
               ) : (
                 <>
               <div className="flex items-center justify-between gap-2">

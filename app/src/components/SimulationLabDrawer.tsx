@@ -15,6 +15,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { buildPlainWorkflowReport } from '../simulation/bots';
 import {
   PAYLOAD_SIZES,
   SIM_SCENARIOS,
@@ -23,13 +24,15 @@ import {
   type SimScenarioId,
   type SimulationResult,
 } from '../simulation/engine';
-import type { NodeSimConfig } from '../types';
+import type { ModelObject, NodeSimConfig } from '../types';
 
 interface SimulationLabDrawerProps {
   open: boolean;
   scenarioId: SimScenarioId;
   totalUsers: number;
   requestProfile: SimRequestProfile;
+  allObjects?: ModelObject[];
+  validationErrors?: { id: string; message: string; edgeId?: string; objectId?: string }[];
   result: SimulationResult | null;
   onClose: () => void;
   onScenarioChange: (id: SimScenarioId) => void;
@@ -38,16 +41,19 @@ interface SimulationLabDrawerProps {
   onRunTest: (scenarioId?: SimScenarioId, users?: number, profile?: SimRequestProfile) => void;
   onLoadProdTemplate: () => void;
   onSelectNode: (objectId: string) => void;
+  onSelectEdge?: (edgeId: string) => void;
   onApplyFix: (objectId: string, patch: Partial<NodeSimConfig>) => void;
 }
 
-type LabTab = 'overview' | 'trace' | 'audit';
+type LabTab = 'report' | 'overview' | 'trace' | 'audit';
 
 export const SimulationLabDrawer: React.FC<SimulationLabDrawerProps> = ({
   open,
   scenarioId,
   totalUsers,
   requestProfile,
+  allObjects = [],
+  validationErrors = [],
   result,
   onClose,
   onScenarioChange,
@@ -56,11 +62,16 @@ export const SimulationLabDrawer: React.FC<SimulationLabDrawerProps> = ({
   onRunTest,
   onLoadProdTemplate,
   onSelectNode,
+  onSelectEdge,
   onApplyFix,
 }) => {
-  const [tab, setTab] = useState<LabTab>('overview');
+  const [tab, setTab] = useState<LabTab>('report');
 
   if (!open) return null;
+
+  const plainReport = result
+    ? buildPlainWorkflowReport(result, allObjects, result.totalUsers || totalUsers)
+    : null;
 
   const verdictStyle =
     result?.verdict === 'PASS'
@@ -267,6 +278,7 @@ export const SimulationLabDrawer: React.FC<SimulationLabDrawerProps> = ({
       <div className="px-4 border-b border-rock-750 flex items-center justify-between bg-rock-925">
         <div className="flex items-center gap-1 text-[11px]">
           {[
+            { id: 'report' as const, label: 'Easy Report' },
             { id: 'overview' as const, label: `Scorecard & Bottlenecks (${nodeList.length})` },
             { id: 'trace' as const, label: `Live Flow Trace (${result?.trace.length ?? 0})` },
             {
@@ -296,12 +308,154 @@ export const SimulationLabDrawer: React.FC<SimulationLabDrawerProps> = ({
       </div>
 
       {/* Body Content */}
-      <div className="flex-1 overflow-y-auto p-3.5 bg-rock-900">
+      <div className="flex-1 overflow-y-auto p-3.5 bg-rock-900 space-y-3">
+        {validationErrors.length > 0 && (
+          <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 space-y-1.5 text-xs">
+            <div className="font-bold text-[#b91c1c] dark:text-[#fca5a5] flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                Connection / Graph Issues ({validationErrors.length}) — click an issue to highlight it on canvas
+              </span>
+            </div>
+            <div className="space-y-1">
+              {validationErrors.map((err) => (
+                <button
+                  key={err.id}
+                  type="button"
+                  onClick={() => {
+                    if (err.edgeId && onSelectEdge) onSelectEdge(err.edgeId);
+                    else if (err.objectId) onSelectNode(err.objectId);
+                  }}
+                  className="w-full text-left px-2.5 py-1.5 rounded-lg bg-rock-925/80 hover:bg-rock-925 border border-red-500/25 text-[11px] font-mono text-rock-100 transition"
+                >
+                  • {err.message}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {!result ? (
           <div className="h-full flex flex-col items-center justify-center text-center gap-2 text-xs text-rock-400">
             <Gauge className="w-7 h-7 text-rock-500" />
             <div>
               Click <strong className="text-rock-0">Run Stress Test</strong> to simulate traffic across your architecture, or <strong className="text-rock-0">Load 10K Stack</strong> to test a full production setup.
+            </div>
+          </div>
+        ) : tab === 'report' && plainReport ? (
+          <div className="space-y-3 text-xs">
+            {/* Simple Grade + Plain Headline Card */}
+            <div className="rounded-xl border border-rock-750 bg-rock-925 p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div
+                className={`h-14 w-14 rounded-2xl flex flex-col items-center justify-center shrink-0 border-2 font-extrabold ${
+                  plainReport.statusTone === 'good'
+                    ? 'bg-emerald-500/15 border-emerald-500 text-[#15803d] dark:text-[#4ade80]'
+                    : plainReport.statusTone === 'warn'
+                    ? 'bg-amber-500/15 border-amber-500 text-[#b45309] dark:text-[#fcd34d]'
+                    : 'bg-red-500/15 border-red-500 text-[#b91c1c] dark:text-[#f87171]'
+                }`}
+              >
+                <span className="text-2xl leading-none">{plainReport.grade}</span>
+                <span className="text-[9px] font-bold">{plainReport.score}/100</span>
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-bold text-rock-0">{plainReport.statusLabel}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rock-900 border border-rock-750 text-rock-300">
+                    {plainReport.evaluatedCount} bot-evaluated · {plainReport.modifierCount} modifiers · {plainReport.skippedCount} skipped
+                  </span>
+                </div>
+                <p className="mt-1 text-[13px] text-rock-100 leading-snug">{plainReport.headline}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {/* What Happened */}
+              <div className="rounded-xl border border-rock-750 bg-rock-925 p-3.5 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-rock-400">
+                  What Happened (Simple Summary)
+                </div>
+                <ul className="space-y-1.5 text-rock-100">
+                  {plainReport.whatHappened.map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-n8n-500 shrink-0" />
+                      <span className="leading-relaxed">{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Next Steps */}
+              <div className="rounded-xl border border-rock-750 bg-rock-925 p-3.5 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-rock-400">
+                  Recommended Next Steps
+                </div>
+                <ol className="space-y-1.5 text-rock-100">
+                  {plainReport.nextSteps.map((step, i) => (
+                    <li key={step} className="flex items-start gap-2">
+                      <span className="h-4 w-4 rounded-full bg-rock-850 border border-rock-700 text-[9px] font-bold text-rock-0 flex items-center justify-center shrink-0 mt-0.5">
+                        {i + 1}
+                      </span>
+                      <span className="leading-relaxed">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+
+            {/* Top Bottlenecks with 1-click Fix */}
+            <div className="rounded-xl border border-rock-750 bg-rock-925 p-3.5 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-rock-400">
+                Bottlenecks Found ({plainReport.topBottlenecks.length})
+              </div>
+              {plainReport.topBottlenecks.length === 0 ? (
+                <div className="text-[#15803d] dark:text-[#4ade80] font-medium flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>No overloaded nodes! Every evaluated bot stayed below 70% load.</span>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {plainReport.topBottlenecks.map((b) => (
+                    <div
+                      key={b.objectId}
+                      className="rounded-lg border border-rock-750 bg-rock-900 px-3 py-2 flex items-center justify-between gap-3 flex-wrap"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onSelectNode(b.objectId)}
+                        className="text-left min-w-0 flex-1 hover:underline"
+                      >
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold text-rock-0">{b.name}</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-rock-800 text-rock-300">
+                            {b.botLabel}
+                          </span>
+                          <span
+                            className={`text-[10px] font-mono font-bold ${
+                              b.loadPct > 100
+                                ? 'text-[#b91c1c] dark:text-[#f87171]'
+                                : 'text-[#b45309] dark:text-[#fcd34d]'
+                            }`}
+                          >
+                            {b.loadPct}% load
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-rock-400 mt-0.5">{b.reason}</div>
+                      </button>
+                      {b.fixPatch && (
+                        <button
+                          type="button"
+                          onClick={() => onApplyFix(b.objectId, b.fixPatch!)}
+                          className="px-2.5 py-1.5 rounded-lg bg-n8n-400 hover:bg-n8n-500 text-neutral-900 text-[11px] font-bold flex items-center gap-1 shrink-0 transition"
+                        >
+                          <Wrench className="w-3 h-3" />
+                          <span>Fix ({b.fixText})</span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         ) : tab === 'overview' ? (
