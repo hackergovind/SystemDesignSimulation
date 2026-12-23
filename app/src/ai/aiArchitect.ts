@@ -1,5 +1,6 @@
 import type { Diagram, ModelConnection, ModelObject, NodeSimConfig, ObjectKind } from '../types';
 import { arePortsCompatible } from '../data/svgRegistry';
+import { attachInternalSubLayers, type RawLlmSubLayer } from './subLayers';
 
 export interface GeneratedMiniDoc {
   summary: string;
@@ -7,6 +8,7 @@ export interface GeneratedMiniDoc {
   components: { name: string; role: string; whyNeeded: string }[];
   flowSteps: string[];
   manualTestGuide: string[];
+  layersSummary?: { level: 1 | 2 | 3; name: string; parentName?: string; nodeCount: number }[];
 }
 
 export interface GeneratedArchitecture {
@@ -19,6 +21,7 @@ export interface GeneratedArchitecture {
   objects: ModelObject[];
   connections: ModelConnection[];
   diagram: Diagram;
+  subDiagrams?: Diagram[];
   doc: GeneratedMiniDoc;
 }
 
@@ -283,34 +286,38 @@ const BLUEPRINTS: DomainBlueprint[] = [
     ],
     nodes: [
       { key: 'gw', slug: 'api-gateway', name: 'API Gateway', kind: 'api', category: 'Traffic / API', role: 'Auth, CORS & request routing', whyNeeded: 'Single secure gateway for chat UI & API clients.', inPort: 'http', outPort: 'http', accent: '#7a8a00', x: 60, y: 240, sim: { capacityRps: 2500, replicas: 2, baseLatencyMs: 7, autoScale: true } },
-      { key: 'rl', slug: 'rate-limiter', name: 'Token Rate Limiter', kind: 'system', category: 'Reliability', role: 'Enforces per-user RPM quotas', whyNeeded: 'Prevents runaway LLM API token bills.', inPort: 'http', outPort: 'http', accent: '#d97706', x: 310, y: 240, sim: { capacityRps: 2000, replicas: 2, baseLatencyMs: 3 } },
-      { key: 'api', slug: 'stateless-service', name: 'RAG Orchestrator API', kind: 'api', category: 'Compute', role: 'Coordinates cache, search & LLM', whyNeeded: 'Ties retrieval context and citations into prompts.', inPort: 'http', outPort: 'json', accent: '#0d9488', x: 560, y: 240, sim: { capacityRps: 1500, replicas: 3, baseLatencyMs: 25, autoScale: true } },
-      { key: 'cache', slug: 'redis-cache', name: 'Redis Semantic Cache', kind: 'database', category: 'Caching', role: 'Caches repeated Q&A answers', whyNeeded: 'Saves LLM cost and returns FAQs in <5ms.', inPort: 'http', outPort: 'json', accent: '#0d9488', x: 830, y: 80, sim: { capacityRps: 5000, replicas: 2, baseLatencyMs: 3, cacheHitRate: 0.72 } },
-      { key: 'vec', slug: 'vector-database', name: 'Vector DB (Spec)', kind: 'database', category: 'RAG Pipeline', role: 'Stores chunk embeddings (HNSW)', whyNeeded: 'Retrieves relevant doc passages (Design-Only node).', inPort: 'text', outPort: 'embedding', accent: '#7c3aed', x: 830, y: 260, sim: { capacityRps: 1200, replicas: 2, baseLatencyMs: 22 }, group: 'ai-ml', mode: 'design_only' },
-      { key: 'llm', slug: 'llm-foundation-model', name: 'LLM Model (Spec)', kind: 'bot', category: 'LLM Core', role: 'Generates cited grounded answers', whyNeeded: 'Synthesizes final answer from retrieved chunks.', inPort: 'text', outPort: 'text', accent: '#7c3aed', x: 1100, y: 260, sim: { capacityRps: 500, replicas: 2, baseLatencyMs: 180 }, group: 'ai-ml', mode: 'design_only' },
-      { key: 'store', slug: 'object-storage', name: 'PDF Document Store', kind: 'bucket', category: 'Storage / CDN', role: 'Stores uploaded source files', whyNeeded: 'Durable home for raw company PDFs & docs.', inPort: 'any', outPort: 'any', accent: '#d97706', x: 560, y: 430, sim: { capacityRps: 2000, replicas: 2, baseLatencyMs: 20 } },
-      { key: 'worker', slug: 'background-worker', name: 'Chunk & Embed Worker', kind: 'system', category: 'Compute', role: 'Splits & embeds PDFs async', whyNeeded: 'Prevents slow doc parsing from blocking chat API.', inPort: 'any', outPort: 'json', accent: '#059669', x: 830, y: 430, sim: { capacityRps: 600, replicas: 2, baseLatencyMs: 40, autoScale: true } },
+      { key: 'agent', slug: 'stateless-service', name: 'Agent Router & Tool Caller', kind: 'api', category: 'Compute', role: 'Routes query to Retriever & tools', whyNeeded: 'Caps tool-call loops (max_steps=4) with 429 retry backoff.', inPort: 'http', outPort: 'json', accent: '#7c3aed', x: 300, y: 240, sim: { capacityRps: 650, replicas: 2, baseLatencyMs: 28, autoScale: true } },
+      { key: 'cache', slug: 'redis-cache', name: 'Redis Semantic Cache', kind: 'database', category: 'Caching', role: 'Caches repeated Q&A answers', whyNeeded: 'Saves LLM cost and returns FAQs in <5ms.', inPort: 'http', outPort: 'json', accent: '#0d9488', x: 560, y: 80, sim: { capacityRps: 5000, replicas: 2, baseLatencyMs: 3, cacheHitRate: 0.72 } },
+      { key: 'vec', slug: 'vector-database', name: 'Retriever Tool (fetch_k=10)', kind: 'database', category: 'RAG Pipeline', role: 'Bi-encoder top-10 Chroma search', whyNeeded: 'Over-retrieves candidates for high Recall@K.', inPort: 'json', outPort: 'json', accent: '#2563eb', x: 560, y: 250, sim: { capacityRps: 750, replicas: 2, baseLatencyMs: 22 } },
+      { key: 'rr', slug: 'stateless-service', name: 'Cross-Encoder Reranker', kind: 'api', category: 'Compute', role: 'Reranks 10 candidates → top_k=5', whyNeeded: 'Boosts Context Precision with MiniLM-L-6-v2 scoring.', inPort: 'json', outPort: 'text', accent: '#6d28d9', x: 820, y: 250, sim: { capacityRps: 320, replicas: 2, baseLatencyMs: 65, autoScale: true } },
+      { key: 'llm', slug: 'llm-foundation-model', name: 'Grounded LLM Generator', kind: 'bot', category: 'LLM Core', role: 'Generates cited grounded answers', whyNeeded: 'Guarded by Faithfulness & Relevancy (tol=0.05).', inPort: 'text', outPort: 'text', accent: '#7c3aed', x: 1080, y: 250, sim: { capacityRps: 180, replicas: 2, baseLatencyMs: 240, autoScale: true } },
+      { key: 'gate', slug: 'rate-limiter', name: 'Safety & Eval Gate', kind: 'system', category: 'Security', role: 'Checks Scope, PII & Toxicity', whyNeeded: 'Hard safety gates (tol=0.02) before sending to user.', inPort: 'text', outPort: 'json', accent: '#e11d48', x: 1330, y: 250, sim: { capacityRps: 1800, replicas: 2, baseLatencyMs: 12, autoScale: true } },
+      { key: 'store', slug: 'object-storage', name: 'PDF & VTT Store', kind: 'bucket', category: 'Storage / CDN', role: 'Stores uploaded source files', whyNeeded: 'Durable home for raw company PDFs & transcripts.', inPort: 'any', outPort: 'any', accent: '#d97706', x: 60, y: 440, sim: { capacityRps: 2000, replicas: 2, baseLatencyMs: 20 } },
+      { key: 'chunk', slug: 'background-worker', name: 'Document Chunker (1000/150)', kind: 'system', category: 'Compute', role: 'Splits docs into overlapping chunks', whyNeeded: 'RecursiveTextSplitter preserves cross-sentence meaning.', inPort: 'any', outPort: 'text', accent: '#059669', x: 300, y: 440, sim: { capacityRps: 950, replicas: 2, baseLatencyMs: 14, autoScale: true } },
+      { key: 'emb', slug: 'stateless-service', name: 'Embedding Encoder (bge-small)', kind: 'api', category: 'Compute', role: 'Encodes 384-d vectors in batches', whyNeeded: 'Consistent embeddings keep Chroma retrieval accurate.', inPort: 'text', outPort: 'json', accent: '#7c3aed', x: 560, y: 440, sim: { capacityRps: 420, replicas: 2, baseLatencyMs: 38, autoScale: true } },
     ],
     edges: [
-      { from: 'gw', to: 'rl', label: 'Verify Quota' },
-      { from: 'rl', to: 'api', label: 'Ask Question' },
-      { from: 'api', to: 'cache', label: 'Check Cache' },
-      { from: 'api', to: 'vec', label: 'Top-K Lookup' },
-      { from: 'vec', to: 'llm', label: 'Context Chunks' },
-      { from: 'store', to: 'worker', label: 'Parse PDF' },
-      { from: 'worker', to: 'vec', label: 'Upsert Vectors' },
+      { from: 'gw', to: 'agent', label: 'Ask Question' },
+      { from: 'agent', to: 'cache', label: 'Check Cache' },
+      { from: 'agent', to: 'vec', label: 'Call Retriever' },
+      { from: 'vec', to: 'rr', label: '10 Candidates' },
+      { from: 'rr', to: 'llm', label: 'Top-5 Context' },
+      { from: 'llm', to: 'gate', label: 'Draft Answer' },
+      { from: 'store', to: 'chunk', label: 'Load PDF/VTT' },
+      { from: 'chunk', to: 'emb', label: '1000/150 Chunks' },
+      { from: 'emb', to: 'vec', label: 'Upsert 384-d' },
     ],
-    flowName: 'RAG Question → Answer Flow',
+    flowName: 'Agentic RAG Question → Answer Flow',
     flowSteps: [
-      'User submits a question through API Gateway and Token Rate Limiter.',
-      'Orchestrator checks Redis Semantic Cache first for instant hit.',
-      'On miss, Vector DB finds the top-K relevant document chunks.',
-      'LLM generates a grounded answer with citations back to the user.',
-      'New PDFs flow through Object Storage → Chunk & Embed Worker offline.',
+      'User submits a question through API Gateway to the Agent Router & Tool Caller.',
+      'Agent checks Redis Semantic Cache first for instant FAQ hit.',
+      'On miss, calls Retriever Tool (fetch_k=10), then Cross-Encoder Reranker keeps top_k=5.',
+      'Grounded LLM answers; Safety & Eval Gate checks Scope, PII & Toxicity (tol=0.02).',
+      'New PDFs flow offline: Store → Chunker (1000/150) → Embedder (384-d) → Vector DB.',
     ],
     manualTestGuide: [
-      'Vector DB & LLM nodes are marked Design-Only so deterministic bots evaluate the scalable infra around them.',
-      'Test "RAG Orchestrator API" and "Token Rate Limiter" individually in the right tab.',
+      'Click Chunker, Embedder, Retriever, Reranker, LLM or Agent Router → run "Bot Check" individually.',
+      'Press "Execute workflow" to inspect full pipeline latency, cost & Easy Report bottlenecks.',
     ],
   },
 
@@ -693,6 +700,7 @@ interface RawLlmPayload {
   flowName?: string;
   flowSteps?: string[];
   manualTestGuide?: string[];
+  subLayers?: RawLlmSubLayer[];
 }
 
 function buildFromLlmPayload(
@@ -840,7 +848,10 @@ function buildFromLlmPayload(
   );
   arch.source = 'nvidia';
   arch.modelName = modelName;
-  return arch;
+  const l1KeyToObjId = new Map<string, string>();
+  const prefix = `ai_${id.slice(-5)}_`;
+  nodes.forEach((n) => l1KeyToObjId.set(n.key, `${prefix}${n.key}`));
+  return attachInternalSubLayers(arch, payload.subLayers ?? [], l1KeyToObjId);
 }
 
 export async function checkNvidiaStatus(): Promise<{ configured: boolean; model: string }> {
@@ -895,8 +906,22 @@ JSON SCHEMA:
   ],
   "flowName": "Primary Request Flow",
   "flowSteps": ["Step 1", "Step 2", "Step 3", "Step 4"],
-  "manualTestGuide": ["Tip 1 for manual testing", "Tip 2"]
-}`;
+  "manualTestGuide": ["Tip 1 for manual testing", "Tip 2"],
+  "subLayers": [
+    {
+      "parentKey": "keyOfImportantL1Node",
+      "title": "Internal Architecture (L2)",
+      "description": "What happens inside this L1 component step-by-step",
+      "nodes": [
+        { "key": "s1", "slug": "stateless-service", "name": "Step 1", "role": "short role", "inPort": "http", "outPort": "json" }
+      ],
+      "edges": [
+        { "from": "s1", "to": "s2", "label": "Next" }
+      ]
+    }
+  ]
+}
+Include 2 to 3 helpful "subLayers" showing internal architecture of major L1 subsystems (e.g., data ingestion/chunking/embedding, retriever/reranker, payment engine, or booking core).`;
 
 /**
  * Generates a workflow using NVIDIA Nemotron 3.5 Lightning (via local Vite proxy /api/nvidia/chat)
@@ -925,7 +950,7 @@ export async function generateArchitectureWithAI(rawPrompt: string): Promise<{
           { role: 'user', content: `Design a system architecture for: ${prompt}` },
         ],
         temperature: 0.25,
-        max_tokens: 2400,
+        max_tokens: 3600,
       }),
     });
     window.clearTimeout(timer);
@@ -965,20 +990,22 @@ export function generateArchitectureFromPrompt(rawPrompt: string): GeneratedArch
   const prompt = rawPrompt.trim() || 'Web application with caching and database';
   const matched = BLUEPRINTS.find((bp) => bp.match.test(prompt));
   if (!matched) {
-    return buildCustomBlueprint(prompt);
+    return attachInternalSubLayers(buildCustomBlueprint(prompt));
   }
   const id = `ai-${Date.now()}`;
-  return materializeBlueprint(
-    id,
-    matched.title(prompt),
-    matched.domain,
-    prompt,
-    matched.summary(prompt),
-    matched.whyBuiltThisWay,
-    matched.nodes,
-    matched.edges,
-    matched.flowName,
-    matched.flowSteps,
-    matched.manualTestGuide
+  return attachInternalSubLayers(
+    materializeBlueprint(
+      id,
+      matched.title(prompt),
+      matched.domain,
+      prompt,
+      matched.summary(prompt),
+      matched.whyBuiltThisWay,
+      matched.nodes,
+      matched.edges,
+      matched.flowName,
+      matched.flowSteps,
+      matched.manualTestGuide
+    )
   );
 }

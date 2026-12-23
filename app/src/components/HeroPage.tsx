@@ -252,7 +252,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
       <section className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-14 text-center">
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rock-925 border border-rock-750 text-[11px] font-semibold text-n8n-300 shadow-sm mb-6">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Interactive System Design Studio · 5 Production Blueprints</span>
+          <span>Interactive System Design Studio · {DEMO_WORKFLOWS.length} Production Blueprints</span>
         </div>
 
         <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-rock-0 tracking-tight max-w-4xl mx-auto leading-[1.1]">
@@ -264,8 +264,8 @@ export const HeroPage: React.FC<HeroPageProps> = ({
 
         <p className="mt-5 text-sm sm:text-base text-rock-300 max-w-2xl mx-auto leading-relaxed">
           Explore ready-made blueprints for E-commerce, Food Delivery, Ride Booking,
-          Reservations &amp; Video Streaming. Open any workflow to evaluate latency,
-          capacity and bottlenecks — or sign in to build your own.
+          Reservations, Video Streaming &amp; Agentic RAG. Open any workflow to evaluate
+          latency, capacity and bottlenecks — or sign in to build your own.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -348,7 +348,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
         {/* Crisp Stats Row */}
         <div className="mt-8 max-w-3xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { value: '5', label: 'Demo Blueprints' },
+            { value: String(DEMO_WORKFLOWS.length), label: 'Demo Blueprints' },
             { value: '280+', label: 'System & ML Nodes' },
             { value: '100%', label: 'Interactive Flows' },
             { value: 'Live', label: 'Stress-Test Lab' },

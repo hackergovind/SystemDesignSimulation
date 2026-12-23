@@ -3,6 +3,7 @@ import {
   DEFAULT_REQUEST_PROFILE,
   PAYLOAD_SIZES,
   TRAFFIC_PATTERNS,
+  detectRagAgentBotRole,
   getDefaultSimConfig,
   type SimRequestProfile,
   type SimulationResult,
@@ -25,6 +26,12 @@ export type BotArchetypeId =
   | 'dead-letter-queue'
   | 'circuit-breaker'
   | 'retry-backoff'
+  | 'rag-chunker'
+  | 'rag-embedder'
+  | 'rag-retriever'
+  | 'rag-reranker'
+  | 'rag-generator'
+  | 'agent-router'
   | 'modifier'
   | 'skipped';
 
@@ -89,7 +96,28 @@ const MODIFIER_REGEX =
 export function resolveNodeBot(obj: ModelObject): BotMeta {
   const key = `${obj.svgSlug ?? ''} ${obj.name} ${obj.registryCategory ?? ''}`.toLowerCase();
 
-  // 1. Explicitly skip AI/ML & design-only nodes (zero evaluation load!)
+  // 0. Deterministic RAG & Agentic AI Evaluator Bots (grounded in rag_evals metrics!)
+  const ragRole = detectRagAgentBotRole(obj);
+  if (ragRole === 'chunker') {
+    return { id: 'rag-chunker', label: 'Chunking Bot (RAG)', tier: 'evaluable', roleNote: 'Checks chunk_size=1000 / overlap=150 ratio, boundary loss risk & ingest throughput.', defaultTargetLoadPct: 75 };
+  }
+  if (ragRole === 'embedder') {
+    return { id: 'rag-embedder', label: 'Embedding Bot (RAG)', tier: 'evaluable', roleNote: 'Checks bge-small batch throughput, 384-d Chroma dimension safety & queue lag.', defaultTargetLoadPct: 75 };
+  }
+  if (ragRole === 'retriever') {
+    return { id: 'rag-retriever', label: 'Retriever / Vector DB Bot', tier: 'evaluable', roleNote: 'Evaluates fetch_k=10 over-retrieval latency, Recall@K proxy & index saturation.', defaultTargetLoadPct: 75 };
+  }
+  if (ragRole === 'reranker') {
+    return { id: 'rag-reranker', label: 'Reranker Bot (Cross-Encoder)', tier: 'evaluable', roleNote: 'Scores fetch_k=10 → top_k=5 pair latency (MiniLM-L-6-v2) & precision lift.', defaultTargetLoadPct: 75 };
+  }
+  if (ragRole === 'generator') {
+    return { id: 'rag-generator', label: 'Grounded Generator Bot', tier: 'evaluable', roleNote: 'Checks RAG Triad guardrails (tol=0.05), token cost & e2e p95 latency (rel_tol=25%).', defaultTargetLoadPct: 70 };
+  }
+  if (ragRole === 'agent_router') {
+    return { id: 'agent-router', label: 'Agent & Tool-Calling Bot', tier: 'evaluable', roleNote: 'Evaluates tool-call loop cap, 429 retry backoff & hard safety gates (tol=0.02).', defaultTargetLoadPct: 75 };
+  }
+
+  // 1. Explicitly skip other non-RAG AI/ML & design-only nodes (zero evaluation load!)
   if (obj.registryGroup === 'ai-ml' || obj.nodeMode === 'design_only') {
     return {
       id: 'skipped',
@@ -243,6 +271,12 @@ export function evaluateSingleNodeBot(
       ? Math.max(0.2, (profile.readRatio / 100) * 0.65)
       : bot.id === 'background-worker' || bot.id === 'dead-letter-queue'
       ? 0.35
+      : bot.id === 'rag-chunker' || bot.id === 'rag-embedder'
+      ? 0.32 // async ingestion pipeline load
+      : bot.id === 'rag-reranker' || bot.id === 'rag-generator'
+      ? 0.55 // filtered read/query traffic
+      : bot.id === 'rag-retriever' || bot.id === 'agent-router'
+      ? 0.72
       : 1.0;
 
   const incomingRps = Math.max(
@@ -295,7 +329,7 @@ export function evaluateSingleNodeBot(
     },
   ];
 
-  // Add one archetype-specific deterministic check
+  // Add archetype-specific deterministic checks (including RAG & Agentic evals from rag_evals!)
   if (bot.id === 'redis-cache' || bot.id === 'cdn-edge-cache') {
     const hitPct = Math.round((cfg.cacheHitRate ?? 0.8) * 100);
     checks.push({
@@ -309,6 +343,88 @@ export function evaluateSingleNodeBot(
       status: cfg.replicas >= 2 || cfg.autoScale ? 'pass' : 'warn',
       detail: cfg.replicas >= 2 ? `${cfg.replicas} replicas configured` : 'Single DB instance (add replica for safety)',
     });
+  } else if (bot.id === 'rag-chunker') {
+    checks.push(
+      {
+        label: 'Chunking Config (1000 / 150)',
+        status: 'pass',
+        detail: '15% overlap keeps context across sentence boundaries (RecursiveCharacterTextSplitter)',
+      },
+      {
+        label: 'Ingest Backpressure',
+        status: utilizationPct > 100 ? 'fail' : utilizationPct >= 75 ? 'warn' : 'pass',
+        detail: utilizationPct > 100 ? 'Docs queueing up — split into async worker batch' : 'Batch splitting keeps up cleanly',
+      }
+    );
+  } else if (bot.id === 'rag-embedder') {
+    checks.push(
+      {
+        label: 'Vector Dim Consistency',
+        status: 'pass',
+        detail: 'bge-small-en-v1.5 (384-d) — remember to rotate CHROMA_DIR if changing model',
+      },
+      {
+        label: 'Batch Mode Efficiency',
+        status: cfg.autoScale ? 'pass' : 'warn',
+        detail: cfg.autoScale ? 'Parallel CPU/GPU batch workers enabled' : 'Single embed worker (enable auto-scale for large PDFs)',
+      }
+    );
+  } else if (bot.id === 'rag-retriever') {
+    const recallScore = Math.max(0.55, Math.min(0.94, 0.88 - Math.max(0, utilizationPct - 75) * 0.004));
+    checks.push(
+      {
+        label: 'Over-Retrieve (fetch_k=10)',
+        status: recallScore < 0.72 ? 'warn' : 'pass',
+        detail: `Est. Recall@10 proxy: ${recallScore.toFixed(2)} (quality guardrail tol=0.05)`,
+      },
+      {
+        label: 'Index Headroom',
+        status: cfg.replicas >= 2 ? 'pass' : 'warn',
+        detail: cfg.replicas >= 2 ? `${cfg.replicas} shard/replicas protect ANN latency` : 'Single Chroma index node',
+      }
+    );
+  } else if (bot.id === 'rag-reranker') {
+    const precisionScore = Math.max(0.6, Math.min(0.93, 0.86 - Math.max(0, utilizationPct - 70) * 0.005));
+    checks.push(
+      {
+        label: 'Cross-Encoder (10 → top_k=5)',
+        status: precisionScore < 0.74 ? 'warn' : 'pass',
+        detail: `ms-marco-MiniLM-L-6-v2 · est. Context Precision ${precisionScore.toFixed(2)}`,
+      },
+      {
+        label: 'Pair Scoring Budget',
+        status: estLatencyMs > 220 ? 'fail' : estLatencyMs > 110 ? 'warn' : 'pass',
+        detail: `Scores ${10} pairs/query (~${estLatencyMs}ms) before LLM generation`,
+      }
+    );
+  } else if (bot.id === 'rag-generator') {
+    const faithfulness = Math.max(0.62, Math.min(0.95, 0.9 - Math.max(0, utilizationPct - 75) * 0.003));
+    const estCostPer1k = (0.45 + (payload.latencyFactor - 1) * 0.6).toFixed(2);
+    checks.push(
+      {
+        label: 'RAG Triad Guardrail (tol=0.05)',
+        status: faithfulness < 0.78 ? 'warn' : 'pass',
+        detail: `Est. Faithfulness ${faithfulness.toFixed(2)} · Answer Relevancy ${(faithfulness - 0.02).toFixed(2)}`,
+      },
+      {
+        label: 'Cost Guardrail (rel_tol=15%)',
+        status: Number(estCostPer1k) > 1.0 ? 'warn' : 'pass',
+        detail: `~$${estCostPer1k} / 1K queries · e2e p95 guard rel_tol=25%`,
+      }
+    );
+  } else if (bot.id === 'agent-router') {
+    checks.push(
+      {
+        label: 'Tool-Call Loop Cap',
+        status: estLatencyMs > 260 ? 'warn' : 'pass',
+        detail: 'max_steps=4 with timeout & exponential 429 retry backoff',
+      },
+      {
+        label: 'Safety Gates (tol=0.02)',
+        status: errorRatePct > 5 ? 'warn' : 'pass',
+        detail: 'Hard gates active: Scope, PII/Leakage & Toxicity checks',
+      }
+    );
   } else {
     checks.push({
       label: 'Auto-Scale Policy',

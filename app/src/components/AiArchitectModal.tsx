@@ -246,18 +246,76 @@ export const AiArchitectModal: React.FC<AiArchitectModalProps> = ({
                 <div className="flex items-center gap-2 shrink-0">
                   <div className="rounded-lg bg-rock-925 border border-rock-750 px-3 py-2 text-center">
                     <div className="text-base font-extrabold text-rock-0 tabular-nums">
-                      {generated.objects.length}
+                      {1 + (generated.subDiagrams?.length ?? 0)}
                     </div>
-                    <div className="text-[10px] text-rock-400 font-semibold">Nodes</div>
+                    <div className="text-[10px] text-rock-400 font-semibold">Layers</div>
                   </div>
                   <div className="rounded-lg bg-rock-925 border border-rock-750 px-3 py-2 text-center">
                     <div className="text-base font-extrabold text-rock-0 tabular-nums">
-                      {generated.connections.length}
+                      {generated.diagram.placements.length}
                     </div>
-                    <div className="text-[10px] text-rock-400 font-semibold">Links</div>
+                    <div className="text-[10px] text-rock-400 font-semibold">L1 Nodes</div>
+                  </div>
+                  <div className="rounded-lg bg-rock-925 border border-rock-750 px-3 py-2 text-center">
+                    <div className="text-base font-extrabold text-rock-0 tabular-nums">
+                      {generated.objects.length}
+                    </div>
+                    <div className="text-[10px] text-rock-400 font-semibold">Total</div>
                   </div>
                 </div>
               </div>
+
+              {/* Architecture Layers (L1 -> L2 -> L3) */}
+              {generated.doc.layersSummary && generated.doc.layersSummary.length > 1 && (
+                <div className="rounded-xl border border-rock-750 bg-rock-950/60 p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-rock-0">
+                      <Layers className="w-4 h-4 text-n8n-300" />
+                      <span>Internal Architecture Layers (L1 → L2 → L3)</span>
+                    </div>
+                    <span className="text-[11px] text-rock-400">
+                      Click <strong className="text-n8n-300">L2 / L3 Internals</strong> badges on canvas
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {generated.doc.layersSummary.map((layer, idx) => (
+                      <div
+                        key={idx}
+                        className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 text-xs ${
+                          layer.level === 1
+                            ? 'bg-n8n-400/10 border-n8n-600/35 dark:border-n8n-400/35'
+                            : 'bg-rock-925 border-rock-750'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${
+                                layer.level === 1
+                                  ? 'bg-n8n-400 text-neutral-900'
+                                  : layer.level === 2
+                                  ? 'bg-indigo-500/20 text-indigo-600 dark:text-indigo-300'
+                                  : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                              }`}
+                            >
+                              L{layer.level}
+                            </span>
+                            <span className="font-bold text-rock-0 truncate">{layer.name}</span>
+                          </div>
+                          {layer.parentName && (
+                            <div className="text-[10px] text-rock-400 truncate mt-0.5">
+                              Inside: {layer.parentName}
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-[10.5px] font-semibold text-rock-400 shrink-0 tabular-nums">
+                          {layer.nodeCount} nodes
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Why Built + Flow Steps */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">

@@ -11,6 +11,7 @@ import {
   GitBranch,
   HelpCircle,
   Layers,
+  MessageCircle,
   MessageSquare,
   LogOut,
   Moon,
@@ -65,6 +66,8 @@ interface FloatingNavProps {
   onSignOut?: () => void;
   onOpenAiHead?: () => void;
   hasAiGuide?: boolean;
+  onToggleAiChat?: () => void;
+  aiChatOpen?: boolean;
   onBack: () => void;
   onForward: () => void;
   onUndo: () => void;
@@ -127,6 +130,8 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   onSignOut,
   onOpenAiHead,
   hasAiGuide = false,
+  onToggleAiChat,
+  aiChatOpen = false,
   onBack,
   onForward,
   onUndo,
@@ -885,6 +890,22 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{hasAiGuide ? 'AI Guide' : 'AI Head'}</span>
+            </button>
+          )}
+          {onToggleAiChat && (
+            <button
+              type="button"
+              data-testid="appbar-ai-chat"
+              onClick={onToggleAiChat}
+              className={`h-8 px-2.5 rounded-md border text-xs font-bold flex items-center gap-1.5 transition ${
+                aiChatOpen
+                  ? 'bg-n8n-400 border-n8n-500 text-neutral-900 shadow-sm'
+                  : 'bg-rock-800 hover:bg-rock-700 border-rock-600 text-rock-100'
+              }`}
+              title="Open AI Doubt Chat & History"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">AI Chat</span>
             </button>
           )}
           {onToggleDarkMode && (

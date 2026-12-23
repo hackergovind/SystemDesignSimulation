@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AiArchitectModal } from './components/AiArchitectModal';
+import { AiChatDrawer } from './components/AiChatDrawer';
 import { BottomToolbar } from './components/BottomToolbar';
 import { ComponentLibraryDrawer } from './components/ComponentLibraryDrawer';
 import { DiagramCanvas } from './components/DiagramCanvas';
@@ -139,6 +140,7 @@ export function App() {
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [aiChatOpen, setAiChatOpen] = useState(false);
   const [aiGeneratedArch, setAiGeneratedArch] = useState<GeneratedArchitecture | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -665,13 +667,14 @@ export function App() {
   };
 
   const handleOpenGeneratedArchitecture = (arch: GeneratedArchitecture) => {
+    const allGeneratedDiagrams = [arch.diagram, ...(arch.subDiagrams ?? [])];
     if (!user || isDemoMode) {
       const previewState: LandscapeState = {
         name: arch.title,
         version: 'ai-preview',
         objects: arch.objects,
         connections: arch.connections,
-        diagrams: [arch.diagram],
+        diagrams: allGeneratedDiagrams,
         drafts: [],
         adrs: [],
         teams: [],
@@ -691,7 +694,7 @@ export function App() {
           ...s,
           objects: [...s.objects, ...arch.objects],
           connections: [...s.connections, ...arch.connections],
-          diagrams: [...s.diagrams, arch.diagram],
+          diagrams: [...s.diagrams, ...allGeneratedDiagrams],
         }),
         { action: 'generated AI workflow', target: arch.title }
       );
@@ -782,6 +785,7 @@ export function App() {
               if (id) {
                 setSelectedConnectionId(null);
                 setLibraryOpen(false);
+                setAiChatOpen(false);
               }
             }}
             onSelectConnection={(id) => {
@@ -789,6 +793,7 @@ export function App() {
               if (id) {
                 setSelectedObjectId(null);
                 setLibraryOpen(false);
+                setAiChatOpen(false);
               }
             }}
             onMovePlacement={(objectId, x, y) =>
@@ -952,6 +957,47 @@ export function App() {
             simResult={simResult}
           />
 
+          {/* L1 → L2 → L3 Hierarchy Breadcrumb Bar */}
+          {(() => {
+            if (!activeDiagram.parentObjectId) return null;
+            const chain: Diagram[] = [activeDiagram];
+            let cur = activeDiagram;
+            let guard = 0;
+            while (cur.parentObjectId && guard < 5) {
+              guard++;
+              const parentDiag = landscape.diagrams.find((d) =>
+                d.placements.some((p) => p.objectId === cur.parentObjectId)
+              );
+              if (!parentDiag) break;
+              chain.unshift(parentDiag);
+              cur = parentDiag;
+            }
+            return (
+              <div
+                data-testid="layer-breadcrumb-bar"
+                className="fixed left-[68px] top-[66px] z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rock-925/95 border border-rock-750 shadow-md text-[11px] max-w-[calc(100vw-160px)] overflow-x-auto"
+              >
+                {chain.map((d, idx) => (
+                  <div key={d.id} className="flex items-center gap-1.5 shrink-0">
+                    {idx > 0 && <span className="text-rock-500">/</span>}
+                    <button
+                      type="button"
+                      onClick={() => navigateTo(d.id)}
+                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold transition ${
+                        idx === chain.length - 1
+                          ? 'bg-n8n-400 text-neutral-900'
+                          : 'text-rock-200 hover:bg-rock-800 hover:text-rock-0'
+                      }`}
+                    >
+                      <span className="text-[9.5px] font-bold opacity-80">L{d.level}</span>
+                      <span className="max-w-[180px] truncate">{d.name}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+
           <FloatingNav
             diagrams={landscape.diagrams}
             activeDiagram={activeDiagram}
@@ -988,7 +1034,26 @@ export function App() {
             onBackToHero={() => setShowHero(true)}
             onSignOut={handleSignOut}
             onOpenAiHead={() => setAiModalOpen(true)}
-            hasAiGuide={Boolean(aiGeneratedArch && activeDiagram.id === aiGeneratedArch.diagram.id)}
+            hasAiGuide={Boolean(
+              aiGeneratedArch &&
+                (activeDiagram.id === aiGeneratedArch.diagram.id ||
+                  aiGeneratedArch.subDiagrams?.some((d) => d.id === activeDiagram.id))
+            )}
+            aiChatOpen={aiChatOpen}
+            onToggleAiChat={() => {
+              setAiChatOpen((prev) => {
+                const next = !prev;
+                if (next) {
+                  setSelectedObjectId(null);
+                  setSelectedConnectionId(null);
+                  setLibraryOpen(false);
+                  setDocsOpen(false);
+                  setNoteOpen(false);
+                  setSimLabOpen(false);
+                }
+                return next;
+              });
+            }}
             onBack={() => {
               if (navIdx <= 0) return;
               const prev = navHistory[navIdx - 1];
@@ -1182,10 +1247,21 @@ export function App() {
             open={docsOpen}
             initialSlug={docsInitialSlug}
             onOpen={() => {
+              setAiChatOpen(false);
               setDocsInitialSlug(selectedObject?.svgSlug ?? null);
               setDocsOpen(true);
             }}
             onClose={() => setDocsOpen(false)}
+          />
+
+          <AiChatDrawer
+            open={aiChatOpen}
+            scopeId={user?.id ?? 'guest'}
+            activeDiagram={activeDiagram}
+            allObjects={landscape.objects}
+            allConnections={landscape.connections}
+            simResult={simResult}
+            onClose={() => setAiChatOpen(false)}
           />
 
           <WhiteboardNoteDrawer
@@ -1193,6 +1269,7 @@ export function App() {
             onOpen={() => {
               setLibraryOpen(false);
               setSimLabOpen(false);
+              setAiChatOpen(false);
               setSelectedObjectId(null);
               setSelectedConnectionId(null);
               setNoteOpen(true);
