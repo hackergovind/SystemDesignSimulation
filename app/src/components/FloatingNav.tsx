@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -848,6 +849,32 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
             <Download className="w-3.5 h-3.5" />
             <span>Export</span>
           </button>
+
+          <div className="flex items-center gap-1.5 pl-2 ml-0.5 border-l border-rock-700">
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button
+                  type="button"
+                  data-testid="appbar-signin"
+                  className="h-8 px-3 rounded-md border border-rock-600 bg-rock-800 hover:bg-rock-700 text-xs font-medium text-rock-100 transition whitespace-nowrap"
+                >
+                  Sign in
+                </button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button
+                  type="button"
+                  data-testid="appbar-signup"
+                  className="h-8 px-3 rounded-md bg-neutral-900 dark:bg-white hover:opacity-90 text-xs font-semibold text-white dark:text-neutral-900 transition whitespace-nowrap"
+                >
+                  Sign up
+                </button>
+              </SignUpButton>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </div>
         </div>
       </header>
 

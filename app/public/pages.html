@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperDesign — Pages</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EFEFE4'/%3E%3Cpolygon points='21,15 49,32 21,49' fill='%230B0B0C'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --bg-elev: #121316;
+      --bg-card: #16181c;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #efefe4;
+      --text-muted: rgba(239, 239, 228, 0.65);
+      --text-dim: rgba(239, 239, 228, 0.42);
+      --accent: #81acec;
+      --accent-soft: rgba(129, 172, 236, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Subtle blueprint grid matching HyperDesign landing */
+    body {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: top center;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Sticky Navbar */
+    .hd-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(11, 11, 12, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .hd-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+    }
+    .hd-nav-links a {
+      color: var(--text-muted);
+      transition: color 150ms ease;
+    }
+    .hd-nav-links a:hover,
+    .hd-nav-links a.active {
+      color: var(--text);
+    }
+    .hd-nav-auth {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+    }
+    .hd-nav-auth a {
+      color: var(--text);
+      transition: color 150ms ease;
+    }
+    .hd-nav-auth a:hover { color: var(--accent); }
+    .hd-nav-cta {
+      padding: 7px 14px;
+      border-radius: 7px;
+      background: var(--text);
+      color: #0b0b0c !important;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .hd-nav-cta:hover { opacity: 0.9; }
+
+    /* Main container */
+    .hd-main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 72px 24px 100px;
+      min-height: calc(100vh - 360px);
+    }
+
+    .hd-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255,255,255,0.03);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .hd-eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hd-title {
+      font-family: var(--serif);
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      margin: 0 0 16px;
+    }
+    .hd-subtitle {
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 660px;
+      margin: 0 0 42px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .card.featured {
+      border-color: rgba(129, 172, 236, 0.5);
+      background: linear-gradient(180deg, rgba(129,172,236,0.08), var(--bg-card) 50%);
+    }
+
+    /* Pills / Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .pill-shipped { color: var(--green); background: var(--green-soft); border-color: rgba(52,211,153,0.28); }
+    .pill-progress { color: var(--accent); background: var(--accent-soft); border-color: rgba(129,172,236,0.28); }
+    .pill-planned { color: var(--amber); background: var(--amber-soft); border-color: rgba(251,191,36,0.28); }
+    .pill-future { color: var(--purple); background: var(--purple-soft); border-color: rgba(167,139,250,0.28); }
+
+    /* Filter tabs */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .filter-btn {
+      cursor: pointer;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-family: var(--sans);
+      transition: all 150ms ease;
+    }
+    .filter-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .filter-btn.active {
+      background: var(--text);
+      color: #0b0b0c;
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Pricing */
+    .price-val {
+      font-family: var(--serif);
+      font-size: 44px;
+      margin: 12px 0 4px;
+      letter-spacing: -0.02em;
+    }
+    .price-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; }
+    .feat-list { list-style: none; padding: 0; margin: 18px 0 24px; }
+    .feat-list li {
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 6px 0;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .feat-list li::before { content: "✓"; color: var(--green); font-weight: 700; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text);
+      transition: all 150ms ease;
+    }
+    .btn:hover { background: rgba(255,255,255,0.06); }
+    .btn-primary {
+      background: var(--text);
+      color: #0b0b0c;
+      border-color: var(--text);
+    }
+    .btn-primary:hover { opacity: 0.9; background: var(--text); }
+
+    /* Changelog timeline */
+    .timeline { border-left: 1px solid var(--border-strong); padding-left: 28px; margin-left: 8px; }
+    .tl-item { position: relative; padding-bottom: 40px; }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -34px;
+      top: 6px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--bg);
+    }
+    .tl-meta { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+    .tl-item h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 24px; font-weight: 500; }
+    .tl-item ul { margin: 10px 0 0; padding-left: 18px; color: var(--text-muted); font-size: 14px; line-height: 1.75; }
+
+    /* Code block */
+    pre {
+      background: #0d0f12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      color: #dbeafe;
+      margin: 14px 0;
+    }
+    code.inline {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+    }
+
+    /* Comparison Table */
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-card);
+    }
+    .cmp-table th, .cmp-table td {
+      text-align: left;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .cmp-table th {
+      background: rgba(255,255,255,0.03);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cmp-table td { color: var(--text-muted); }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .yes { color: var(--green); font-weight: 600; }
+    .partial { color: var(--amber); font-weight: 500; }
+    .no { color: rgba(255,255,255,0.3); }
+
+    /* Docs layout */
+    .docs-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .docs-toc {
+      position: sticky;
+      top: 90px;
+      border-right: 1px solid var(--border);
+      padding-right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .docs-toc a {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+    .docs-toc a:hover { color: var(--text); }
+    .docs-body h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 500;
+      margin: 34px 0 10px;
+    }
+    .docs-body h2:first-child { margin-top: 0; }
+    .docs-body p, .docs-body li { font-size: 15px; line-height: 1.75; color: var(--text-muted); }
+
+    /* FAQ Accordion */
+    details.faq {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    details.faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text);
+      list-style: none;
+    }
+    details.faq summary::after {
+      content: "+";
+      float: right;
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p {
+      margin: 12px 0 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    /* Legal prose */
+    .legal-prose { max-width: 740px; }
+    .legal-prose h2 { font-family: var(--serif); font-size: 24px; font-weight: 500; margin: 28px 0 10px; }
+    .legal-prose p, .legal-prose li { font-size: 14.5px; line-height: 1.75; color: var(--text-muted); }
+
+    /* Footer matching landing */
+    .hd-footer {
+      position: relative;
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      background: #0d0e10;
+      padding: 64px 28px 120px;
+    }
+    .hd-footer-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 160px repeat(5, 1fr);
+      gap: 28px;
+    }
+    .hd-footer h4 {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin: 0 0 14px;
+    }
+    .hd-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px; }
+    .hd-footer a { font-size: 13.5px; color: var(--text-muted); transition: color 150ms ease; }
+    .hd-footer a:hover { color: var(--text); }
+    .hd-footer-meta {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 44px auto 0;
+      display: flex;
+      gap: 28px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .hd-watermark {
+      position: absolute;
+      left: 50%;
+      bottom: -18px;
+      transform: translateX(-50%);
+      font-family: var(--serif);
+      font-size: clamp(72px, 14vw, 190px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: rgba(255, 255, 255, 0.045);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+
+    @media (max-width: 900px) {
+      .hd-nav-links { display: none; }
+      .grid-2, .grid-3, .docs-layout { grid-template-columns: 1fr; }
+      .docs-toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+      .hd-footer-inner { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="hd-nav">
+    <a href="/" aria-label="HyperDesign">
+      <svg aria-label="HyperDesign" fill="none" height="24" viewBox="0 0 176 26" width="160" xmlns="http://www.w3.org/2000/svg" style="display:block;color:#efefe4;">
+        <polygon points="2,4 20,13 2,22" fill="currentColor"></polygon>
+        <text x="29" y="19.5" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="500" letter-spacing="-0.02em">HyperDesign</text>
+      </svg>
+    </a>
+    <div class="hd-nav-links" id="top-nav-links">
+      <a href="/pages.html?p=docs" data-page="docs">docs</a>
+      <a href="/pages.html?p=pricing" data-page="pricing">pricing</a>
+    </div>
+    <div class="hd-nav-auth">
+      <a href="/studio.html?auth=signin">sign in</a>
+      <a href="/studio.html?auth=signup" class="hd-nav-cta">sign up</a>
+    </div>
+  </nav>
+
+  <main class="hd-main" id="page-root"></main>
+
+  <footer class="hd-footer">
+    <div class="hd-footer-inner">
+      <div>
+        <a href="/" style="display:inline-block;width:44px;height:44px;">
+          <svg aria-label="HyperDesign" viewBox="0 0 64 64" style="display:block;width:100%;height:100%;border-radius:22%;">
+            <rect width="64" height="64" rx="14" fill="#EFEFE4"></rect>
+            <polygon points="21,15 49,32 21,49" fill="#0B0B0C"></polygon>
+          </svg>
+        </a>
+      </div>
+      <div>
+        <h4>HyperDesign</h4>
+        <ul>
+          <li><a href="/">home</a></li>
+          <li><a href="/pages.html?p=pricing">pricing</a></li>
+          <li><a href="/studio.html">downloads</a></li>
+          <li><a href="/pages.html?p=changelog">changelog</a></li>
+          <li><a href="/pages.html?p=careers">careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="/studio.html">HyperDesign Web</a></li>
+          <li><a href="/studio.html">HyperDesign Desktop</a></li>
+          <li><a href="/pages.html?p=mcp">HyperDesign MCP</a></li>
+          <li><a href="/pages.html?p=flow">HyperDesign Flow</a></li>
+          <li><a href="/pages.html?p=specs">HyperDesign Specs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Community</h4>
+        <ul>
+          <li><a href="/pages.html?p=community">community hub</a></li>
+          <li><a href="/pages.html?p=community">discord</a></li>
+          <li><a href="/pages.html?p=community">twitter</a></li>
+          <li><a href="/pages.html?p=community">youtube</a></li>
+          <li><a href="/pages.html?p=community">reddit</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/pages.html?p=docs">docs</a></li>
+          <li><a href="/pages.html?p=blog">blog</a></li>
+          <li><a href="/pages.html?p=roadmap">roadmap</a></li>
+          <li><a href="/pages.html?p=support">support</a></li>
+          <li><a href="/pages.html?p=compare-excalidraw" style="margin-top:10px;display:inline-block;">vs Excalidraw</a></li>
+          <li><a href="/pages.html?p=compare-lucidchart">vs Lucidchart</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="/pages.html?p=privacy">privacy</a></li>
+          <li><a href="/pages.html?p=terms">terms</a></li>
+          <li><a href="/pages.html?p=dpa">dpa</a></li>
+          <li><a href="/pages.html?p=subprocessors">subprocessors</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="hd-footer-meta">
+      <span>© 2026 HyperDesign</span>
+      <span>team@hyperdesign.app</span>
+    </div>
+    <div class="hd-watermark" aria-hidden="true">HyperDesign</div>
+  </footer>
+
+  <script>
+    const PAGES = {
+      pricing: {
+        title: 'Pricing — HyperDesign',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Transparent pricing</div>
+          <h1 class="hd-title">Simple plans for every architect</h1>
+          <p class="hd-subtitle">Start free with unlimited local diagrams and the full SystemDesignSimulation stress-test engine. Upgrade when your team needs real-time collaboration and shared workspaces.</p>
+
+          <div class="filter-row" id="billing-toggle">
+            <button class="filter-btn active" data-billing="monthly">Monthly</button>
+            <button class="filter-btn" data-billing="yearly">Yearly <span style="opacity:.7">(save 20%)</span></button>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>Starter</h3>
+              <div class="price-val">$0</div>
+              <div class="price-sub">Free forever for solo builders</div>
+              <a href="/studio.html?auth=signup" class="btn" style="width:100%">Get started free</a>
+              <ul class="feat-list">
+                <li>284 system design SVG nodes</li>
+                <li>Infinite canvas &amp; Miro-style whiteboard</li>
+                <li>Stress-test simulation up to 10K RPS</li>
+                <li>JSON &amp; SVG diagram export</li>
+                <li>Light &amp; dark theme switcher</li>
+              </ul>
+            </div>
+
+            <div class="card featured">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h3>Pro</h3>
+                <span class="pill pill-progress">POPULAR</span>
+              </div>
+              <div class="price-val" data-monthly="$16" data-yearly="$12">$16</div>
+              <div class="price-sub">per user / month</div>
+              <a href="/studio.html?auth=signup" class="btn btn-primary" style="width:100%">Start Pro trial</a>
+              <ul class="feat-list">
+                <li>Everything in Starter</li>
+                <li>Cloud sync &amp; versioned drafts</li>
+                <li>Custom load profiles &amp; burst simulation</li>
+                <li>MCP server integration for AI agents</li>
+                <li>Priority email support</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>Team</h3>
+              <div class="price-val" data-monthly="$39" data-yearly="$31">$39</div>
+              <div class="price-sub">per user / month</div>
+              <a href="/pages.html?p=support" class="btn" style="width:100%">Contact sales</a>
+              <ul class="feat-list">
+                <li>Everything in Pro</li>
+                <li>Organizations, roles &amp; SSO (Clerk)</li>
+                <li>Shared team diagram libraries</li>
+                <li>Audit logs &amp; DPA compliance</li>
+                <li>Dedicated architecture onboarding</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        after: () => {
+          document.querySelectorAll('#billing-toggle .filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('#billing-toggle .filter-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              const mode = btn.dataset.billing;
+              document.querySelectorAll('[data-monthly]').forEach(el => {
+                el.textContent = mode === 'yearly' ? el.dataset.yearly : el.dataset.monthly;
+              });
+            });
+          });
+        }
+      },
+
+      roadmap: {
+        title: 'Roadmap — HyperDesign',
+        render: () => {
+          const items = [
+            { status: 'shipped', label: 'SHIPPED', title: '284+ System Design Node Library', desc: 'Complete animated SVG catalog covering cloud infra, queues, caches, databases, gateways, and AI pipelines.' },
+            { status: 'shipped', label: 'SHIPPED', title: 'Production Stress-Test Lab', desc: 'Simulate steady, spike, and thundering herd traffic across wired architectures with live latency & bottleneck heatmaps.' },
+            { status: 'shipped', label: 'SHIPPED', title: 'Clerk Auth & Landing Portal', desc: 'End-to-end authentication flow from the HyperDesign landing page directly into the Studio with Google, Microsoft, and Email.' },
+            { status: 'progress', label: 'IN PROGRESS', title: 'Cloud Workspace Persistence', desc: 'Auto-sync diagrams, drafts, and simulation presets to your signed-in HyperDesign account across devices.' },
+            { status: 'progress', label: 'IN PROGRESS', title: 'Live Multiplayer Cursors', desc: 'Collaborate on architecture reviews with teammates in real time with presence cursors and inline comments.' },
+            { status: 'planned', label: 'PLANNED', title: 'Terraform / K8s Export', desc: 'Generate starter Terraform modules and Kubernetes manifests directly from verified diagram nodes.' },
+            { status: 'planned', label: 'PLANNED', title: 'Organizations & Team RBAC', desc: 'Shared folders, viewer/editor roles, and team SSO powered by Clerk Organizations.' },
+            { status: 'future', label: 'FUTURE', title: 'Live Telemetry Overlay', desc: 'Pipe OpenTelemetry spans and Prometheus metrics onto diagram edges to spot production regressions visually.' },
+            { status: 'future', label: 'FUTURE', title: 'Desktop App (macOS & Windows)', desc: 'Native offline-first HyperDesign Desktop build with local filesystem workspaces and CLI sync.' },
+          ];
+          return `
+            <div class="hd-eyebrow"><span class="dot"></span>Product Roadmap</div>
+            <h1 class="hd-title">Where HyperDesign is headed</h1>
+            <p class="hd-subtitle">Everything we have shipped and what we are building next for SystemDesignSimulation.</p>
+
+            <div class="filter-row" id="rm-filters">
+              <button class="filter-btn active" data-filter="all">All (${items.length})</button>
+              <button class="filter-btn" data-filter="shipped">Shipped</button>
+              <button class="filter-btn" data-filter="progress">In Progress</button>
+              <button class="filter-btn" data-filter="planned">Planned</button>
+              <button class="filter-btn" data-filter="future">Future</button>
+            </div>
+
+            <div class="grid-3" id="rm-grid">
+              ${items.map(i => `
+                <div class="card rm-card" data-status="${i.status}">
+                  <span class="pill pill-${i.status}" style="margin-bottom:12px;">${i.label}</span>
+                  <h3>${i.title}</h3>
+                  <p>${i.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        },
+        after: () => {
+          document.querySelectorAll('#rm-filters .filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('#rm-filters .filter-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              const f = btn.dataset.filter;
+              document.querySelectorAll('.rm-card').forEach(card => {
+                card.style.display = (f === 'all' || card.dataset.status === f) ? '' : 'none';
+              });
+            });
+          });
+        }
+      },
+
+      changelog: {
+        title: 'Changelog — HyperDesign',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Build Log</div>
+          <h1 class="hd-title">Changelog</h1>
+          <p class="hd-subtitle">Every release, improvement, and refinement shipped to HyperDesign and the SystemDesignSimulation Studio.</p>
+
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-meta">v1.4.0 · December 2026</div>
+              <h3>Custom Pages Portal, Clerk Auth &amp; Full Rebrand</h3>
+              <ul>
+                <li>Integrated Clerk authentication with a dedicated dark HyperDesign AuthGate (<code class="inline">/studio.html?auth=signin|signup</code>).</li>
+                <li>Rebranded landing page navbar, app icon, favicon, and footer watermark to the HyperDesign play-triangle mark.</li>
+                <li>Built custom themed internal pages for Pricing, Roadmap, Changelog, Blog, Docs, MCP, Flow, Specs, Compare, Community, Support, and Legal.</li>
+                <li>Removed distracting corner LIVE badges from embedded animated architecture diagrams.</li>
+              </ul>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-meta">v1.3.0 · December 2026</div>
+              <h3>Production Stress-Test Lab &amp; 284 Nodes</h3>
+              <ul>
+                <li>Added configurable request patterns (steady, spike burst, thundering herd) and payload sizes.</li>
+                <li>Expanded the diagram catalog to 284 animated SVG nodes covering modern distributed systems.</li>
+                <li>Added L1 Diagrams quick popup and contextual Docs drawer with official references.</li>
+              </ul>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-meta">v1.2.0 · November 2026</div>
+              <h3>Dark Mode, Whiteboard Theme &amp; Drag-and-Drop</h3>
+              <ul>
+                <li>Introduced full dark mode toggle across the Studio canvas and inspector panels.</li>
+                <li>Added right-edge Note tab with Miro-style half-screen whiteboard for freehand sketching.</li>
+                <li>Improved contrast, snapping, and smooth drag-and-drop node placement.</li>
+              </ul>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-meta">v1.0.0 · November 2026</div>
+              <h3>Initial HyperDesign Workflow Studio</h3>
+              <ul>
+                <li>Launched node-based system design canvas with animated data-flow edges and zoom/pan controls.</li>
+                <li>Added JSON &amp; SVG export, draft management, and sample architecture loader.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+
+      blog: {
+        title: 'Blog — HyperDesign',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Engineering Journal</div>
+          <h1 class="hd-title">HyperDesign Blog</h1>
+          <p class="hd-subtitle">Deep dives on distributed systems, visual architecture workflows, and stress-testing before you ship.</p>
+
+          <div class="grid-2">
+            <article class="card featured">
+              <span class="pill pill-progress" style="margin-bottom:12px;">ANNOUNCEMENT</span>
+              <h3>Introducing Nodes in HyperDesign</h3>
+              <p>Why we rebuilt our 284-component catalog as composable, inspectable SVG nodes with built-in latency budgets, throughput caps, and animated request traces.</p>
+              <p style="margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--text-dim);">Dec 2026 · 6 min read</p>
+            </article>
+
+            <article class="card">
+              <span class="pill pill-shipped" style="margin-bottom:12px;">ARCHITECTURE</span>
+              <h3>Simulating Thundering Herd Failures Visually</h3>
+              <p>How cache-aside eviction storms cascade into database lock contention — and how to spot them inside the Stress-Test Lab in under 30 seconds.</p>
+              <p style="margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--text-dim);">Dec 2026 · 8 min read</p>
+            </article>
+
+            <article class="card">
+              <span class="pill pill-planned" style="margin-bottom:12px;">DEEP DIVE</span>
+              <h3>Inside UPI System Design at Scale</h3>
+              <p>Tracing VPA resolution, NPCI central switch routing, risk &amp; velocity gates, and T+0 settlement ledger reconciliation across 10 core nodes.</p>
+              <p style="margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--text-dim);">Nov 2026 · 10 min read</p>
+            </article>
+
+            <article class="card">
+              <span class="pill pill-future" style="margin-bottom:12px;">DESIGN SYSTEMS</span>
+              <h3>Why Static Diagrams Lie About Traffic</h3>
+              <p>Arrows in a screenshot never saturate a connection pool. Moving from passive boxes to executable system blueprints helps teams agree on real trade-offs.</p>
+              <p style="margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--text-dim);">Nov 2026 · 5 min read</p>
+            </article>
+          </div>
+        `
+      },
+
+      docs: {
+        title: 'Docs — HyperDesign',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Documentation</div>
+          <h1 class="hd-title">HyperDesign Docs</h1>
+          <p class="hd-subtitle">Everything you need to map architectures, run load simulations, and export clean specs.</p>
+
+          <div class="docs-layout">
+            <aside class="docs-toc">
+              <a href="#getting-started">Getting Started</a>
+              <a href="#canvas">Canvas &amp; Nodes</a>
+              <a href="#stress-test">Stress-Test Lab</a>
+              <a href="#whiteboard">Whiteboard Notes</a>
+              <a href="#auth">Authentication</a>
+              <a href="#export">Exporting Diagrams</a>
+            </aside>
+            <div class="docs-body">
+              <h2 id="getting-started">Getting Started</h2>
+              <p>Sign up from the landing page using Google, Microsoft, or Email. Once signed in, you land directly inside the SystemDesignSimulation Studio at <code class="inline">/studio.html</code>.</p>
+              <pre>npm install
+npm run dev
+# Landing page: http://127.0.0.1:5173/
+# Studio app:   http://127.0.0.1:5173/studio.html</pre>
+
+              <h2 id="canvas">Canvas &amp; Nodes</h2>
+              <p>Click <strong>Add object</strong> in the bottom bar to browse 284 categorized system design components (Load Balancers, API Gateways, Redis, Kafka, Postgres, CDNs, Workers, and AI pipelines). Drag nodes onto the canvas and connect ports to define traffic paths.</p>
+
+              <h2 id="stress-test">Stress-Test Lab</h2>
+              <p>Hit <strong>Execute workflow</strong> to run a simulated load test against your current graph. Configure concurrent users, request patterns (steady, spike burst, thundering herd), and inspect per-node utilization and bottleneck alerts.</p>
+
+              <h2 id="whiteboard">Whiteboard Notes</h2>
+              <p>Open the right-edge <strong>Note</strong> tab to sketch rough ideas side-by-side with your structured architecture diagram on a half-screen Miro-style whiteboard.</p>
+
+              <h2 id="auth">Authentication</h2>
+              <p>HyperDesign uses Clerk for authentication. Signed-out visitors clicking <strong>log in</strong> or <strong>sign up</strong> on the landing page are routed to the HyperDesign AuthGate screen before entering the Studio.</p>
+
+              <h2 id="export">Exporting Diagrams</h2>
+              <p>Use the <strong>Export</strong> button in the top-right Studio toolbar to download your architecture as structured JSON (for version control and reload) or crisp SVG (for docs, PRs, and presentations).</p>
+            </div>
+          </div>
+        `
+      },
+
+      mcp: {
+        title: 'HyperDesign MCP — Connect AI Agents',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Model Context Protocol</div>
+          <h1 class="hd-title">HyperDesign MCP</h1>
+          <p class="hd-subtitle">Give coding agents structured access to your system diagrams, node specs, and stress-test results directly inside your editor.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Read Architecture Context</h3>
+              <p>Let agents query services, upstream/downstream edges, latency budgets, and ownership notes before generating backend code.</p>
+            </div>
+            <div class="card">
+              <h3>Validate Changes Early</h3>
+              <p>Run automated bottleneck checks against proposed architecture edits during design reviews and pull requests.</p>
+            </div>
+          </div>
+          <div class="card" style="margin-top:18px;">
+            <h3>Example MCP Configuration</h3>
+            <pre>{
+  "mcpServers": {
+    "hyperdesign": {
+      "command": "npx",
+      "args": ["-y", "hyperdesign-mcp@latest"]
+    }
+  }
+}</pre>
+            <p>Inside the Studio, click the terminal/MCP icon in the top bar for live configuration options.</p>
+          </div>
+        `
+      },
+
+      flow: {
+        title: 'HyperDesign Flow — Request Simulation',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Simulation Engine</div>
+          <h1 class="hd-title">HyperDesign Flow</h1>
+          <p class="hd-subtitle">Watch real request paths move across your architecture under steady load, flash-sale spikes, and cascading failure scenarios.</p>
+          <div class="grid-3">
+            <div class="card">
+              <span class="pill pill-shipped" style="margin-bottom:10px;">STEADY</span>
+              <h3>Baseline Traffic</h3>
+              <p>Validate cache hit ratios, connection pool sizing, and p99 latency under normal concurrent load.</p>
+            </div>
+            <div class="card">
+              <span class="pill pill-planned" style="margin-bottom:10px;">SPIKE BURST</span>
+              <h3>Flash Sale Simulation</h3>
+              <p>Test how rate limiters, circuit breakers, and autoscaling workers react to 10x sudden surges.</p>
+            </div>
+            <div class="card">
+              <span class="pill pill-future" style="margin-bottom:10px;">FAILURE</span>
+              <h3>Thundering Herd</h3>
+              <p>Drop a cache tier and trace lock contention and retry storms before they hit production.</p>
+            </div>
+          </div>
+          <div style="margin-top:28px;">
+            <a href="/studio.html" class="btn btn-primary">Try Flow in Studio →</a>
+          </div>
+        `
+      },
+
+      specs: {
+        title: 'HyperDesign Specs — Exportable Blueprints',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Architecture Specs</div>
+          <h1 class="hd-title">HyperDesign Specs</h1>
+          <p class="hd-subtitle">Keep diagrams, SLA assumptions, and engineering specs in one versionable source of truth.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Structured JSON Graph</h3>
+              <p>Every node, connection, team owner, and simulation parameter serializes cleanly to diffable JSON.</p>
+            </div>
+            <div class="card">
+              <h3>High-Resolution SVG</h3>
+              <p>Export crisp vector diagrams with zero blur for RFCs, Notion pages, GitHub READMEs, and slide decks.</p>
+            </div>
+          </div>
+          <div style="margin-top:28px;">
+            <a href="/studio.html" class="btn btn-primary">Open Studio →</a>
+          </div>
+        `
+      },
+
+      'compare-excalidraw': {
+        title: 'HyperDesign vs Excalidraw',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Comparison</div>
+          <h1 class="hd-title">HyperDesign vs Excalidraw</h1>
+          <p class="hd-subtitle">Excalidraw is great for quick hand-drawn sketches. HyperDesign is built specifically for system architects who want structured nodes and live traffic simulation.</p>
+          <table class="cmp-table">
+            <thead>
+              <tr><th>Capability</th><th>HyperDesign</th><th>Excalidraw</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>284+ System Design SVG Nodes</td><td class="yes">Built-in</td><td class="no">Manual shapes</td></tr>
+              <tr><td>Traffic &amp; Bottleneck Simulation</td><td class="yes">Stress-Test Lab</td><td class="no">None</td></tr>
+              <tr><td>Animated Data Flow Paths</td><td class="yes">Yes</td><td class="no">Static arrows</td></tr>
+              <tr><td>Whiteboard Freehand Notes</td><td class="yes">Integrated Note tab</td><td class="yes">Core feature</td></tr>
+              <tr><td>Structured JSON / SVG Export</td><td class="yes">Yes</td><td class="partial">Drawing only</td></tr>
+              <tr><td>Built-in Auth &amp; Workspaces</td><td class="yes">Clerk SSO</td><td class="partial">Paid add-on</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:28px;">
+            <a href="/studio.html?auth=signup" class="btn btn-primary">Try HyperDesign free →</a>
+          </div>
+        `
+      },
+
+      'compare-lucidchart': {
+        title: 'HyperDesign vs Lucidchart',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Comparison</div>
+          <h1 class="hd-title">HyperDesign vs Lucidchart</h1>
+          <p class="hd-subtitle">A modern, fast, developer-first canvas with real load-simulation capabilities — without bloated enterprise menus.</p>
+          <table class="cmp-table">
+            <thead>
+              <tr><th>Capability</th><th>HyperDesign</th><th>Lucidchart</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Load &amp; Latency Stress Testing</td><td class="yes">Built-in</td><td class="no">None</td></tr>
+              <tr><td>Developer-first Dark Mode Canvas</td><td class="yes">Native</td><td class="partial">Limited</td></tr>
+              <tr><td>Instant Free Local Start</td><td class="yes">Unlimited Starter</td><td class="partial">3 docs cap</td></tr>
+              <tr><td>Miro-style Scratchpad Whiteboard</td><td class="yes">Yes</td><td class="partial">Separate product</td></tr>
+              <tr><td>Fast Keyboard-Driven Workflow</td><td class="yes">Yes</td><td class="partial">Heavy UI</td></tr>
+              <tr><td>MCP / AI Agent Readiness</td><td class="yes">Built-in</td><td class="no">None</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:28px;">
+            <a href="/studio.html?auth=signup" class="btn btn-primary">Switch to HyperDesign →</a>
+          </div>
+        `
+      },
+
+      community: {
+        title: 'Community — HyperDesign',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Community</div>
+          <h1 class="hd-title">Built with system architects</h1>
+          <p class="hd-subtitle">Share architecture blueprints, request new cloud nodes, and learn how teams stress-test production systems.</p>
+          <div class="grid-3">
+            <div class="card">
+              <h3>Blueprint Gallery</h3>
+              <p>Explore reference architectures including UPI payments, streaming video pipelines, and flash-sale e-commerce.</p>
+            </div>
+            <div class="card">
+              <h3>Feature Requests</h3>
+              <p>Vote on upcoming roadmap items like Terraform export, live multiplayer cursors, and OpenTelemetry overlays.</p>
+            </div>
+            <div class="card">
+              <h3>Contact Team</h3>
+              <p>Have a diagram to showcase or feedback for the builders? Reach us directly at <code class="inline">team@hyperdesign.app</code>.</p>
+            </div>
+          </div>
+          <div style="margin-top:28px;">
+            <a href="/studio.html" class="btn btn-primary">Open Studio →</a>
+          </div>
+        `
+      },
+
+      support: {
+        title: 'Support — HyperDesign',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Support</div>
+          <h1 class="hd-title">How can we help?</h1>
+          <p class="hd-subtitle">Quick answers to common questions about HyperDesign, accounts, and the SystemDesignSimulation Studio.</p>
+          <details class="faq" open>
+            <summary>How do I create an account or sign in?</summary>
+            <p>Click <strong>sign up</strong> or <strong>log in</strong> in the top-right navigation bar. You can authenticate with Google, Microsoft, Email, or Username via Clerk.</p>
+          </details>
+          <details class="faq">
+            <summary>Are my diagrams free to export?</summary>
+            <p>Yes. The Starter plan includes unlimited JSON and SVG exports directly from the Studio toolbar.</p>
+          </details>
+          <details class="faq">
+            <summary>How does the Stress-Test Lab calculate bottlenecks?</summary>
+            <p>Each node carries capacity, latency, and pattern profiles. When you run a simulation, traffic propagates across connected edges to highlight saturated components and p99 spikes.</p>
+          </details>
+          <details class="faq">
+            <summary>How do I contact support directly?</summary>
+            <p>Email our team at <code class="inline">team@hyperdesign.app</code> and we will get back to you within one business day.</p>
+          </details>
+        `
+      },
+
+      careers: {
+        title: 'Careers — HyperDesign',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Careers</div>
+          <h1 class="hd-title">Build tools engineers love</h1>
+          <p class="hd-subtitle">We are a small, product-obsessed team crafting the fastest visual environment for distributed systems design.</p>
+          <div class="grid-2">
+            <div class="card">
+              <span class="pill pill-progress" style="margin-bottom:10px;">REMOTE · FULL-TIME</span>
+              <h3>Senior Frontend / Canvas Engineer</h3>
+              <p>Shape high-FPS SVG/WebGL rendering, smooth drag-and-drop interactions, and keyboard-first workflows in React and TypeScript.</p>
+            </div>
+            <div class="card">
+              <span class="pill pill-progress" style="margin-bottom:10px;">REMOTE · FULL-TIME</span>
+              <h3>Distributed Systems Engineer</h3>
+              <p>Model realistic queueing, replication lag, rate limiting, and failure cascades inside our Stress-Test simulation engine.</p>
+            </div>
+          </div>
+          <div class="card" style="margin-top:18px;">
+            <h3>Don't see your role?</h3>
+            <p>Send a short note and something you built to <code class="inline">team@hyperdesign.app</code>.</p>
+          </div>
+        `
+      },
+
+      privacy: {
+        title: 'Privacy Policy — HyperDesign',
+        render: () => `
+          <div class="legal-prose">
+            <div class="hd-eyebrow"><span class="dot"></span>Legal</div>
+            <h1 class="hd-title">Privacy Policy</h1>
+            <p class="hd-subtitle">Last updated: December 2026</p>
+            <h2>1. Information We Collect</h2>
+            <p>When you sign in to HyperDesign via Clerk, we receive basic profile details such as your email address, username, and authentication identifier. Local architecture diagrams stay in your browser unless you explicitly export or sync them.</p>
+            <h2>2. How We Use Information</h2>
+            <p>We use account data strictly to authenticate your session, protect your Studio workspace, and respond to support requests sent to <code class="inline">team@hyperdesign.app</code>.</p>
+            <h2>3. Security &amp; Data Retention</h2>
+            <p>Authentication sessions are managed by Clerk using modern encryption and security standards. You may delete your account or request data removal at any time.</p>
+          </div>
+        `
+      },
+
+      terms: {
+        title: 'Terms of Service — HyperDesign',
+        render: () => `
+          <div class="legal-prose">
+            <div class="hd-eyebrow"><span class="dot"></span>Legal</div>
+            <h1 class="hd-title">Terms of Service</h1>
+            <p class="hd-subtitle">Last updated: December 2026</p>
+            <h2>1. Use of Service</h2>
+            <p>HyperDesign provides visual system design and simulation tools. You retain full ownership of all architecture diagrams, JSON exports, and notes you create.</p>
+            <h2>2. Accounts</h2>
+            <p>You are responsible for maintaining the security of your login credentials. Do not use the platform for unlawful or abusive activity.</p>
+            <h2>3. Availability</h2>
+            <p>We continually improve HyperDesign and may update features over time. For questions, contact <code class="inline">team@hyperdesign.app</code>.</p>
+          </div>
+        `
+      },
+
+      dpa: {
+        title: 'Data Processing Addendum — HyperDesign',
+        render: () => `
+          <div class="legal-prose">
+            <div class="hd-eyebrow"><span class="dot"></span>Legal</div>
+            <h1 class="hd-title">Data Processing Addendum</h1>
+            <p class="hd-subtitle">Last updated: December 2026</p>
+            <h2>Processing Scope</h2>
+            <p>HyperDesign processes personal data solely on documented instructions from the customer to deliver authentication, workspace management, and support services.</p>
+            <h2>Contact</h2>
+            <p>To request a countersigned copy for your organization, email <code class="inline">team@hyperdesign.app</code>.</p>
+          </div>
+        `
+      },
+
+      subprocessors: {
+        title: 'Subprocessors — HyperDesign',
+        render: () => `
+          <div class="hd-eyebrow"><span class="dot"></span>Legal</div>
+          <h1 class="hd-title">Subprocessors</h1>
+          <p class="hd-subtitle">Third-party infrastructure providers used to operate HyperDesign.</p>
+          <table class="cmp-table">
+            <thead>
+              <tr><th>Provider</th><th>Purpose</th><th>Location</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Clerk</td><td>Authentication, SSO &amp; session management</td><td>United States</td></tr>
+              <tr><td>Google Cloud / OAuth</td><td>Optional Google sign-in provider</td><td>Global</td></tr>
+              <tr><td>Microsoft Identity</td><td>Optional Microsoft sign-in provider</td><td>Global</td></tr>
+            </tbody>
+          </table>
+        `
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const key = (params.get('p') || 'roadmap').toLowerCase();
+    const page = PAGES[key] || PAGES.roadmap;
+
+    document.title = page.title;
+    document.getElementById('page-root').innerHTML = page.render();
+    if (typeof page.after === 'function') page.after();
+
+    document.querySelectorAll('#top-nav-links a').forEach(a => {
+      if (a.dataset.page === key) a.classList.add('active');
+    });
+  </script>
+</body>
+</html>
